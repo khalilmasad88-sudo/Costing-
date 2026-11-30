@@ -276,6 +276,7 @@ textarea{resize:vertical;min-height:68px}
     <div class="nav-sec" data-sec="operations" onclick="toggleNavSec('operations')">Operations<span class="nav-sec-arrow">▼</span></div>
     <div class="nav-section-items" id="nav-sec-operations">
       <div class="nav-item" data-page="projects"><span class="ni">🗂️</span>Projects</div>
+      <div class="nav-item" data-page="ve"><span class="ni">🏗️</span>Value Engineering</div>
       <div class="nav-item" data-page="my-tasks"><span class="ni">✅</span>My Tasks<span id="my-tasks-badge" style="display:none;margin-left:auto;background:#7c3aed;color:#fff;border-radius:10px;padding:0 7px;font-size:11px;font-weight:700"></span></div>
       <div class="nav-item" data-page="team-tasks" style="display:none"><span class="ni">👥</span>Team Tasks<span id="team-tasks-badge" style="display:none;margin-left:auto;background:#dc2626;color:#fff;border-radius:10px;padding:0 7px;font-size:11px;font-weight:700" title="Overdue team tasks"></span></div>
       <div class="nav-item" data-page="daily"><span class="ni">📋</span>Daily Reports</div>
@@ -467,6 +468,31 @@ textarea{resize:vertical;min-height:68px}
 </div>
 
 <!-- DUE PAYMENTS PAGE -->
+<div class="page" id="page-ve">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:20px 24px 0">
+    <div>
+      <div style="font-size:22px;font-weight:800;color:var(--text)">🏗️ Value Engineering</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px" id="ve-subtitle">Quotations marked as Value Engineering (from the Costing app)</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input id="ve-search" placeholder="Search..." style="width:220px;font-size:13px;padding:7px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface)" oninput="renderVE()"/>
+      <button class="btn btn-primary btn-sm" onclick="loadVEData(true)">↻ Refresh</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 24px 0" id="ve-stats"></div>
+  <div style="padding:16px 24px"><div id="ve-list"></div></div>
+</div>
+
+<div class="modal-overlay" id="modal-ve-detail">
+<div class="modal" style="max-width:900px;max-height:90vh;overflow:auto">
+  <div class="modal-header">
+    <div class="modal-title" id="ve-detail-title">Value Engineering</div>
+    <button class="modal-close" onclick="closeModal('modal-ve-detail')">&#x2715;</button>
+  </div>
+  <div id="ve-detail-body" style="padding:4px 2px 8px"></div>
+</div>
+</div>
+
 <div class="page" id="page-due-payments">
   <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px 12px">
     <div>
@@ -1021,6 +1047,7 @@ textarea{resize:vertical;min-height:68px}
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;cursor:pointer;padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;background:var(--panel);transition:.12s" id="acc-lbl-petty"><input type="checkbox" value="petty" class="usr-access-cb" onchange="highlightAccessLbl(this)" style="accent-color:var(--accent)"/>💵 Petty Cash</label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;cursor:pointer;padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;background:var(--panel);transition:.12s" id="acc-lbl-invoice"><input type="checkbox" value="invoice" class="usr-access-cb" onchange="highlightAccessLbl(this)" style="accent-color:var(--accent)"/>🧾 Invoices</label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;cursor:pointer;padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;background:var(--panel);transition:.12s" id="acc-lbl-due-payments"><input type="checkbox" value="due-payments" class="usr-access-cb" onchange="highlightAccessLbl(this)" style="accent-color:var(--accent)"/>💳 Due Payments</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;cursor:pointer;padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;background:var(--panel);transition:.12s" id="acc-lbl-ve"><input type="checkbox" value="ve" class="usr-access-cb" onchange="highlightAccessLbl(this)" style="accent-color:var(--accent)"/>🏗️ Value Engineering</label>
           <label id="acc-lbl-clients"><input type="checkbox" value="clients" class="usr-access-cb" onchange="highlightAccessLbl(this)" style="accent-color:var(--accent)"/>🏢 Clients</label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;cursor:pointer;padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;background:var(--panel);transition:.12s" id="acc-lbl-suppliers"><input type="checkbox" value="suppliers" class="usr-access-cb" onchange="highlightAccessLbl(this)" style="accent-color:var(--accent)"/>🤝 Suppliers</label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;cursor:pointer;padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;background:var(--panel);transition:.12s" id="acc-lbl-users"><input type="checkbox" value="users" class="usr-access-cb" onchange="highlightAccessLbl(this)" style="accent-color:var(--accent)"/>👤 Users</label>
@@ -2648,6 +2675,7 @@ function navigateToPage(page, el) {
   if(page==='daily')     renderDailyTable();
   if(page==='delivery-notes') renderDeliveryNotes();
   if(page==='due-payments') renderDuePayments();
+  if(page==='ve') loadVEData(false);
 }
 
 document.querySelectorAll('.nav-item').forEach(function(el){
@@ -2667,6 +2695,7 @@ document.querySelectorAll('.nav-item').forEach(function(el){
     if(page==='users') renderUsersTable();
     if(page==='delivery-notes') renderDeliveryNotes();
     if(page==='due-payments') renderDuePayments();
+    if(page==='ve') loadVEData(false);
     // Auto-expand the parent section if collapsed
     var parentItems=el.closest('.nav-section-items');
     if(parentItems&&parentItems.classList.contains('collapsed')){
@@ -2877,6 +2906,146 @@ function renderUsersTable(){
   if(tbl) tbl.innerHTML='<thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>IBAN</th><th>Access</th><th>Password</th><th>Actions</th></tr></thead><tbody>'+tbody+'</tbody>';
 }
 
+// ══════════════════════════════════════════════════════════════
+// VALUE ENGINEERING — read-only mirror of the Costing app's VE section
+// Reads the Costing app's shared table (same Supabase project) and lists
+// quotations whose status is "Value Engineering".
+// ══════════════════════════════════════════════════════════════
+var _veQuotes=[], _veLoaded=false, _veLoading=false, _veError='', _veUpdated='';
+function _veSubTotal(si){return (si.qty||0)*(si.unitPrice||0);}
+function _veMainCost(mi){return (mi.subItems||[]).reduce(function(s,si){return s+_veSubTotal(si);},0);}
+function _veSellUnit(mi,q){
+  if(q.status==='Value Engineering'&&mi.veSell!=null) return mi.veSell;
+  var p=(q.profitPct||25)/100, unit=_veMainCost(mi)/(mi.qty||1);
+  var raw=mi.sellUnitOverride!=null?mi.sellUnitOverride:unit*(1+p);
+  return Math.round((raw+Number.EPSILON)*100)/100;
+}
+function _veSell(q){return (q.items||[]).filter(function(mi){return !mi.optional;}).reduce(function(s,mi){return s+_veSellUnit(mi,q)*(mi.qty||1);},0);}
+function _veCost(q){return (q.items||[]).filter(function(mi){return !mi.optional;}).reduce(function(s,mi){return s+_veMainCost(mi);},0);}
+function _veSellVat(q){return _veSell(q)*(1+(q.vat||15)/100);}
+
+function _veSbConfig(){
+  var sb=window._pmBridgeSb||{};
+  var url=(sb.url||sb.supabaseUrl||S.supabaseUrl||'').replace(/\/$/,'');
+  var key=sb.anonKey||sb.supabaseKey||sb.key||S.supabaseKey||'';
+  var tables=[];
+  [S.veCostingTable, sb.table, sb.supabaseTable, sb.dataTable, 'ftag_shared','app_data'].forEach(function(t){ if(t&&tables.indexOf(t)===-1) tables.push(t); });
+  return {url:url,key:key,tables:tables};
+}
+async function loadVEData(force){
+  if(_veLoading) return;
+  if(_veLoaded&&!force){ renderVE(); return; }
+  _veLoading=true; _veError='';
+  renderVE();
+  var cfg=_veSbConfig();
+  try{
+    if(!cfg.url||!cfg.key) throw new Error('Supabase connection is not available (open the app from the portal).');
+    var found=null, lastErr='';
+    for(var i=0;i<cfg.tables.length&&!found;i++){
+      try{
+        var r=await fetch(cfg.url+'/rest/v1/'+encodeURIComponent(cfg.tables[i])+'?select=company_id,data,updated_at',{headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key}});
+        if(!r.ok){ lastErr=cfg.tables[i]+': '+r.status; continue; }
+        var rows=await r.json();
+        var withQ=(rows||[]).filter(function(x){return x&&x.data&&Array.isArray(x.data.quotations);});
+        if(withQ.length){ found={table:cfg.tables[i],rows:withQ}; }
+        else lastErr=cfg.tables[i]+': no quotations data';
+      }catch(e){ lastErr=cfg.tables[i]+': '+e.message; }
+    }
+    if(!found) throw new Error('Could not find the Costing data ('+lastErr+'). Set the table name below.');
+    var list=[], latest='';
+    found.rows.forEach(function(row){
+      (row.data.quotations||[]).forEach(function(q){
+        if(q.status==='Value Engineering'){ q._companyId=row.company_id; list.push(q); }
+      });
+      if(row.updated_at&&row.updated_at>latest) latest=row.updated_at;
+    });
+    _veQuotes=list; _veLoaded=true; _veUpdated=latest;
+    if(S.veCostingTable!==found.table){ S.veCostingTable=found.table; try{save();}catch(e){} }
+  }catch(e){ _veError=e.message||String(e); }
+  _veLoading=false;
+  renderVE();
+}
+function veSetTable(){
+  var v=(document.getElementById('ve-table-input')||{}).value||'';
+  S.veCostingTable=v.trim(); try{save();}catch(e){}
+  loadVEData(true);
+}
+function _veStatusColor(){return {bg:'#ecfeff',border:'#06b6d4'};}
+function renderVE(){
+  var listEl=document.getElementById('ve-list'); if(!listEl) return;
+  var st=document.getElementById('ve-stats');
+  if(_veLoading){ if(st) st.innerHTML=''; listEl.innerHTML='<div class="ss" style="padding:40px;text-align:center;color:var(--muted)">Loading from Costing…</div>'; return; }
+  if(_veError){
+    if(st) st.innerHTML='';
+    listEl.innerHTML='<div class="ss" style="padding:24px;color:var(--accent3)"><b>⚠ '+esc(_veError)+'</b>'+
+      '<div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--text)"><span style="font-size:12px">Costing data table:</span><input id="ve-table-input" value="'+esc(S.veCostingTable||'')+'" placeholder="e.g. app_data_pricing_futuretag" style="width:260px;padding:6px 10px;border:1.5px solid var(--border);border-radius:8px"/><button class="btn btn-primary btn-sm" onclick="veSetTable()">Retry</button></div></div>';
+    return;
+  }
+  var search=((document.getElementById('ve-search')||{}).value||'').toLowerCase();
+  var list=_veQuotes.slice();
+  if(search) list=list.filter(function(q){return ((q.num||'')+(q.project||'')+(q.client||'')+(q.tenderref||'')).toLowerCase().indexOf(search)!==-1;});
+  list.sort(function(a,b){return (b.id||0)-(a.id||0);});
+  var totSell=list.reduce(function(a,q){return a+_veSellVat(q);},0), totCost=list.reduce(function(a,q){return a+_veCost(q);},0);
+  var sub=document.getElementById('ve-subtitle');
+  if(sub) sub.textContent='Quotations marked as Value Engineering (from the Costing app)'+(_veUpdated?' · data as of '+_veUpdated.slice(0,16).replace('T',' '):'');
+  if(st) st.innerHTML=[['Quotations',list.length,'var(--accent)'],['Total Sell (incl. VAT)','SAR '+fmt(totSell),'var(--accent2)'],['Total Cost','SAR '+fmt(totCost),'#d97706']].map(function(c){
+    return '<div class="ss" style="padding:14px 16px;margin:0"><div style="font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)">'+c[0]+'</div><div style="font-size:22px;font-weight:800;color:'+c[2]+';margin-top:4px">'+c[1]+'</div></div>';}).join('');
+  if(!list.length){
+    listEl.innerHTML='<div class="ss" style="padding:40px;text-align:center;color:var(--muted)">No quotations marked as Value Engineering.</div>'; return;
+  }
+  listEl.innerHTML=list.map(function(q,i){
+    var sell=_veSell(q), cost=_veCost(q), margin=sell>0?((sell-cost)/sell*100):0;
+    var idx=_veQuotes.indexOf(q);
+    return '<div style="border-left:4px solid #06b6d4;background:#ecfeff;border-radius:10px;padding:14px 16px;cursor:pointer;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)" onclick="openVEDetail('+idx+')">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">'+
+            '<span style="font-size:15px;font-weight:700;color:var(--accent)">'+esc((q.num||'No #').replace(/ v\d+$/i,''))+' <span style="font-weight:400;font-size:12px">'+esc(q.version||'v1')+'</span></span>'+
+            '<span style="font-size:15px;font-weight:700">'+esc(q.project||'Untitled')+'</span>'+
+            '<span style="font-size:11px;font-weight:700;background:#06b6d4;color:#fff;border-radius:10px;padding:2px 9px">Value Engineering</span>'+
+          '</div>'+
+          '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)">'+
+            (q.client?'<span>👤 '+esc(q.client)+'</span>':'')+(q.date?'<span>📅 '+esc(q.date)+'</span>':'')+(q.by?'<span>✍️ '+esc(q.by)+'</span>':'')+(q.tenderref?'<span>📋 '+esc(q.tenderref)+'</span>':'')+
+          '</div>'+
+          '<div style="display:flex;gap:16px;margin-top:6px;font-size:12px;color:var(--muted)"><span>Cost: <b>'+fmt(cost)+'</b></span><span>Sell: <b>'+fmt(sell)+'</b></span><span>Margin: <b style="color:'+(margin>20?'var(--accent2)':'var(--accent3)')+'">'+margin.toFixed(1)+'%</b></span></div>'+
+        '</div>'+
+        '<div style="font-size:20px;font-weight:900;color:var(--accent2);flex-shrink:0">'+fmt(_veSellVat(q))+'</div>'+
+      '</div></div>';
+  }).join('');
+}
+function openVEDetail(idx){
+  var q=_veQuotes[idx]; if(!q) return;
+  document.getElementById('ve-detail-title').textContent='🏗️ '+(q.num||'')+' — '+(q.project||'');
+  var sell=_veSell(q), cost=_veCost(q), vat=sell*((q.vat||15)/100);
+  var h='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">'+
+    [['Client',q.client||'—'],['Date',q.date||'—'],['Prepared by',q.by||'—'],['Version',q.version||'—']].map(function(x){return '<div class="ss" style="margin:0;padding:10px 12px"><div style="font-size:10px;color:var(--muted);text-transform:uppercase">'+x[0]+'</div><div style="font-weight:700;margin-top:2px">'+esc(x[1])+'</div></div>';}).join('')+'</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">'+
+    [['Cost',fmt(cost),'#d97706'],['Sell',fmt(sell),'var(--accent)'],['VAT '+(q.vat||15)+'%',fmt(vat),'var(--muted)'],['Total incl. VAT',fmt(sell+vat),'var(--accent2)']].map(function(x){return '<div class="ss" style="margin:0;padding:10px 12px"><div style="font-size:10px;color:var(--muted);text-transform:uppercase">'+x[0]+'</div><div style="font-size:17px;font-weight:800;color:'+x[2]+'">'+x[1]+'</div></div>';}).join('')+'</div>';
+  // items
+  h+='<div style="font-weight:700;margin:6px 0">Items</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--panel)"><th style="text-align:left;padding:6px 8px">#</th><th style="text-align:left;padding:6px 8px">Description</th><th style="padding:6px 8px;text-align:right">Qty</th><th style="padding:6px 8px;text-align:right">Cost</th><th style="padding:6px 8px;text-align:right">Sell Unit</th><th style="padding:6px 8px;text-align:right">Sell Total</th></tr></thead><tbody>'+
+    (q.items||[]).map(function(mi,i){var su=_veSellUnit(mi,q);return '<tr style="border-top:1px solid var(--border)'+(mi.optional?';opacity:.55':'')+'"><td style="padding:6px 8px">'+(i+1)+'</td><td style="padding:6px 8px">'+esc(mi.desc||'')+(mi.optional?' <i>(optional)</i>':'')+'</td><td style="padding:6px 8px;text-align:right">'+(mi.qty||1)+'</td><td style="padding:6px 8px;text-align:right">'+fmt(_veMainCost(mi))+'</td><td style="padding:6px 8px;text-align:right">'+fmt(su)+'</td><td style="padding:6px 8px;text-align:right;font-weight:700">'+fmt(su*(mi.qty||1))+'</td></tr>';}).join('')+
+    '</tbody></table></div>';
+  // POs
+  var pos=Object.keys(q.vendorPO||{});
+  if(pos.length){
+    h+='<div style="font-weight:700;margin:16px 0 6px">Purchase Orders issued</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--panel)"><th style="text-align:left;padding:6px 8px">Vendor</th><th style="text-align:left;padding:6px 8px">PO #</th><th style="text-align:left;padding:6px 8px">PO Date</th><th style="text-align:left;padding:6px 8px">Supplier</th><th style="text-align:left;padding:6px 8px">Payments (due date · amount)</th></tr></thead><tbody>'+
+      pos.map(function(v){var po=q.vendorPO[v];return '<tr style="border-top:1px solid var(--border)"><td style="padding:6px 8px">'+esc(v)+'</td><td style="padding:6px 8px;font-weight:700">'+esc(po.poNumber||'')+'</td><td style="padding:6px 8px">'+esc(po.date||'')+'</td><td style="padding:6px 8px">'+esc(po.supplier||v)+'</td><td style="padding:6px 8px">'+((po.payments||[]).map(function(p){return esc(p.due||'—')+' · <b>'+fmt(p.amount)+'</b>';}).join('<br>')||'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  // collections
+  if((q.collections||[]).length){
+    h+='<div style="font-weight:700;margin:16px 0 6px">Expected collections</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><tbody>'+
+      q.collections.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}).map(function(c){return '<tr style="border-top:1px solid var(--border)"><td style="padding:6px 8px">'+esc(c.date||'')+'</td><td style="padding:6px 8px">'+esc(c.note||'')+'</td><td style="padding:6px 8px;text-align:right;font-weight:700;color:var(--accent2)">'+fmt(c.amount)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  // tasks
+  if((q.tasks||[]).length){
+    h+='<div style="font-weight:700;margin:16px 0 6px">Tasks</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><tbody>'+
+      q.tasks.map(function(t){var d=t.status==='Done';return '<tr style="border-top:1px solid var(--border)"><td style="padding:6px 8px;'+(d?'text-decoration:line-through;opacity:.6':'')+'">'+esc(t.title||'')+'</td><td style="padding:6px 8px">'+esc(t.assignee||'—')+'</td><td style="padding:6px 8px">'+esc(t.due||'—')+'</td><td style="padding:6px 8px;font-weight:600;color:'+(d?'var(--accent2)':'var(--text)')+'">'+esc(t.status||'To Do')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  h+='<div style="font-size:11px;color:var(--muted);margin-top:16px">Read-only view — edit this quotation in the Costing app.</div>';
+  document.getElementById('ve-detail-body').innerHTML=h;
+  document.getElementById('modal-ve-detail').classList.add('open');
+}
+
 // ── AUTH ──
 var currentUser       = null; // {id, name, email, role, pages}
 var _notifPanelOpen   = false;
@@ -2884,9 +3053,9 @@ var _editingUserId    = null;
 var _settingsUnlocked = false;
 
 var ROLE_PAGES = {
-  superadmin:['dashboard','projects','daily','po','delivery-notes','petty','invoice','due-payments','users','clients','suppliers','settings'],
-  Admin:     ['dashboard','projects','daily','po','delivery-notes','petty','invoice','due-payments','users','clients','suppliers','settings'],
-  Manager:   ['dashboard','projects','daily','po','delivery-notes','petty','invoice','due-payments','clients','suppliers'],
+  superadmin:['dashboard','projects','ve','daily','po','delivery-notes','petty','invoice','due-payments','users','clients','suppliers','settings'],
+  Admin:     ['dashboard','projects','ve','daily','po','delivery-notes','petty','invoice','due-payments','users','clients','suppliers','settings'],
+  Manager:   ['dashboard','projects','ve','daily','po','delivery-notes','petty','invoice','due-payments','clients','suppliers'],
   Editor:    ['dashboard','projects','daily','po','delivery-notes','petty','invoice','due-payments','clients','suppliers'],
   Finance:   ['dashboard','po','petty','invoice','due-payments'],
   Viewer:    ['dashboard','projects']
@@ -2898,15 +3067,15 @@ function toggleLoginPass(){
 }
 
 var ACCESS_PRESETS = {
-  superadmin:['dashboard','projects','daily','po','delivery-notes','petty','invoice','due-payments','users','clients','suppliers','settings'],
-  admin:     ['dashboard','projects','daily','po','delivery-notes','petty','invoice','due-payments','users','clients','suppliers','settings'],
+  superadmin:['dashboard','projects','ve','daily','po','delivery-notes','petty','invoice','due-payments','users','clients','suppliers','settings'],
+  admin:     ['dashboard','projects','ve','daily','po','delivery-notes','petty','invoice','due-payments','users','clients','suppliers','settings'],
   manager:   ['dashboard','projects','daily','po','delivery-notes','petty','invoice','due-payments','clients','suppliers'],
   editor:    ['dashboard','projects','daily','po','delivery-notes','petty','invoice','due-payments','clients','suppliers'],
   finance:   ['dashboard','po','petty','invoice','due-payments'],
   viewer:    ['dashboard','projects'],
   none:      []
 };
-var ALL_PAGES = ['dashboard','projects','daily','po','delivery-notes','petty','invoice','due-payments','clients','suppliers','users','settings'];
+var ALL_PAGES = ['dashboard','projects','ve','daily','po','delivery-notes','petty','invoice','due-payments','clients','suppliers','users','settings'];
 
 // ── Portal Access Control ────────────────────────────────────────
 // applyRoleAccess: show/hide nav items and pages based on user.pages
@@ -3005,6 +3174,7 @@ function getUserAccessPages(user){
     if(pages.indexOf('po')!==-1&&pages.indexOf('due-payments')===-1){
       pages.push('due-payments');
     }
+    if(pages.indexOf('settings')!==-1&&pages.indexOf('ve')===-1){ pages.push('ve'); } // admins get the new Value Engineering page
     return pages;
   }
   return ROLE_PAGES[user.role]||ROLE_PAGES['Viewer'];
@@ -11374,6 +11544,7 @@ async function _applyPortalBridge(bridge){
     loadFromGitHub().then(function(){ _initApp(); });
     return;
   }
+  window._pmBridgeSb=sb; // used by the Value Engineering page to read Costing data
 
   // Apply portal Supabase credentials
   // URL and Key always from bridge
