@@ -7,9 +7,10 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Costing & Pricing Portal</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>try{if(window.Chart)Chart.defaults.font.family="'Calibri','Carlito','Segoe UI',Arial,sans-serif";}catch(e){}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
@@ -21,7 +22,7 @@
   --topbar-bg:rgba(18,21,28,.92);--input-bg:#1a1f2b;
   --sidebar-bg:#0b0d12;
   --shadow:0 2px 8px rgba(0,0,0,.4);
-  --sans:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;--arabic:'IBM Plex Sans Arabic',sans-serif;
+  --sans:'Calibri','Carlito','Segoe UI',Arial,sans-serif;--mono:'Calibri','Carlito','Segoe UI',Arial,sans-serif;--arabic:'Calibri','IBM Plex Sans Arabic',sans-serif;
 }
 :root.light {
   --bg:#f4f6fb;--surface:#fff;--surface2:#f0f4fa;--surface3:#e8eef8;
@@ -35,6 +36,7 @@
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{font-size:14px}
+button,input,select,textarea{font-family:inherit}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 
 .login-screen{display:none;position:fixed;inset:0;background:var(--bg);align-items:center;justify-content:center;z-index:1000}
@@ -2681,7 +2683,7 @@ function renderVE(){
           '<div style="display:flex;gap:16px;margin-top:6px;font-size:12px;color:var(--muted)"><span>Cost: <b>'+fmtN(cost)+'</b></span><span>Sell: <b>'+fmtN(sell)+'</b></span><span>Margin: <b style="color:'+(margin>20?'var(--green)':margin>10?'var(--amber)':'var(--red)')+'">'+margin.toFixed(1)+'%</b></span></div>'+
         '</div>'+
         '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0" onclick="event.stopPropagation()">'+
-          '<span style="font-size:20px;font-weight:900;font-family:monospace;color:var(--green)">'+fmtN(qSellWithVAT(q))+'</span>'+
+          '<span style="font-size:20px;font-weight:900;font-family:var(--mono);color:var(--green)">'+fmtN(qSellWithVAT(q))+'</span>'+
           '<select style="font-size:12px;padding:5px 8px;border-radius:6px;border:1.5px solid '+qStatusStyle(q.status).border+';background:'+qStatusStyle(q.status).bg+';color:'+qStatusStyle(q.status).text+';font-weight:600;cursor:pointer" onchange="updateQStatus('+q.id+',this.value)">'+
             ['Lead','Draft','Submitted','Evaluation','In Pricing','Won','Value Engineering','Lost','Canceled'].map(function(x){return '<option value="'+x+'"'+(q.status===x?' selected':'')+'>'+x+'</option>';}).join('')+
           '</select>'+
@@ -3095,7 +3097,7 @@ function printCashflow(){
   .t{width:100%;border-collapse:collapse}
   .t th{background:${colors.tableHeader};color:${colors.tableHeaderText};padding:2px 6px;border:1px solid ${colors.tableHeader};font-size:8.5pt;height:25px}
   .t td{padding:2px 6px;border:1px solid #ddd;font-size:8.5pt;height:25px;text-align:left}
-  .t td.n{text-align:right;font-family:Consolas,monospace}
+  .t td.n{text-align:right;font-family:'Calibri',Arial,sans-serif}
   .t tr{page-break-inside:avoid}
   </style></head><body>${body}</body></html>`;
   __printViaBlob(html);
@@ -3279,10 +3281,10 @@ function openCanceledQtnsModal(){
     const tot=typeof qSellWithVAT==='function'?qSellWithVAT(q):0;
     return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer" onclick="closeModal('modal-canceled-qtns');openQuotation(${q.id})">
       <div>
-        <div style="font-weight:700;font-family:monospace;color:var(--accent);font-size:13px">${esc(q.num||'—')}</div>
+        <div style="font-weight:700;font-family:var(--mono);color:var(--accent);font-size:13px">${esc(q.num||'—')}</div>
         <div style="font-size:12px;color:var(--muted)">${esc(q.project||q.client||'—')} · ${esc(q.date||'—')}</div>
       </div>
-      <div style="font-family:monospace;font-size:13px;color:#ef4444;font-weight:700">SAR ${fmtN(tot)}</div>
+      <div style="font-family:var(--mono);font-size:13px;color:#ef4444;font-weight:700">SAR ${fmtN(tot)}</div>
     </div>`;
   }).join(''):'<div style="text-align:center;padding:32px;color:var(--muted)">No canceled quotations</div>';
 
@@ -3319,17 +3321,17 @@ function openWonQuotationsModal(){
   const rows=wonQ.length?wonQ.map(q=>{
     const tot=typeof qSellWithVAT==='function'?qSellWithVAT(q):0;
     return `<div style="display:grid;grid-template-columns:1.3fr 1.6fr 1.2fr 1.3fr 1fr;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer" onclick="closeModal('modal-won-qtns');openQuotation(${q.id})">
-      <div style="font-weight:700;font-family:monospace;color:var(--accent);font-size:13px">${esc(q.num||'—')} <span style="font-weight:400;font-size:11px;color:var(--muted)">${esc(q.version||'v1')}</span></div>
+      <div style="font-weight:700;font-family:var(--mono);color:var(--accent);font-size:13px">${esc(q.num||'—')} <span style="font-weight:400;font-size:11px;color:var(--muted)">${esc(q.version||'v1')}</span></div>
       <div style="font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.project||'—')}</div>
       <div style="font-size:13px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.client||'—')}</div>
       <div style="font-size:12px;color:var(--green);font-weight:600">${esc(q.contractStatus||'—')}</div>
-      <div style="font-family:monospace;font-size:13px;color:var(--green);font-weight:700;text-align:right">SAR ${fmtN(tot)}</div>
+      <div style="font-family:var(--mono);font-size:13px;color:var(--green);font-weight:700;text-align:right">SAR ${fmtN(tot)}</div>
     </div>`;
   }).join(''):'<div style="text-align:center;padding:32px;color:var(--muted)">No won projects yet</div>';
   const totalRow=`<div style="display:grid;grid-template-columns:1.3fr 1.6fr 1.2fr 1.3fr 1fr;gap:10px;align-items:center;padding:12px 16px;border-top:2px solid var(--border);background:var(--surface2)">
     <div style="grid-column:1/4;font-weight:700;font-size:13px;color:var(--text);text-align:right">TOTAL (${wonQ.length} project${wonQ.length!==1?'s':''})</div>
     <div></div>
-    <div style="font-family:monospace;font-size:15px;color:var(--green);font-weight:800;text-align:right">SAR ${fmtN(total)}</div>
+    <div style="font-family:var(--mono);font-size:15px;color:var(--green);font-weight:800;text-align:right">SAR ${fmtN(total)}</div>
   </div>`;
 
   const inner=document.createElement('div');
@@ -3433,16 +3435,16 @@ function _buildLostRowsHTML(byFilter){
     const diff=ourAmt-wonAmt;
     const diffColor=diff>0?'#ef4444':(diff<0?'#22c55e':'var(--muted)');
     return `<tr style="cursor:pointer;border-bottom:1px solid var(--border)" onclick="closeModal('modal-lost-qtns');openQuotation(${q.id})">
-      <td style="padding:8px 10px;font-family:monospace;font-weight:700;color:var(--accent);white-space:nowrap">${esc(q.num||'—')} <span style="font-weight:400;color:var(--muted);font-size:11px">${esc(q.version||'v1')}</span></td>
+      <td style="padding:8px 10px;font-family:var(--mono);font-weight:700;color:var(--accent);white-space:nowrap">${esc(q.num||'—')} <span style="font-weight:400;color:var(--muted);font-size:11px">${esc(q.version||'v1')}</span></td>
       <td style="padding:8px 10px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.project||'—')}</td>
       <td style="padding:8px 10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.client||'—')}</td>
       <td style="padding:8px 10px;text-align:center">${esc(q.teStatus||'—')}</td>
       <td style="padding:8px 10px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#991b1b">${esc(q.teFailReason||'—')}</td>
       <td style="padding:8px 10px;text-align:center">${esc(q.feStatus||'—')}</td>
       <td style="padding:8px 10px;white-space:nowrap">${esc(q.feWinnerCompany||'—')}</td>
-      <td style="padding:8px 10px;text-align:right;font-family:monospace;white-space:nowrap">${q.feWinnerValue?'SAR '+fmtN(wonAmt):'—'}</td>
-      <td style="padding:8px 10px;text-align:right;font-family:monospace;white-space:nowrap">SAR ${fmtN(ourAmt)}</td>
-      <td style="padding:8px 10px;text-align:right;font-family:monospace;font-weight:700;white-space:nowrap;color:${diffColor}">${q.feWinnerValue?(diff>0?'+':'')+'SAR '+fmtN(diff):'—'}</td>
+      <td style="padding:8px 10px;text-align:right;font-family:var(--mono);white-space:nowrap">${q.feWinnerValue?'SAR '+fmtN(wonAmt):'—'}</td>
+      <td style="padding:8px 10px;text-align:right;font-family:var(--mono);white-space:nowrap">SAR ${fmtN(ourAmt)}</td>
+      <td style="padding:8px 10px;text-align:right;font-family:var(--mono);font-weight:700;white-space:nowrap;color:${diffColor}">${q.feWinnerValue?(diff>0?'+':'')+'SAR '+fmtN(diff):'—'}</td>
     </tr>`;
   }).join(''):'<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--muted)">No lost projects'+(byFilter?' for '+esc(byFilter):'')+'</td></tr>';
 }
@@ -4042,7 +4044,7 @@ function renderPipeline(data){
           '<div style="display:flex;align-items:center;gap:6px">'+
             (r.teResult?
               '<div onclick="event.stopPropagation();openPipelineTEModal('+r.id+')" style="cursor:pointer;margin-top:6px;background:'+(r.teResult.pass?'#d1fae5':'#fee2e2')+';color:'+(r.teResult.pass?'#065f46':'#991b1b')+';padding:6px 14px;border-radius:10px;display:inline-flex;align-items:center;gap:8px">'+
-                '<span style="font-size:20px;font-weight:900;font-family:monospace">'+(r.teResult.pct||r.teResult.score||0)+'%</span>'+
+                '<span style="font-size:20px;font-weight:900;font-family:var(--mono)">'+(r.teResult.pct||r.teResult.score||0)+'%</span>'+
                 '<span style="font-size:13px;font-weight:700">'+(r.teResult.pass?'✓ PASS':'✗ FAIL')+'</span>'+
               '</div>'
             :'')+
@@ -4812,7 +4814,7 @@ function renderQList(){
           ${q.status==='Won'&&q.contractStatus?'<div style="font-size:12px;color:'+teStatusStyle('Pass').text+';margin-top:4px">'+(q.contractStatus==='Signed'?'✓':'⚠️')+' Contract: '+esc(q.contractStatus)+(q.contractNumber?' — '+esc(q.contractNumber):'')+'</div>':''}
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
-          <span style="font-size:20px;font-weight:900;font-family:monospace;color:var(--green)">${fmtN(qSellWithVAT(q))}</span>
+          <span style="font-size:20px;font-weight:900;font-family:var(--mono);color:var(--green)">${fmtN(qSellWithVAT(q))}</span>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
             <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
               <span style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)">Quote Status</span>
@@ -5309,7 +5311,7 @@ function openAddFromExistingQtn(){
     var linkedTag=otherProj?'<span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:8px;margin-left:6px">🔗 '+esc(otherProj.name||otherProj.client||'linked')+'</span>':'';
     return '<div data-qid="'+q.id+'" onclick="addExistingQtnToProject(+this.dataset.qid)" style="padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'+
-        '<div><span style="font-weight:700;font-family:monospace;color:var(--accent);font-size:13px">'+esc(q.num||'')+'</span>'+linkedTag+'</div>'+
+        '<div><span style="font-weight:700;font-family:var(--mono);color:var(--accent);font-size:13px">'+esc(q.num||'')+'</span>'+linkedTag+'</div>'+
         '<span style="background:'+s.bg+';color:'+s.c+';padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">'+esc(q.status||'Draft')+'</span>'+
       '</div>'+
       '<div style="font-size:12px;color:var(--muted)">'+esc(q.project||q.client||'—')+'</div>'+
@@ -5393,7 +5395,7 @@ function openProjQtnsModal(pipelineId){
       var sc=statusColors()[q.status]||{bg:'#f3f4f6',c:'#6b7280'};
       return '<div style="border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;background:var(--surface);transition:.15s">'+
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'+
-          '<div style="font-weight:700;font-family:monospace;color:var(--accent);font-size:13px;cursor:pointer" onclick="closeModal(\'modal-proj-qtns\');openQuotation('+q.id+')">'+esc((q.num||'').replace(/ v\d+$/i,''))+' <span style="font-weight:400;font-size:11px">'+esc(q.version||'v1')+'</span></div>'+
+          '<div style="font-weight:700;font-family:var(--mono);color:var(--accent);font-size:13px;cursor:pointer" onclick="closeModal(\'modal-proj-qtns\');openQuotation('+q.id+')">'+esc((q.num||'').replace(/ v\d+$/i,''))+' <span style="font-weight:400;font-size:11px">'+esc(q.version||'v1')+'</span></div>'+
           '<div style="display:flex;align-items:center;gap:6px">'+
             '<span style="background:'+sc.bg+';color:'+sc.c+';padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600">'+esc(q.status||'Draft')+'</span>'+
             '<button data-qid="'+q.id+'" onclick="event.stopPropagation();unlinkQtnFromProject(+this.dataset.qid)" title="Remove from project" style="background:none;border:1px solid #ef4444;color:#ef4444;border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;line-height:1">✕</button>'+
@@ -5402,7 +5404,7 @@ function openProjQtnsModal(pipelineId){
         '<div style="font-size:13px;color:var(--muted);margin-bottom:6px;cursor:pointer" onclick="closeModal(\'modal-proj-qtns\');openQuotation('+q.id+')">'+esc(q.project||q.client||'Untitled')+'</div>'+
         '<div style="display:flex;justify-content:space-between;align-items:center">'+
           '<div style="font-size:11px;color:var(--muted)">'+esc(q.date||'—')+'</div>'+
-          '<div style="font-weight:800;font-family:monospace;color:var(--green);font-size:14px">SAR '+fmtN(tot)+'</div>'+
+          '<div style="font-weight:800;font-family:var(--mono);color:var(--green);font-size:14px">SAR '+fmtN(tot)+'</div>'+
         '</div>'+
       '</div>';
     }).join(''):'<div style="text-align:center;color:var(--muted);padding:32px;font-size:14px">No quotations linked to this project</div>';
@@ -7338,12 +7340,12 @@ function exportPricingPDF(isArabic=false){
         const siTotal=siSell*(si.qty||1);
         return `<tr style="background:#f9fafb;font-size:11px">
           <td style="padding:4px 8px;color:#9ca3af">${i+1}.${j+1}</td>
-          <td style="padding:4px 8px;color:#6b7280;font-family:monospace;font-size:10px">${esc(si.partno||'')}</td>
+          <td style="padding:4px 8px;color:#6b7280;font-family:var(--mono);font-size:10px">${esc(si.partno||'')}</td>
           <td style="padding:4px 8px;color:#374151;${isArabic?'padding-right:20px;padding-left:4px':'padding-left:20px'}"><span style="color:#9ca3af;margin-right:4px">${isArabic?'&#8627;':'&#8627;'}</span>${esc(si.desc||'')}</td>
           <td style="padding:4px 8px;color:#6b7280">${esc(si.unit||'')}</td>
           <td style="padding:4px 8px;color:#6b7280;text-align:center">${si.qty||1}</td>
-          <td style="padding:4px 8px;font-family:monospace;text-align:right">${showP?fmtN(siSell):'—'}</td>
-          <td style="padding:4px 8px;font-family:monospace;text-align:right">${showP?fmtN(siTotal):'—'}</td>
+          <td style="padding:4px 8px;font-family:var(--mono);text-align:right">${showP?fmtN(siSell):'—'}</td>
+          <td style="padding:4px 8px;font-family:var(--mono);text-align:right">${showP?fmtN(siTotal):'—'}</td>
         </tr>`;
       }).join('');
     }
@@ -7371,7 +7373,7 @@ function exportPricingPDF(isArabic=false){
       return `<div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #e5e7eb">
         <div style="flex:1"><strong>${i+1}. ${esc(p.desc)}</strong></div>
         <div style="font-weight:600;color:#6b7280;margin:0 20px">${p.pct}%</div>
-        <div style="font-family:monospace;font-weight:700;min-width:100px;text-align:right">${amount}</div>
+        <div style="font-family:var(--mono);font-weight:700;min-width:100px;text-align:right">${amount}</div>
       </div>`;
     }).join('');
     
@@ -7440,15 +7442,15 @@ function exportPricingPDF(isArabic=false){
       <tbody>
         <tr>
           <td colspan="6" style="padding:8px 7px;font-weight:700;text-align:right;border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${isArabic?'المجموع':'Subtotal'}</td>
-          <td style="padding:8px 7px;font-weight:700;text-align:right;font-family:monospace;border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${showP?fmtN(ts):'—'}</td>
+          <td style="padding:8px 7px;font-weight:700;text-align:right;font-family:var(--mono);border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${showP?fmtN(ts):'—'}</td>
         </tr>
         <tr>
           <td colspan="6" style="padding:8px 7px;font-weight:700;text-align:right;border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${isArabic?'الضريبة':'VAT'} (${q.vat||15}%)</td>
-          <td style="padding:8px 7px;font-weight:700;text-align:right;font-family:monospace;border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${showP?fmtN(vat):'—'}</td>
+          <td style="padding:8px 7px;font-weight:700;text-align:right;font-family:var(--mono);border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${showP?fmtN(vat):'—'}</td>
         </tr>
         <tr>
           <td colspan="6" style="padding:9px 7px;font-weight:800;text-align:right;background:${colors.totalRow||colors.tableHeader};color:${colors.totalRowText||colors.tableHeaderText};font-size:14px">${isArabic?'الإجمالي':'Total'}</td>
-          <td style="padding:9px 7px;font-weight:800;text-align:right;font-family:monospace;background:${colors.totalRow||colors.tableHeader};color:${colors.totalRowText||colors.tableHeaderText};font-size:14px">${showP?fmtN(grand):'—'}</td>
+          <td style="padding:9px 7px;font-weight:800;text-align:right;font-family:var(--mono);background:${colors.totalRow||colors.tableHeader};color:${colors.totalRowText||colors.tableHeaderText};font-size:14px">${showP?fmtN(grand):'—'}</td>
         </tr>
       </tbody>
     </table>
