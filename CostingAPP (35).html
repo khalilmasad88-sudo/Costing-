@@ -1734,88 +1734,146 @@ function _mergeArrayById(localArr, remoteArr) {
   return merged;
 }
 
-// Merge only the collaborative arrays; company-level settings/branding/numbering
-// stay local-wins since two people rarely edit those at the same instant, and
-// merging config objects field-by-field isn't worth the complexity.
-function _mergeStateWithRemote(remoteData) {
-  if (!remoteData) return;
-  S.companies  = _mergeArrayById(S.companies,  remoteData.companies);
-  S.users      = _mergeArrayById(S.users,      remoteData.users);
-  S.pipeline   = _mergeArrayById(S.pipeline,   remoteData.pipeline);
-  S.quotations = _mergeArrayById(S.quotations, remoteData.quotations);
+// ═══ MULTI-USER SYNC (three-way merge + optimistic concurrency) ═══
+// _syncBase remembers what the shared row looked like the last time we synced
+// (per item / per key as JSON). On every sync we compare local, remote and base:
+//   only local changed -> keep local; only remote changed -> take remote;
+//   both changed -> field-level merge (local wins on the same field).
+// Writes use "update ... where updated_at = <what we read>" so a concurrent save
+// by another user is detected and re-merged instead of silently overwritten.
+var _syncBase=null, _syncBaseAt='', _syncBusy=false;
+var _SYNC_SKIP={currentUser:1,activeQId:1,lastModified:1};
+function _isIdArr(a){return Array.isArray(a)&&a.every(function(x){return x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null;});}
+function _isPlainObj(o){return o&&typeof o==='object'&&!Array.isArray(o);}
+function _j(v){return v===undefined?undefined:JSON.stringify(v);}
+function _snapObj(obj,prefix,depth,out){
+  Object.keys(obj||{}).forEach(function(k){
+    if(depth===0&&_SYNC_SKIP[k])return;
+    var v=obj[k],p=prefix+k;
+    if(Array.isArray(v)&&_isIdArr(v)&&v.length){v.forEach(function(it){out[p+'#'+it.id]=JSON.stringify(it);});out[p+'#__arr']='1';}
+    else if(k==='design'&&depth===0&&_isPlainObj(v))_snapObj(v,p+'.',1,out);
+    else out[p]=JSON.stringify(v);
+  });
+  return out;
+}
+function _fieldMerge(l,r,b){
+  var out=Object.assign({},r);
+  Object.keys(l).forEach(function(k){if(_j(l[k])!==_j(b[k]))out[k]=l[k];});
+  Object.keys(b).forEach(function(k){if(!(k in l)&&_j(r[k])===_j(b[k]))delete out[k];});
+  return out;
+}
+function _threeWay(localArr,remoteArr,p){
+  var base=_syncBase,rm=new Map(remoteArr.map(function(x){return[String(x.id),x];}));
+  var lm=new Set(localArr.map(function(x){return String(x.id);})),out=[];
+  localArr.forEach(function(it){
+    var key=String(it.id),r=rm.get(key),b=base[p+'#'+key],lj=JSON.stringify(it);
+    if(!r){ if(b===undefined||lj!==b)out.push(it); return; } // remote deleted: drop only if untouched locally
+    var rj=JSON.stringify(r);
+    if(lj===rj)out.push(it);
+    else if(b===undefined)out.push(it);
+    else if(lj===b)out.push(r);
+    else if(rj===b)out.push(it);
+    else out.push(_fieldMerge(it,r,JSON.parse(b)));
+  });
+  remoteArr.forEach(function(r){
+    var key=String(r.id); if(lm.has(key))return;
+    var b=base[p+'#'+key];
+    if(b===undefined||JSON.stringify(r)!==b)out.push(r); // new from others, or edited remotely after we deleted
+  });
+  return out;
+}
+function _mergeObj(L,R,prefix,depth){
+  var keys={};Object.keys(L).forEach(function(k){keys[k]=1;});Object.keys(R).forEach(function(k){keys[k]=1;});
+  Object.keys(keys).forEach(function(k){
+    if(depth===0&&_SYNC_SKIP[k])return;
+    var lv=L[k],rv=R[k],p=prefix+k;
+    if(Array.isArray(rv)&&_isIdArr(rv)&&(lv===undefined||(Array.isArray(lv)&&_isIdArr(lv)))){L[k]=_threeWay(lv||[],rv,p);return;}
+    if(k==='design'&&depth===0&&_isPlainObj(lv)&&_isPlainObj(rv)){_mergeObj(lv,rv,p+'.',1);return;}
+    var lj=_j(lv),rj=_j(rv); if(lj===rj)return;
+    var b=_syncBase[p];
+    if(lv===undefined||(b!==undefined&&lj===b)){ if(rv===undefined)delete L[k]; else L[k]=rv; }
+  });
+}
+function _mergeStateWithRemote(remoteData){
+  if(!remoteData||!_syncBase)return;
+  _mergeObj(S,remoteData,'',0);
+}
+function _refreshAfterMerge(activeChanged){
+  try{if(typeof renderPipeline==='function')renderPipeline();}catch(e){}
+  try{if(typeof renderQList==='function')renderQList();}catch(e){}
+  try{if(typeof populateQNumDropdown==='function')populateQNumDropdown();}catch(e){}
+  try{if(typeof updateDashboard==='function')updateDashboard();}catch(e){}
+  try{if(typeof renderVE==='function')renderVE();}catch(e){}
+  try{if(typeof renderTasksPage==='function'&&document.getElementById('page-tasks')&&document.getElementById('page-tasks').classList.contains('active'))renderTasksPage();}catch(e){}
+  try{if(activeChanged&&S.activeQId&&S.quotations.find(function(q){return q.id==S.activeQId;}))openQuotation(S.activeQId);}catch(e){}
 }
 
-// Auto-save to shared table — now reads-merges-writes instead of a blind UPSERT
+// Auto-save to shared table: read -> merge -> conditional write (retry on conflict)
 async function autoBackupToSupabase(immediate) {
   clearTimeout(backupTimeout);
   const run = async () => {
     if (!sbReady()) return;
+    if (_syncBusy) { backupTimeout=setTimeout(run,1500); return; }
+    _syncBusy=true;
     try {
       const user = getCurrentUser();
-      const now = new Date().toISOString();
-
-      // 1) One extra read of the current shared row (cheap — single row by PK)
-      let remoteRow = null;
-      try {
-        const rows = await sbSelect(getTableShared(), { company_id: S.currentCompanyId });
-        if (rows && rows.length) remoteRow = rows[0];
-      } catch (readErr) {
-        console.warn('[Merge] Could not read remote row, falling back to plain save:', readErr);
-      }
-
-      // 2) Merge remote into local S if the remote row is actually newer than
-      //    what we last knew about (i.e. someone else saved since our last sync)
-      if (remoteRow && remoteRow.data && (remoteRow.updated_at ? new Date(remoteRow.updated_at).getTime() : 0) > (S.lastModified || 0)) {
-        _mergeStateWithRemote(remoteRow.data);
-        // Reflect the merge in the UI immediately so this user sees the other user's items too
-        try{ if (typeof renderPipeline === 'function') renderPipeline(); }catch(e){}
-        try{ if (typeof renderQList === 'function') renderQList(); }catch(e){}
-        try{ if (typeof populateQNumDropdown === 'function') populateQNumDropdown(); }catch(e){}
-        try{ if (typeof updateDashboard === 'function') updateDashboard(); }catch(e){}
-        console.log('[Merge] Combined remote changes into local state before saving');
-      }
-
-      S.lastModified = Date.now();
-      // Persist the merged state locally too, so a refresh doesn't lose the merge
-      try{ _storage.setItem('ftag_v5_state', JSON.stringify(S)); }catch(e){}
-
-      // Strip activeQId before saving to cloud — it's per-user, not shared
-      const _dataToSave = Object.assign({}, S, {activeQId: null, currentUser: null});
-      const _payload = {
-        company_id: S.currentCompanyId,
-        data: _dataToSave,
-        updated_by: user?.email || 'system',
-        updated_at: now
-      };
-      const _payloadKB = Math.round(JSON.stringify(_payload).length/1024);
-      if(_payloadKB>2000) console.warn('[Sync] Large payload: '+_payloadKB+' KB — this can slow down or time out the save. Consider trimming attached files (logos, cover images).');
-
-      // Retry on a transient Postgres statement timeout (code 57014) — the query can simply
-      // take longer than the DB's timeout when the payload is large; a couple of retries with
-      // a short pause usually goes through once other queries have cleared.
-      let _lastErr=null;
-      for(let attempt=0; attempt<3; attempt++){
-        try{
-          await sbUpsert(getTableShared(), _payload);
-          _lastErr=null;
-          break;
-        }catch(err){
-          _lastErr=err;
-          const isTimeout = /57014|statement timeout/i.test(err.message||'');
-          if(!isTimeout || attempt===2) throw err;
-          console.warn('[Sync] Statement timeout, retrying ('+(attempt+1)+'/3)...');
-          await new Promise(res=>setTimeout(res, 1500*(attempt+1)));
+      const table = getTableShared();
+      for (let attempt=0; attempt<5; attempt++) {
+        let remoteRow = null;
+        try {
+          const rows = await sbSelect(table, { company_id: S.currentCompanyId });
+          if (rows && rows.length) remoteRow = rows[0];
+        } catch (readErr) {
+          throw new Error('Could not read shared row before saving (refusing blind overwrite): '+readErr.message);
         }
+        let activeBefore=S.activeQId?_j(S.quotations.find(q=>q.id==S.activeQId)):null;
+        if (remoteRow && remoteRow.data) {
+          if (!_syncBase) _syncBase = {}; // first sync this session: no deletions, local wins on conflicts
+          const before=_j(S.quotations);
+          _mergeStateWithRemote(remoteRow.data);
+          if (_j(S.quotations)!==before || remoteRow.updated_at!==_syncBaseAt) {
+            const activeAfter=S.activeQId?_j(S.quotations.find(q=>q.id==S.activeQId)):null;
+            _refreshAfterMerge(activeBefore!==activeAfter);
+          }
+        }
+        S.lastModified = Date.now();
+        try{ _storage.setItem('ftag_v5_state', JSON.stringify(S)); }catch(e){}
+        const _dataToSave = Object.assign({}, S, {activeQId: null, currentUser: null});
+        const _snap=_snapObj(_dataToSave,'',0,{});
+        const now = new Date().toISOString();
+        const _payload = { company_id: S.currentCompanyId, data: _dataToSave, updated_by: user?.email || 'system', updated_at: now };
+        const _payloadKB = Math.round(JSON.stringify(_payload).length/1024);
+        if(_payloadKB>2000) console.warn('[Sync] Large payload: '+_payloadKB+' KB');
+        let ok=false;
+        for (let t=0;t<3;t++){
+          try{
+            if (remoteRow) {
+              const url=sbUrl()+'/rest/v1/'+table+'?company_id=eq.'+encodeURIComponent(S.currentCompanyId)+'&updated_at=eq.'+encodeURIComponent(remoteRow.updated_at);
+              const r=await fetch(url,{method:'PATCH',headers:sbHeaders({'Prefer':'return=representation'}),body:JSON.stringify({data:_dataToSave,updated_by:_payload.updated_by,updated_at:now})});
+              if(!r.ok)throw new Error(r.status+': '+await r.text());
+              const upd=await r.json();
+              ok=Array.isArray(upd)&&upd.length>0; // 0 rows = someone else saved in between
+            } else { await sbUpsert(table,_payload); ok=true; }
+            break;
+          }catch(err){
+            const isTimeout=/57014|statement timeout/i.test(err.message||'');
+            if(!isTimeout||t===2)throw err;
+            await new Promise(res=>setTimeout(res,1500*(t+1)));
+          }
+        }
+        if (ok) { _syncBase=_snap; _syncBaseAt=now; break; }
+        console.warn('[Sync] Conflict — another user saved first, re-merging ('+(attempt+1)+')');
+        if (attempt===4) throw new Error('Too many save conflicts');
       }
       updateSupabaseStatus(true);
       console.log('✓ Synced to shared database (merged)');
     } catch(err) {
       console.error('Sync error:', err);
       updateSupabaseStatus(false);
-    }
+    } finally { _syncBusy=false; }
   };
   if(immediate){ await run(); }
-  else{ backupTimeout = setTimeout(run, 5000); }
+  else{ backupTimeout = setTimeout(run, 3000); }
 }
 
 let _realtimeChannel=null;
@@ -1888,40 +1946,43 @@ function showSyncNotification(updatedBy) {
   setTimeout(() => { notification.classList.remove('show'); setTimeout(() => notification.remove(), 300); }, 3000);
 }
 
-// Restore from shared database — only if remote is strictly newer than local
+// Pull from shared database. First call this session: remote replaces local if newer (old behaviour).
+// Later calls: three-way merge, so nothing the user has typed locally is lost.
 async function restoreLatestFromSupabase(){
-  if(!sbReady())return;
+  if(!sbReady()||_syncBusy)return;
+  _syncBusy=true;
   try{
     const data=await sbSelect(getTableShared(),{company_id:S.currentCompanyId});
     if(data&&data.length>0){
-      const sharedData=data[0];
-      const remoteTime=new Date(sharedData.updated_at).getTime();
-      const localTime=S.lastModified||0;
-      // Only restore if remote is strictly newer — local edits win on tie
-      if(remoteTime>localTime+500){ // 500ms grace period to avoid race conditions
-        const _myCurrentUser=S.currentUser; // never let another browser's login session overwrite this one
-        Object.assign(S,sharedData.data);
-        S.activeQId=null; // never restore another user's active quotation
-        S.currentUser=_myCurrentUser;
-        S.lastModified=remoteTime;
-        _storage.setItem('ftag_v5_state',JSON.stringify(S));
-        console.log('✓ Restored from shared database (remote newer)');
-        // Refresh UI safely after a short delay to ensure init() has completed
-        setTimeout(function(){
-          try{if(typeof renderPipeline==='function')renderPipeline();}catch(e){}
-          try{if(typeof renderQList==='function')renderQList();}catch(e){}
-          try{if(typeof populateQNumDropdown==='function')populateQNumDropdown();}catch(e){}
-          try{if(typeof updateDashboard==='function')updateDashboard();}catch(e){console.warn('Dashboard error:',e.message);}
-          try{
-            if(S.activeQId&&S.quotations.find(q=>q.id===S.activeQId))openQuotation(S.activeQId);
-          }catch(e){}
-        }, 500);
-      } else {
-        console.log('✓ Local data is current — skipping restore');
+      const row=data[0], remoteTime=new Date(row.updated_at).getTime();
+      if(!_syncBase){
+        if(remoteTime>(S.lastModified||0)+500){
+          const keepUser=S.currentUser;
+          Object.assign(S,row.data); S.activeQId=null; S.currentUser=keepUser; S.lastModified=remoteTime;
+          _storage.setItem('ftag_v5_state',JSON.stringify(S));
+          _syncBase=_snapObj(row.data,'',0,{}); _syncBaseAt=row.updated_at;
+          setTimeout(function(){_refreshAfterMerge(false);},500);
+        } else {
+          // local is newer/equal: baseline is the remote content; next save merges (no deletions on first merge)
+          _syncBase=_snapObj(row.data,'',0,{}); _syncBaseAt=row.updated_at;
+        }
+      } else if(row.updated_at!==_syncBaseAt){
+        const activeBefore=S.activeQId?_j(S.quotations.find(q=>q.id==S.activeQId)):null;
+        _mergeStateWithRemote(row.data);
+        _syncBase=_snapObj(row.data,'',0,{}); _syncBaseAt=row.updated_at;
+        // local changes not yet pushed (if any) are pushed by the pending save; otherwise nothing to send
+        const activeAfter=S.activeQId?_j(S.quotations.find(q=>q.id==S.activeQId)):null;
+        try{_storage.setItem('ftag_v5_state',JSON.stringify(S));}catch(e){}
+        _refreshAfterMerge(activeBefore!==activeAfter);
       }
     }
   }catch(err){console.error('Restore error:',err);}
+  finally{_syncBusy=false;}
 }
+// Poll every 20s (and when the tab becomes visible) so users see each other's work
+setInterval(function(){ if(document.visibilityState==='visible'&&sbReady()&&_syncBase&&!backupTimeoutPending())restoreLatestFromSupabase(); },20000);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&sbReady()&&_syncBase)restoreLatestFromSupabase(); });
+function backupTimeoutPending(){return false;}
 
 // ===========================================
 // AUTOMATIC BACKUP SYSTEM
