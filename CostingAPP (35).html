@@ -7435,6 +7435,26 @@ function exportCostingPDF(){
   __printViaBlob(__html);
 }
 
+function exportPricingExcel(){
+  const q=getQ(); if(!q) return;
+  const r2=v=>Math.round(((+v||0)+Number.EPSILON)*100)/100;
+  const data=[['#','Part #','Description','Unit','Qty','Cost Unit','Cost Total','Sell Unit','Sell Total']];
+  q.items.forEach((mi,i)=>{
+    const pn=mi.subItems&&mi.subItems[0]?mi.subItems[0].partno:'';
+    const qty=mi.qty||1, su=qSellUnit(mi,q);
+    data.push([i+1,pn||'',(mi.desc||'')+(mi.optional?' (Optional)':''),mi.unit||'Lot',qty,r2(mainUnitPrice(mi)),r2(mainCostTotal(mi)),r2(su),r2(su*qty)]);
+  });
+  const nonOpt=q.items.filter(mi=>!mi.optional);
+  const tc=nonOpt.reduce((s,mi)=>s+mainCostTotal(mi),0), ts=nonOpt.reduce((s,mi)=>s+qSellUnit(mi,q)*(mi.qty||1),0);
+  const vatPct=q.vat||15, vat=ts*vatPct/100;
+  data.push([]);
+  data.push(['','','Total (excl. optional)','','','',r2(tc),'',r2(ts)]);
+  data.push(['','','VAT '+vatPct+'%','','','','','',r2(vat)]);
+  data.push(['','','Grand Total','','','','','',r2(ts+vat)]);
+  const fname=(q.num||'quotation').replace(/[^a-z0-9\-_]/gi,'_')+'_pricing.xlsx';
+  _downloadExcel(fname, data);
+}
+
 function exportPricingPDF(isArabic=false){
   const q=getQ();if(!q)return;
   const showP=confirm(isArabic?'تضمين الأسعار؟':'Include prices?');
@@ -10335,6 +10355,7 @@ if (_portalBridgePending) {
                     <label style="font-size:13px;margin:0">Show Prices</label>
                   </div>
                   <div style="margin-left:auto;display:flex;gap:8px">
+                    <button class="btn btn-ghost btn-sm" onclick="exportPricingExcel()">📊 Excel</button>
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF()">⬇ PDF</button>
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF(true)">⬇ عربي</button>
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF()">🖨 Print</button>
@@ -10810,6 +10831,7 @@ if (_portalBridgePending) {
                     <label style="font-size:13px;margin:0">Show Prices</label>
                   </div>
                   <div style="margin-left:auto;display:flex;gap:8px">
+                    <button class="btn btn-ghost btn-sm" onclick="exportPricingExcel()">📊 Excel</button>
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF()">⬇ PDF</button>
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF(true)">⬇ عربي</button>
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF()">🖨 Print</button>
