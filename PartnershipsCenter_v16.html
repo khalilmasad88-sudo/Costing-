@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Partnerships & Growth Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>(function(){var t;try{t=localStorage.getItem('pgc_theme');}catch(e){}if(!t)t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.dataset.theme=t;})();</script>
+<style>
+:root{
+  color-scheme:dark;
+  --fg:255,255,255;--card1:rgba(26,37,64,.55);--card2:rgba(15,22,38,.9);--kc:rgba(15,22,38,.75);--navbg:rgba(10,15,28,.82);--overlay:rgba(3,6,14,.7);
+  --deep:#0b1222;--axis:#474f66;--warnInk:#e9cf8f;--dangerInk:#ff8f8f;--hi:#fff;
+  --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;
+  --glow1:rgba(51,140,237,.16);--glow2:rgba(0,168,136,.10);
+  --page:#080d18;--surface:#0f1626;--surface2:#141d31;--raise:#1a2540;
+  --line:rgba(var(--fg),.08);--line2:rgba(var(--fg),.14);
+  --ink:#eef2fa;--ink2:#9aa6bf;--ink3:#64708a;
+  --grid:#232d45;--track:#222c44;
+  /* categorical (sectors) — validated dark steps */
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;
+  /* ordinal blue ramp (levels / funnel) — validated */
+  --o1:#1757ac;--o2:#2370cd;--o3:#338ced;--o4:#6aabf1;--o5:#9dc8f7;--o6:#cce3fd;
+  --unknown:#3a4560;
+  /* status — reserved */
+  --good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;
+  --brand:#338ced;--brand2:#00a888;
+  --head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;
+  --r:16px;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --page:#f2f4f8;--surface:#ffffff;--surface2:#f7f8fb;--raise:#e9edf5;
+  --line:rgba(15,23,42,.09);--line2:rgba(15,23,42,.17);
+  --ink:#141a2b;--ink2:#55607a;--ink3:#7d879c;--grid:#e8ebf1;--track:#e3e7ef;--unknown:#c3cad8;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;
+  --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c8:#ec4647;
+  --o1:#84b9f3;--o2:#519ced;--o3:#2370cd;--o4:#1757ac;--o5:#0e3d7e;--o6:#0a2a55;
+  --good:#0aac23;--warn:#e09a00;--serious:#f18a59;--crit:#dc3c3d;--brand:#257de0;
+  --fg:15,23,42;--card1:#ffffff;--card2:#ffffff;--kc:#f7f8fb;--navbg:rgba(255,255,255,.88);--overlay:rgba(20,26,43,.35);
+  --deep:#ffffff;--axis:#c2c7d2;--warnInk:#7a5300;--dangerInk:#c62828;--hi:#0b1222;
+  --glow1:rgba(37,125,224,.10);--glow2:rgba(0,184,148,.07);
+}
+:root[data-theme="light"] .card{box-shadow:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.04)}
+:root[data-theme="light"] .vcard:hover{box-shadow:0 12px 30px rgba(15,23,42,.10)}
+:root[data-theme="light"] .modal{box-shadow:0 30px 80px rgba(15,23,42,.25)}
+:root[data-theme="light"] #tip{box-shadow:0 10px 30px rgba(15,23,42,.18)}
+:root[data-theme="light"] .nav-item.active{color:var(--brand)}
+:root[data-theme="light"] .stars i.on{color:#f2a600;text-shadow:none}
+:root[data-theme="light"] .av.logo{box-shadow:inset 0 0 0 1px var(--line)}
+.themebtn{display:flex;align-items:center;gap:8px;margin-top:10px;width:100%;justify-content:center;padding:7px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:600 12.5px var(--body);cursor:pointer}
+.themebtn:hover{border-color:var(--brand)}
+body,nav,.card,.modal{transition:background-color .25s,color .25s}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--ink);font-family:var(--body);font-size:14px;min-height:100vh;
+  background-image:radial-gradient(900px 500px at 85% -10%,var(--glow1),transparent 60%),radial-gradient(700px 500px at -10% 110%,var(--glow2),transparent 60%),
+  linear-gradient(rgba(var(--fg),.025) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--fg),.025) 1px,transparent 1px);
+  background-size:auto,auto,40px 40px,40px 40px;background-attachment:fixed}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--track);border-radius:4px}
+/* ── side rail ── */
+nav{position:fixed;inset:0 auto 0 0;width:232px;background:var(--navbg);backdrop-filter:blur(14px);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:50}
+.brand{padding:22px 20px 20px;display:flex;gap:12px;align-items:center}
+.mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:conic-gradient(from 210deg,var(--s1),var(--s3),var(--s4),var(--s2),var(--s5),var(--s1));position:relative}
+.mark::after{content:'';position:absolute;inset:3px;border-radius:9px;background:var(--surface)}
+.mark b{position:relative;z-index:1;font-family:var(--head);font-size:15px}
+.brand-t{font-family:var(--head);font-weight:700;font-size:15px;line-height:1.15}
+.brand-t span{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--ink3);margin-top:3px}
+.nav-links{flex:1;padding:6px 12px;display:flex;flex-direction:column;gap:2px}
+.nav-sec{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink3);padding:16px 10px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;color:var(--ink2);cursor:pointer;font-weight:500;transition:.15s;position:relative}
+.nav-item svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item:hover{background:rgba(var(--fg),.05);color:var(--ink)}
+.nav-item.active{background:linear-gradient(90deg,rgba(51,140,237,.22),rgba(51,140,237,.04));color:var(--hi)}
+.nav-item.active::before{content:'';position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+.nav-item .badge{margin-left:auto;background:var(--crit);color:#fff;font-size:10.5px;font-weight:700;border-radius:10px;padding:1px 7px}
+.nav-item.soon{opacity:.4;cursor:default}.nav-item.soon:hover{background:none;color:var(--ink2)}
+.nav-item .tag{margin-left:auto;font-size:9.5px;border:1px solid var(--line2);border-radius:6px;padding:0 5px;color:var(--ink3)}
+.nav-foot{padding:14px 20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3)}
+#syncStatus{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--ink2)}
+#syncStatus i{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+main{margin-left:232px;padding:28px 34px 60px;max-width:1500px}
+.page{display:none}.page.active{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand);font-weight:600;margin-bottom:6px}
+.pt{font-family:var(--head);font-size:30px;font-weight:700;letter-spacing:-.6px}
+.ps{color:var(--ink2);margin-top:4px;font-size:13px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);color:var(--ink);font:600 13px var(--body);cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--brand);background:var(--raise)}
+.btn.pri{color:#fff;background:linear-gradient(135deg,#338ced,#1f6fd0);border-color:transparent;box-shadow:0 6px 20px rgba(51,140,237,.3)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.dng{border-color:rgba(220,60,61,.5);color:var(--dangerInk)}.btn.dng:hover{background:rgba(220,60,61,.12)}
+.btn.sm{padding:5px 11px;font-size:12px;border-radius:8px}
+.ibtn{background:none;border:none;color:var(--ink3);cursor:pointer;padding:4px 7px;border-radius:7px;font-size:14px}.ibtn:hover{background:rgba(var(--fg),.06);color:var(--ink)}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg div{padding:6px 13px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer}
+.seg div.on{background:var(--raise);color:var(--hi);box-shadow:inset 0 0 0 1px var(--line2)}
+/* cards */
+.card{background:linear-gradient(180deg,var(--card1),var(--card2));border:1px solid var(--line);border-radius:var(--r);margin-bottom:20px;position:relative;overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px 4px;flex-wrap:wrap}
+.ct{font-family:var(--head);font-weight:600;font-size:15px}
+.cs{font-size:12px;color:var(--ink3);margin-top:2px}
+.cb{padding:14px 20px 20px}
+.g{display:grid;gap:20px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g-hero{grid-template-columns:1.25fr 1fr}
+/* hero */
+.hero{padding:26px 28px;display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center}
+.hero-num{font-family:var(--head);font-size:76px;font-weight:700;line-height:.9;letter-spacing:-3px}
+.hero-lbl{color:var(--ink2);margin-top:8px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.stat{background:rgba(var(--fg),.03);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;transition:.15s}
+.stat:hover{border-color:var(--line2);background:rgba(var(--fg),.05)}
+.stat .v{font-family:var(--head);font-size:28px;font-weight:700}
+.stat .l{font-size:12px;color:var(--ink2);margin-top:2px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--ink3);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:background .12s}tbody tr:hover{background:rgba(var(--fg),.03)}
+tr.clk{cursor:pointer}
+.tn{font-variant-numeric:tabular-nums}
+.vname{display:flex;align-items:center;gap:11px}
+.av.logo{background:#fff;padding:5px}.av.logo img{width:100%;height:100%;object-fit:contain;border-radius:4px}
+.av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 12px var(--head);color:#fff;flex-shrink:0}
+.sub{font-size:11.5px;color:var(--ink3);margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap;background:rgba(var(--fg),.06);color:var(--ink2);margin:1px 2px 1px 0}
+.pill .dot{width:7px;height:7px}
+.gap{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:600;color:var(--warn);border:1px dashed rgba(251,179,21,.45);white-space:nowrap}
+.assume{font-size:10.5px;font-weight:600;color:var(--serious);border:1px solid rgba(241,138,89,.4);border-radius:6px;padding:0 5px;margin-left:4px}
+.mbar{height:6px;background:var(--track);border-radius:3px;overflow:hidden;min-width:60px}
+.mbar i{display:block;height:100%;background:var(--s3);border-radius:3px}
+/* inputs */
+input,select,textarea{font:13px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:9px;padding:8px 11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(51,140,237,.18)}
+input[type=date]{color-scheme:dark}
+textarea{width:100%;min-height:68px;resize:vertical}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.search{min-width:240px;padding-left:34px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364708a' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3 3'/%3E%3C/svg%3E") no-repeat 11px center}
+.chk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);cursor:pointer}
+.sectabs{display:flex;gap:6px;flex-wrap:wrap}
+.sectab{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:20px;border:1px solid var(--line2);font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer}
+.sectab.on{background:var(--raise);color:var(--hi);border-color:rgba(var(--fg),.3)}
+.sectab b{font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
+/* modal */
+.mbg{position:fixed;inset:0;background:var(--overlay);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;z-index:200;overflow:auto;padding:44px 16px}
+.mbg.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--line2);border-radius:18px;width:920px;max-width:100%;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal.sm{width:560px}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line)}
+.mt{font-family:var(--head);font-size:19px;font-weight:700;display:flex;align-items:center;gap:12px}
+.mbody{padding:18px 24px;max-height:68vh;overflow:auto}
+.mf{display:flex;justify-content:space-between;gap:8px;padding:14px 24px;border-top:1px solid var(--line)}
+.frm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fsec{grid-column:1/-1;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand);font-weight:600;padding-top:6px;border-top:1px solid var(--line);margin-top:4px}
+.frm .fsec:first-child{border-top:none;padding-top:0;margin-top:0}
+.fbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:38px;padding:5px 8px;border:1px solid var(--line2);border-radius:9px;background:var(--surface)}
+.fbox .btn.sm{padding:4px 10px}
+.frm input,.frm select{height:38px}
+.ovt .prow:first-of-type{border-top:none;padding-top:0}
+.ovgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ovt{background:rgba(var(--fg),.025);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.15s;min-height:120px}
+.ovt:hover{border-color:var(--line2);background:rgba(var(--fg),.04)}
+.ovh{display:flex;justify-content:space-between;align-items:center;font-family:var(--head);font-weight:600;font-size:13.5px;margin-bottom:9px}
+.ovh .sub{display:flex;align-items:center;gap:6px}
+.kv2{display:grid;grid-template-columns:86px 1fr;gap:5px 8px;font-size:12px}.kv2>span:nth-child(odd){color:var(--ink3)}
+table.mini{font-size:12px}table.mini td{padding:4px 4px 4px 0;border:none}
+.syspick{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.syspick .sp-row{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--line)}
+.syspick .sp-row:first-child{border-top:none}
+.syspick .sp-sec{padding:12px 14px;font-size:12.5px;font-weight:600;display:flex;align-items:flex-start;gap:8px;background:rgba(var(--fg),.02);border-right:1px solid var(--line)}
+.syspick .sp-sec small{display:block;font-weight:500;color:var(--ink3);margin-top:2px}
+.syspick .sp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px}
+.sp-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:12.5px;color:var(--ink2);cursor:pointer;user-select:none;min-height:36px;line-height:1.25}
+.sp-item:hover{border-color:var(--line2);color:var(--ink)}
+.sp-item .av{border-radius:5px;padding:2px}
+.sp-item .bx{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ink3);flex-shrink:0;display:grid;place-items:center;font-size:11px;color:#fff}
+.sp-item.on{background:rgba(51,140,237,.14);border-color:var(--brand);color:var(--hi)}
+.sp-item.on .bx{background:var(--brand);border-color:var(--brand)}
+.f{display:flex;flex-direction:column;gap:5px}.f.w2{grid-column:span 2}.f.w3{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--ink2);font-weight:600}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tab{padding:9px 14px;font-weight:600;font-size:13px;color:var(--ink3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--hi);border-color:var(--brand)}
+.subt input,.subt select{width:100%;padding:6px 8px;font-size:12.5px}.subt td{padding:6px 5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 11px;border-radius:20px;border:1px solid var(--line2);font-size:12px;cursor:pointer;color:var(--ink2);user-select:none}
+.chip.on{background:rgba(51,140,237,.18);border-color:var(--brand);color:var(--hi)}
+.note{border:1px solid rgba(251,179,21,.3);background:rgba(251,179,21,.06);border-radius:12px;padding:11px 14px;font-size:12.5px;color:var(--warnInk);margin-bottom:14px;line-height:1.6}
+.empty{padding:40px;text-align:center;color:var(--ink3)}
+/* kanban */
+.kan{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.kc{background:var(--kc);border:1px solid var(--line);border-radius:14px;min-height:360px;display:flex;flex-direction:column}
+.kc.over{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.kh{padding:12px 14px;border-bottom:1px solid var(--line)}
+.kh .n{font:600 11px var(--body);color:var(--ink3);letter-spacing:1px;text-transform:uppercase}
+.kh .t{display:flex;justify-content:space-between;align-items:center;font-family:var(--head);font-weight:600;margin-top:3px}
+.kh .t b{font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:600}
+.kh .strip{height:3px;border-radius:2px;margin-top:9px}
+.kb{padding:10px;display:flex;flex-direction:column;gap:9px;flex:1}
+.kcard{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;cursor:grab;font-size:12.5px;transition:.15s}
+.kcard:hover{border-color:var(--line2);transform:translateY(-1px)}
+.kcard .m{color:var(--ink2);margin-top:5px;line-height:1.55}
+.kcard.late{box-shadow:inset 3px 0 0 var(--crit)}
+/* systems */
+.sys-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.sys{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 16px;position:relative;overflow:hidden}
+.sys::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.sys h4{font-family:var(--head);font-size:14.5px;font-weight:600}
+.vch{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11.5px;background:rgba(var(--fg),.05);border:1px solid var(--line);cursor:pointer;color:var(--ink2)}
+.vch:hover{color:var(--hi);border-color:var(--line2)}
+.sec-h{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-family:var(--head);font-size:18px;font-weight:600}
+/* alerts */
+.lstep{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}.lstep div{flex:1;min-width:96px;padding:7px 8px;border-radius:9px;font-size:11.5px;font-weight:600;color:var(--ink3);border:1px solid var(--line);cursor:pointer;display:flex;align-items:center;gap:6px}
+.lstep div i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--sc);flex-shrink:0}.lstep div.done i,.lstep div.on i{background:var(--sc)}.lstep div.done{color:var(--ink2)}
+.lstep div.on{color:var(--hi);border-color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent)}
+#leadBoard{grid-template-columns:repeat(8,minmax(185px,1fr))}
+.vbadge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--vc) 15%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--vc) 35%,transparent)}.vbadge b{color:var(--vc)}
+.vbtn{display:inline-flex;align-items:center;gap:6px}.vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;background:rgba(var(--fg),.02)}
+.vsum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 20px}.vsum div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.vsum b{font-size:22px;display:block;font-family:'Space Grotesk',sans-serif}.vsum span{font-size:12px;color:var(--ink2)}
+.arow{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--line);cursor:pointer}
+.arow:hover{background:rgba(var(--fg),.03)}
+.sev{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+/* viz */
+svg text{font-family:var(--body)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink2);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#tip{position:fixed;pointer-events:none;z-index:999;background:var(--deep);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font-size:12px;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .1s;max-width:280px;line-height:1.5}
+#tip.show{opacity:1}
+#tip b{font-weight:600}
+[data-tip]{cursor:pointer}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--raise);border:1px solid var(--line2);color:var(--hi);padding:11px 18px;border-radius:12px;font-size:13px;z-index:900;opacity:0;transition:.2s;transform:translateY(8px);pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.gauges .gl{font-size:12px;color:var(--ink2);margin-top:4px}
+.sbars .row{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:12px;margin:9px 0;font-size:13px}
+.sbars .row .lb{display:flex;align-items:center;gap:8px;white-space:nowrap}
+/* vendor cards */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px;padding:16px 20px 20px}
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 16px;cursor:pointer;transition:.15s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.vcard:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.vcard::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.vcard .top{display:flex;gap:12px;align-items:center}
+.vcard .nm{font-family:var(--head);font-weight:600;font-size:15px}
+.vcard .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px;align-items:center}
+.vcard .kv span:nth-child(odd){color:var(--ink3)}
+.vcard .del{position:absolute;top:10px;right:8px;opacity:0}.vcard:hover .del{opacity:1}
+.sys{cursor:pointer;transition:.15s}.sys:hover{border-color:var(--line2);transform:translateY(-1px)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpis div{background:rgba(var(--fg),.03);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.kpis b{display:block;font:700 22px var(--head)}.kpis span{font-size:11.5px;color:var(--ink2)}
+.stars{display:inline-flex;gap:1px;font-size:15px;line-height:1;letter-spacing:0;flex-shrink:0}.stars i{font-style:normal;color:var(--track)}.stars i.on{color:#ffc94d;text-shadow:0 0 8px rgba(255,201,77,.35)}
+.plist{border-top:1px solid var(--line);padding-top:9px;margin-top:2px;font-size:12px}
+.plist .ph2{display:flex;justify-content:space-between;color:var(--ink2);font-weight:600;margin-bottom:5px}
+.plist .pi{display:grid;grid-template-columns:1fr auto 70px;gap:8px;padding:4px 6px;border-radius:6px}
+.plist .pi:hover{background:rgba(var(--fg),.04)}
+.plist .pi .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plist .pi .y{color:var(--ink3)}.plist .pi .v{text-align:right}
+.plist .more{color:var(--brand);font-weight:600;padding:4px 6px;cursor:pointer}
+.plist.empty-p{color:var(--ink3)}
+.seg.scope{display:grid;grid-template-columns:1fr 1fr 1fr}.seg.scope div{text-align:center;padding:6px 2px;font-size:11.5px;white-space:nowrap}
+.editrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:1200px){.g2,.g3,.g-hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}}
+@media(forced-colors:active){.mbar i,.sbars rect{forced-color-adjust:none}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand"><div class="mark"><b>PG</b></div><div class="brand-t">Partnerships<br>&amp; Growth Center<span>Zeina platform · Phase 1</span></div></div>
+  <div style="padding:0 16px 6px"><div class="nav-sec" style="padding:4px 4px 6px">Company data</div><div class="seg scope" id="scopeSeg"></div><div class="sub" style="margin-top:6px;padding:0 4px">Projects shown: <b id="scopeName" style="color:var(--ink)"></b></div></div>
+  <div class="nav-links">
+    <div class="nav-sec">Vendors &amp; Partnerships</div>
+    <div class="nav-item active" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</div>
+    <div class="nav-item" data-page="vendors"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Vendors</div>
+    <div class="nav-item" data-page="distributors"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Distributors</div>
+    <div class="nav-item" data-page="systems"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>Systems &amp; Solutions</div>
+    <div class="nav-item" data-page="clients"><svg viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21v-6h6v6"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>Clients</div>
+    <div class="nav-item" data-page="roadmap"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Roadmap</div>
+    <div class="nav-item" data-page="alerts"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Alerts<span class="badge" id="alertBadge" style="display:none">0</span></div>
+    <div class="nav-sec">Coming next</div>
+    <div class="nav-item soon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16c.6-1.5 1.7-2 3-2s2.4.5 3 2"/></svg>Contacts<span class="tag">P2</span></div>
+    <div class="nav-item soon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Pipeline<span class="tag">P3</span></div>
+    <div class="nav-item soon"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8"/></svg>Marketing<span class="tag">P4</span></div>
+    <div class="nav-sec">System</div>
+    <div class="nav-item" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; Data</div>
+  </div>
+  <div class="nav-foot"><button class="themebtn" id="themeBtn" onclick="toggleTheme()"></button><div style="margin-top:10px">Version 16.0</div><div id="syncStatus"><i></i><span>Local only</span></div></div>
+</nav>
+
+<main>
+<div id="scopeBar" style="display:none;margin-bottom:16px;padding:9px 14px;border-radius:10px;border:1px solid rgba(251,179,21,.35);background:rgba(251,179,21,.07);font-size:12.5px;color:var(--warnInk)">⚠ Showing <b>Future Tag and Amalogy combined</b>. Choose one company in the sidebar to keep their project data separate.</div>
+<!-- ═══ OVERVIEW ═══ -->
+<section class="page active" id="page-dashboard">
+  <div class="ph">
+    <div><div class="eyebrow">Partner universe</div><div class="pt">Vendors &amp; Partnerships</div><div class="ps">One view across Future Tag Security and Amalogy IT</div></div>
+    <div class="actions"><div class="seg" id="dashCo"></div></div>
+  </div>
+  <div class="card"><div class="hero" id="hero"></div></div>
+  <div class="g g-hero">
+    <div class="card"><div class="ch"><div><div class="ct">Vendor depth by sector</div><div class="cs">Vendors and systems per sector. Click a bar to filter the vendor list.</div></div></div><div class="cb" id="vizSectors"></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Data completeness</div><div class="cs">Share of vendors with each field filled. The PDF only listed names and systems.</div></div><button class="btn sm" onclick="go('vendors');setGapFilter()">Fill the gaps</button></div><div class="cb" id="vizGauges"></div></div>
+  </div>
+  <div class="card"><div class="ch"><div><div class="ct">Expiry radar · next 12 months</div><div class="cs">Each dot is a partnership or engineer certificate. Hover for details.</div></div><button class="btn sm" onclick="go('alerts')">All alerts</button></div><div class="cb" id="vizTimeline"></div></div>
+  <div class="g g2">
+    <div class="card"><div class="ch"><div><div class="ct">Partnership tier mix</div><div class="cs">Partnership records per company, by tier</div></div></div><div class="cb" id="vizLevels"></div></div>
+    <div class="card"><div class="ch"><div><div class="ct">Roadmap funnel</div><div class="cs">Systems at each stage, from evaluation to tier upgrade</div></div><button class="btn sm" onclick="go('roadmap')">Open roadmap</button></div><div class="cb" id="vizFunnel"></div></div>
+  </div>
+</section>
+
+<!-- ═══ VENDORS ═══ -->
+<section class="page" id="page-vendors">
+  <div class="ph">
+    <div><div class="eyebrow">Directory</div><div class="pt">Vendors</div><div class="ps" id="vendorsSub"></div></div>
+    <div class="actions"><button class="btn" onclick="exportVendorsXlsx()">⇩ Export Excel</button><button class="btn pri" onclick="openVendor()">＋ New vendor</button></div>
+  </div>
+  <div class="card">
+    <div class="filters" style="border-bottom:none;padding-bottom:4px"><div class="sectabs" id="secTabs"></div></div>
+    <div class="filters">
+      <input class="search" id="fQ" placeholder="Search vendor or system…" oninput="renderVendors()"/>
+      <select id="fCo" onchange="renderVendors()"></select>
+      <select id="fLevel" onchange="renderVendors()"></select>
+      <select id="fStatus" onchange="renderVendors()"></select>
+      <label class="chk"><input type="checkbox" id="fGaps" onchange="renderVendors()"/> Missing data only</label>
+      <div class="seg" id="vView" style="margin-left:auto"><div data-v="cards" class="on">▦ Cards</div><div data-v="table">☰ Table</div></div>
+    </div>
+    <div class="vgrid" id="vendorsCards"></div>
+    <div style="overflow:auto" id="vendorsTableWrap"><table>
+      <thead><tr><th>Vendor</th><th>Systems</th><th>Holding company</th><th>Tier</th><th>Status</th><th>Expiry</th><th>Requirements</th><th></th></tr></thead>
+      <tbody id="vendorsBody"></tbody></table></div>
+  </div>
+</section>
+
+<!-- ═══ DISTRIBUTORS ═══ -->
+<section class="page" id="page-distributors">
+  <div class="ph">
+    <div><div class="eyebrow">Supply chain</div><div class="pt">Distributors</div><div class="ps" id="distSub"></div></div>
+    <div class="actions"><div class="seg" id="distType"></div><button class="btn pri" onclick="openDist()">＋ New distributor</button></div>
+  </div>
+  <div class="card"><div class="hero" id="distHero" style="grid-template-columns:1fr"></div></div>
+  <div class="card"><div class="ch"><div><div class="ct">Credit facilities</div><div class="cs">Used versus available credit for each distributor. Hover a bar for details.</div></div></div><div class="cb" id="vizCredit"></div></div>
+  <div class="vgrid" id="distCards" style="padding:0"></div>
+</section>
+
+<!-- ═══ SYSTEMS ═══ -->
+<section class="page" id="page-systems">
+  <div class="ph">
+    <div><div class="eyebrow">Portfolio</div><div class="pt">Systems &amp; Solutions</div><div class="ps">Every system with its alternative vendors. A solid dot means an active partnership.</div></div>
+    <div class="actions"><button class="btn" onclick="addSector()">＋ New sector</button><button class="btn pri" onclick="openSystem()">＋ New system</button></div>
+  </div>
+  <div class="card"><div class="ch"><div><div class="ct">Coverage map</div><div class="cs">Number of alternative vendors per system. Thin coverage (one vendor) is a sourcing risk.</div></div></div><div class="cb" id="vizCoverage"></div></div>
+  <div id="systemsWrap"></div>
+</section>
+
+<!-- ═══ CLIENTS ═══ -->
+<section class="page" id="page-clients">
+  <div class="ph">
+    <div><div class="eyebrow">Customers</div><div class="pt">Clients</div><div class="ps">Client directory, contacts, won projects and leads. Projects and leads follow the company chosen in the sidebar.</div></div>
+    <div class="actions"><div class="seg" id="clView"></div><span id="clAdd"></span></div>
+  </div>
+  <div class="card"><div id="clHero"></div></div>
+  <div class="card"><div class="ch"><div><div class="ct" id="clTitle"></div><div class="cs" id="clSub"></div></div><input id="clSearch" placeholder="Search…" style="width:240px" oninput="cSearch=this.value;renderClientsBody()"/></div><div id="clBody" style="padding-bottom:6px"></div></div>
+</section>
+
+<!-- ═══ ROADMAP ═══ -->
+<section class="page" id="page-roadmap">
+  <div class="ph">
+    <div><div class="eyebrow">Growth plan</div><div class="pt">Roadmap</div><div class="ps" id="roadSub">Drag a card between stages. Each card is one system, with one vendor, for one company.</div></div>
+    <div class="actions"><div class="seg" id="roadView"></div><div class="seg" id="roadCo"></div><button class="btn pri" id="roadAdd" onclick="RV==='leads'?openLead():openRoad()">＋ Add to roadmap</button></div>
+  </div>
+  <div class="kan" id="kanban"></div>
+  <div class="kan" id="leadBoard" style="display:none"></div>
+</section>
+
+<!-- ═══ ALERTS ═══ -->
+<section class="page" id="page-alerts">
+  <div class="ph">
+    <div><div class="eyebrow">Watchlist</div><div class="pt">Alerts</div><div class="ps">Expiring partnerships and certificates, requirement deadlines, and overdue roadmap steps</div></div>
+    <div class="actions"><label style="font-size:12.5px;color:var(--ink2)">Alert window&nbsp;<input type="number" id="alertDays" style="width:76px" onchange="setAlertDays(this.value)"/>&nbsp;days</label></div>
+  </div>
+  <div class="card"><div id="alertsList"></div></div>
+  <div class="card" id="verifyCard"><div class="ch"><div><div class="ct">Verification · every 3 months</div><div class="cs">Vendors, distributors and systems must be checked by hand every 3 months. Press Verify once you have confirmed the details.</div></div></div><div id="verifyWrap"></div></div>
+</section>
+
+<!-- ═══ SETTINGS ═══ -->
+<section class="page" id="page-settings">
+  <div class="ph"><div><div class="eyebrow">System</div><div class="pt">Settings &amp; Data</div></div></div>
+  <div class="g g2">
+    <div class="card"><div class="ch"><div class="ct">Supabase connection</div><span id="sbMode" class="pill"></span></div>
+      <div class="cb">
+        <div class="note">Opened from the Zeina platform, the connection is picked up automatically. Storage follows the PM_APP pattern: one row in <b>app_data</b> under the key <b>pgc_main</b>, plus a daily backup in <b>app_backups</b>. No database schema change is needed.</div>
+        <div class="frm" style="grid-template-columns:1fr">
+          <div class="f"><label>Supabase URL</label><input id="sUrl"/></div>
+          <div class="f"><label>Anon key</label><input id="sKey" type="password"/></div>
+          <div class="f"><label>Data table</label><input id="sTable"/></div>
+          <div class="f"><label>Backup table</label><input id="sBkp"/></div>
+        </div>
+        <div class="actions" style="margin-top:14px">
+          <button class="btn pri" onclick="saveSbSettings()">Save &amp; connect</button>
+          <button class="btn" onclick="testSb()">Test</button>
+          <button class="btn" onclick="pullRemote(true)">Pull from cloud</button>
+          <button class="btn" onclick="backupNow()">Back up now</button>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div class="ch"><div class="ct">Companies</div></div><div class="cb" id="companiesBox"></div></div>
+  </div>
+  <div class="g g2">
+    <div class="card"><div class="ch"><div class="ct">Sectors</div><button class="btn sm" onclick="addSector()">＋ Add sector</button></div><div class="cb" id="sectorsBox"></div></div>
+    <div class="card"><div class="ch"><div class="ct">Client categories</div><button class="btn sm" onclick="addCat()">＋ Add category</button></div><div class="cb" id="catsBox"></div></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">Import &amp; export</div></div>
+    <div class="cb"><div class="actions">
+      <button class="btn" onclick="exportJson()">⇩ Export JSON</button>
+      <label class="btn">⇧ Import JSON<input type="file" accept=".json" style="display:none" onchange="importJson(this)"/></label>
+      <button class="btn" onclick="exportVendorsXlsx()">⇩ Vendor list (Excel)</button>
+      <label class="btn">⇧ Update from Excel<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importVendorsXlsx(this)"/></label>
+      <button class="btn dng" onclick="resetSeed()">Reset to starting data</button>
+    </div>
+    <div class="ps" style="margin-top:12px">Update from Excel: export the list, fill in tier, holding company, expiry and discount, then import it back. Rows are matched by vendor name.</div></div>
+  </div>
+</section>
+</main>
+
+<div class="mbg" id="modalBg"><div class="modal" id="modal"></div></div>
+<div id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ═════════════ CONSTANTS ═════════════
+const DATA_KEY='pgc_main', LS_DATA='pgc_data', LS_SB='pgc_sb';
+const STAGES=['Evaluation','Signing','Training & certification','First proposal','First project','Tier upgrade'];
+const STAGE_C=['var(--o1)','var(--o2)','var(--o3)','var(--o4)','var(--o5)','var(--o6)'];
+const LEVELS=['','Registered','Authorized','Silver','Gold','Platinum','Distributor'];
+const LEVEL_C={Registered:'var(--o1)',Authorized:'var(--o2)',Silver:'var(--o3)',Gold:'var(--o4)',Platinum:'var(--o5)',Distributor:'var(--o6)','':'var(--unknown)'};
+const STATUSES={active:['Active','var(--good)','✓'],progress:['In progress','var(--o4)','◔'],target:['Target','var(--ink2)','◎'],expired:['Expired','var(--crit)','✕'],none:['No partnership','var(--ink3)','–'],unknown:['Not set','var(--ink3)','?']};
+const SECTOR_SLOTS=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];
+const SEED_SECTORS=[{id:'physical',name:'Physical Security'},{id:'av',name:'Audio Visual'},{id:'network',name:'Networking'},{id:'business',name:'Business Apps'},{id:'supplies',name:'General Supplies'}];
+const SEED_CATS=['Government','Commercial','Contractor','Consultant','Business Partner'];
+let SECTORS={};
+function rebuildSectors(){SECTORS={};D.sectors.forEach((s,i)=>{const c=i<8?`var(--c${i+1})`:'var(--unknown)';SECTORS[s.id]=[s.name,c,c];});}
+const CREDIT_ST={none:['Not requested','var(--ink3)','–'],requested:['Requested','var(--o4)','◔'],active:['Active','var(--good)','✓'],suspended:['Suspended','var(--serious)','‖'],expired:['Expired','var(--crit)','✕']};
+const REQ_TYPES={engineers:'Certified engineers',sales:'Annual sales target (SAR)',projects:'Delivered projects',other:'Other'};
+const SEED_COMPANIES=[{id:'ftag',name:'Future Tag Security',short:'Future Tag'},{id:'amalogy',name:'Amalogy IT',short:'Amalogy'}];
+const SEED_SYSTEMS=[
+ ['access','physical','Access Control'],['cctv','physical','CCTV & Video Management'],['gate','physical','Gate Control & Road Blockers'],['entrance','physical','Entrance Control (turnstiles)'],
+ ['scanning','physical','Security Scanning & X-Ray'],['intercom','physical','Intercom'],['parking','physical','Car Parking Guidance'],
+ ['screens','av','Screens & Video Walls'],['discussion','av','Discussion, Translation & Voting'],['pava','av','PAVA & Pro Speakers'],['lighting','av','Professional Lighting'],
+ ['control','av','AV & Room Control'],['clock','av','Master Clock'],['roombooking','av','Room Booking'],['conference','av','Video Conferencing'],['podium','av','Digital Podium'],['nursecall','av','Nurse Call'],
+ ['infra','network','Network Infrastructure (racks, fiber, copper)'],['switching','network','Routing, Switching & Firewall'],['wlan','network','Wireless LAN'],['ups','network','UPS'],
+ ['telephony','network','IP Telephony'],['dcim','network','DCIM'],['netmgmt','network','Network Management'],
+ ['erp','business','ERP & Business Apps (ERPNext / Frappe)'],
+ ['keymgmt','supplies','Key Management'],['queue','supplies','Queuing System'],['furniture','supplies','Command Center Furniture'],['carts','supplies','Laptop Carts'],
+ ['it_hw','supplies','Laptops, Servers & Storage'],['printers','supplies','Printers & Scanners'],['privacy','supplies','Screen Privacy Filters'],['software','supplies','User Software']
+];
+const DOMAINS={'Frappe':'frappe.io','Dahua':'dahuasecurity.com','HID':'hidglobal.com','Suprema':'supremainc.com','Avigilon':'avigilon.com','Hanwha':'hanwhavision.com','Axis Communications':'axis.com','Milestone':'milestonesys.com','Gunnebo':'gunnebo.com','ZKTeco':'zkteco.com','Garrett':'garrett.com','Astrophysics':'astrophysicsinc.com','CEIA':'ceia.net','Panasonic':'panasonic.com','Samsung':'samsung.com','LG':'lg.com','Arthur Holm':'arthurholm.com','AUDAC':'audac.eu','Bosch':'boschsecurity.com','Sennheiser':'sennheiser.com','Bose':'boseprofessional.com','Martin (Harman)':'martin.com','AMX (Harman)':'amx.com','Extron':'extron.com','Crestron':'crestron.com','Meinberg':'meinbergglobal.com','Mobatime':'mobatime.com','Sapling':'sapling-inc.com','Humly':'humly.com','ATEN':'aten.com','Polycom':'poly.com','Cisco':'cisco.com','Logitech':'logitech.com','Legrand':'legrand.com','CommScope':'commscope.com','Corning':'corning.com','Estap':'estap.com','Rittal':'rittal.com','APC (Schneider)':'apc.com','Vertiv':'vertiv.com','Eaton':'eaton.com','Planet':'planet.com.tw','Huawei':'huawei.com','Juniper Networks':'juniper.net','Hewlett Packard Enterprise':'hpe.com','Fortinet':'fortinet.com','Aruba (HPE)':'arubanetworks.com','Avaya':'avaya.com','SolarWinds':'solarwinds.com','Qmatic':'qmatic.com','Gesab':'gesab.com','Ergotron':'ergotron.com','Dell':'dell.com','HP':'hp.com','Lenovo':'lenovo.com','Fujitsu':'fujitsu.com','Xerox':'xerox.com','IBM SPSS':'ibm.com','Stata':'stata.com','Adobe':'adobe.com','Autodesk':'autodesk.com','Shutterstock':'shutterstock.com','Micro Focus':'microfocus.com'};
+const SEED_VENDORS=[
+ ['Frappe','business',['erp'],'ERPNext, Frappe HR/CRM/LMS/Helpdesk/Insights/Health/School, Frappe Cloud'],
+ ['Dahua','physical',['access','cctv','gate','entrance','scanning','intercom','parking','screens','lighting']],
+ ['HID','physical',['access']],['Suprema','physical',['access']],['Avigilon','physical',['access','cctv']],
+ ['Hanwha','physical',['cctv']],['Axis Communications','physical',['cctv']],['Milestone','physical',['cctv']],
+ ['Gunnebo','physical',['gate','entrance']],['TISO','physical',['gate','entrance']],['Fastlane','physical',['entrance']],
+ ['ZKTeco','physical',['entrance','parking']],['Garrett','physical',['scanning']],['Astrophysics','physical',['scanning']],
+ ['CEIA','physical',['scanning']],['Panasonic','physical',['intercom']],['INDECT','physical',['parking']],
+ ['Samsung','av',['screens']],['LG','av',['screens']],['Arthur Holm','av',['screens'],'Motorized screens'],
+ ['AUDAC','av',['discussion','pava']],['Bosch','av',['discussion','pava']],['Sennheiser','av',['discussion','pava']],['Bose','av',['pava']],
+ ['Martin (Harman)','av',['lighting','control']],['AMX (Harman)','av',['control','roombooking']],['Extron','av',['control']],['Crestron','av',['control']],
+ ['Meinberg','av',['clock']],['Mobatime','av',['clock']],['Sapling','av',['clock']],['Humly','av',['roombooking']],
+ ['ATEN','av',['control'],'Approximate: listed on the "other AV products" slide'],['AHA','av',['podium'],'Approximate: shown next to digital podiums'],
+ ['Polycom','av',['conference']],['Cisco','network',['conference','switching','wlan']],['Logitech','av',['conference']],
+ ['Legrand','network',['nursecall','infra','ups']],
+ ['CommScope','network',['infra']],['Corning','network',['infra']],['Estap','network',['infra']],['Rittal','network',['infra']],
+ ['APC (Schneider)','network',['infra','ups']],['Vertiv','network',['infra','ups','dcim']],['Eaton','network',['ups','dcim']],
+ ['Planet','network',['switching']],['Huawei','network',['switching','wlan','it_hw']],['Juniper Networks','network',['switching','wlan']],
+ ['Hewlett Packard Enterprise','network',['switching']],['Fortinet','network',['switching'],'Firewalls'],['Aruba (HPE)','network',['wlan']],
+ ['Avaya','network',['telephony']],['SolarWinds','network',['netmgmt','software']],
+ ['KeyWatcher','supplies',['keymgmt']],['Landwell','supplies',['keymgmt']],['Qmatic','supplies',['queue']],['Gesab','supplies',['furniture']],
+ ['Ergotron','supplies',['carts']],['Dell','supplies',['it_hw']],['HP','supplies',['it_hw','printers']],['Lenovo','supplies',['it_hw']],
+ ['Fujitsu','supplies',['it_hw','printers']],['Xerox','supplies',['printers']],['Vintez','supplies',['privacy'],'Approximate category'],
+ ['IBM SPSS','supplies',['software']],['Stata','supplies',['software']],['Adobe','supplies',['software']],['Autodesk','supplies',['software']],
+ ['Shutterstock','supplies',['software']],['Micro Focus','supplies',['software']]
+];
+
+// ═════════════ STATE & UTILS ═════════════
+let D=null,SB={url:'',key:'',table:'app_data',backupTable:'app_backups',fromPortal:false};
+let SCOPE=(()=>{try{return localStorage.getItem('pgc_scope')||'ftag';}catch(e){return 'ftag';}})();
+let distTypeF='all',secFilter='',saveTimer=null,vendorView='cards';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const daysTo=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null;
+const fmtDate=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2300);}
+const coName=id=>(D.companies.find(c=>c.id===id)||{}).name||'—';
+const coShort=id=>(D.companies.find(c=>c.id===id)||{}).short||'—';
+const sysById=id=>D.systems.find(s=>s.id===id), vById=id=>D.vendors.find(v=>v.id===id);
+const initials=n=>n.replace(/\(.*?\)/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+function seedData(){
+  return {version:2,updatedAt:new Date().toISOString(),companies:JSON.parse(JSON.stringify(SEED_COMPANIES)),
+    systems:SEED_SYSTEMS.map(([id,sector,name])=>({id,sector,name,en:name,targetSectors:'',useCases:'',notes:''})),
+    sectors:JSON.parse(JSON.stringify(SEED_SECTORS)),clientCategories:SEED_CATS.slice(),projects:[],distributors:[],clients:[],leads:[],
+    vendors:SEED_VENDORS.map(([name,sector,sys,note])=>({id:uid(),name,sector,systems:sys.slice(),website:DOMAINS[name]||'',logo:'',distributor:'',contact:{name:'',email:'',phone:''},accounts:{name:'',email:'',phone:''},
+      partnerships:[{id:uid(),companyId:'ftag',level:'',status:'unknown',startDate:'',expiryDate:'',discountPct:'',guess:true,notes:''}],
+      requirements:[],certifications:[],notes:note||'',source:'Future Tag company profile (PDF)'})),
+    roadmap:[],settings:{alertDays:90,lastBackup:''}};
+}
+function normalize(d){
+  d.companies=d.companies||JSON.parse(JSON.stringify(SEED_COMPANIES));
+  // v1 stored Arabic company names — switch to English labels
+  d.companies.forEach(c=>{const s=SEED_COMPANIES.find(x=>x.id===c.id);if(s&&/[؀-ۿ]/.test(c.name+c.short)){c.name=s.name;c.short=s.short;}});
+  d.systems=d.systems||[];d.vendors=d.vendors||[];d.roadmap=d.roadmap||[];d.projects=d.projects||[];
+  d.sectors=d.sectors||JSON.parse(JSON.stringify(SEED_SECTORS));
+  if(!d.distributors){d.distributors=[];(d.vendors||[]).forEach(v=>{const n=(v.distributor||'').trim();if(!n)return;let x=d.distributors.find(z=>z.name.toLowerCase()===n.toLowerCase());if(!x){x=blankDist(n);d.distributors.push(x);}x.vendorIds.push(v.id);});}
+  d.distributors.forEach(x=>{x.vendorIds=x.vendorIds||[];x.contacts=x.contacts||[];x.credit=Object.assign(blankCredit(),x.credit||{});});d.clientCategories=d.clientCategories||SEED_CATS.slice();
+  d.systems.forEach(s=>{const seed=SEED_SYSTEMS.find(x=>x[0]===s.id);if(seed&&/[؀-ۿ]/.test(s.name)){s.name=seed[2];s.en=seed[2];}});
+  d.settings=Object.assign({alertDays:90,lastBackup:''},d.settings||{});
+  d.clients=d.clients||[];d.leads=d.leads||[];d.clients.forEach(c=>{c.contacts=c.contacts||[];});d.leads.forEach(l=>{l.parties=l.parties||[];l.history=l.history||[];});
+  d.projects.forEach(p=>{if(!p.parts)syncFromPrimary(p);linkClient(p,d);});
+  d.vendors.forEach(v=>{v.partnerships=v.partnerships||[];v.requirements=v.requirements||[];v.certifications=v.certifications||[];v.systems=v.systems||[];v.contact=v.contact||{name:'',email:'',phone:''};v.accounts=v.accounts||{name:'',email:'',phone:''};if(!v.managers){const c=v.contact;v.managers=c&&(c.name||c.email||c.phone)?[{name:c.name||'',email:c.email||'',phone:c.phone||'',accounts:''}]:[];}
+    const seed=SEED_VENDORS.find(x=>x[0]===v.name);if(!v.website&&DOMAINS[v.name])v.website=DOMAINS[v.name];if(/[؀-ۿ]/.test(v.notes||'')&&seed)v.notes=seed[3]||'';if(/PDF/.test(v.source||''))v.source='Future Tag company profile (PDF)';});
+  return d;
+}
+function blankCredit(){return {status:'none',limit:'',used:'',terms:'',expiry:'',securedBy:'',notes:''};}
+function blankDist(name){return {id:uid(),name:name||'',type:'local',country:'Saudi Arabia',website:'',logo:'',vendorIds:[],credit:blankCredit(),contacts:[],notes:''};}
+function setData(d){D=normalize(d);rebuildSectors();}
+
+// ═════════════ STORAGE (PM_APP pattern: key/value REST) ═════════════
+const sbReady=()=>!!(SB.url&&SB.key);
+const sbH=x=>Object.assign({'apikey':SB.key,'Authorization':'Bearer '+SB.key,'Content-Type':'application/json'},x||{});
+const sbBase=()=>SB.url.replace(/\/$/,'')+'/rest/v1/';
+async function sbGet(t,k){const r=await fetch(sbBase()+t+'?key=eq.'+encodeURIComponent(k)+'&select=value&limit=1',{headers:sbH()});if(!r.ok)throw new Error(r.status+': '+(await r.text()).slice(0,150));const rows=await r.json();return rows&&rows.length?rows[0].value:null;}
+async function sbSet(t,k,value){
+  let r=await fetch(sbBase()+t,{method:'POST',headers:sbH({'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:k,value})});
+  if(r.ok)return true;
+  r=await fetch(sbBase()+t+'?key=eq.'+encodeURIComponent(k),{method:'PATCH',headers:sbH({'Prefer':'return=minimal'}),body:JSON.stringify({value})});
+  if(!r.ok)throw new Error(r.status+': '+(await r.text()).slice(0,150));return true;
+}
+function setSync(state,msg){const c={local:'var(--ink3)',saving:'var(--o4)',ok:'var(--good)',error:'var(--crit)',pending:'var(--warn)'};$('syncStatus').innerHTML=`<i style="background:${c[state]}"></i><span>${esc(msg)}</span>`;}
+function save(){
+  D.projects.forEach(p=>linkClient(p));
+  D.updatedAt=new Date().toISOString();try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}
+  refreshBadges();
+  if(!sbReady()){setSync('local','Local only');return;}
+  setSync('pending','Saving soon…');clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{setSync('saving','Saving…');try{await sbSet(SB.table,DATA_KEY,D);setSync('ok','Saved to Supabase');dailyBackup();}catch(e){console.error(e);setSync('error','Save failed');}},900);
+}
+async function dailyBackup(force){
+  if(!sbReady()||(!force&&D.settings.lastBackup===today()))return;
+  try{await sbSet(SB.backupTable,'pgc_backup_'+today(),D);D.settings.lastBackup=today();try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}if(force)toast('Backup saved');}
+  catch(e){console.warn(e);if(force)toast('Backup failed: '+e.message);}
+}
+const backupNow=()=>dailyBackup(true);
+async function pullRemote(manual){
+  if(!sbReady()){if(manual)toast('Supabase is not configured');return;}
+  setSync('saving','Loading…');
+  try{const remote=await sbGet(SB.table,DATA_KEY);
+    if(remote&&(manual||!D.updatedAt||remote.updatedAt>=D.updatedAt)){setData(remote);try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}renderAll();}
+    else if(!remote)await sbSet(SB.table,DATA_KEY,D);
+    setSync('ok','Connected to Supabase');if(manual)toast('Pulled from cloud');
+  }catch(e){console.error(e);setSync('error','Cannot connect');if(manual)toast('Error: '+e.message);}
+}
+function loadSbConfig(){
+  const pb=window.PortalBridge;
+  if(pb&&pb.companyStorage&&pb.companyStorage.url&&pb.companyStorage.anonKey){const cs=pb.companyStorage;SB={url:cs.url,key:cs.anonKey,table:cs.table||'app_data',backupTable:cs.backupTable||'app_backups',fromPortal:true};return;}
+  try{const s=JSON.parse(localStorage.getItem(LS_SB)||'null');if(s)SB=Object.assign(SB,s,{fromPortal:false});}catch(e){}
+}
+
+// ═════════════ NAV ═════════════
+document.querySelectorAll('.nav-item[data-page]').forEach(n=>n.onclick=()=>go(n.dataset.page));
+function go(p){document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===p));document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active',s.id==='page-'+p));renderPage(p);window.scrollTo(0,0);}
+function renderPage(p){({clients:renderClients,dashboard:renderDash,vendors:renderVendors,distributors:renderDists,systems:renderSystems,roadmap:renderRoad,alerts:renderAlerts,settings:renderSettings}[p]||(()=>{}))();}
+const currentPage=()=>{const a=document.querySelector('.page.active');return a?a.id.replace('page-',''):'dashboard';};
+function renderAll(){fillFilters();renderPage(currentPage());refreshBadges();}
+
+// ═════════════ TOOLTIP ═════════════
+const tip=$('tip');
+document.addEventListener('mousemove',e=>{
+  const t=e.target.closest&&e.target.closest('[data-tip]');
+  if(!t){tip.classList.remove('show');return;}
+  tip.innerHTML=t.getAttribute('data-tip');tip.classList.add('show');
+  const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;
+  if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+});
+
+// ═════════════ HELPERS ═════════════
+function levelPill(l){return l?`<span class="pill"><i class="dot" style="background:${LEVEL_C[l]}"></i>${esc(l)}</span>`:'<span class="gap">Tier?</span>';}
+function statusPill(s){const x=STATUSES[s]||STATUSES.unknown;return `<span class="pill" style="color:${s==='active'||s==='expired'?'var(--ink)':'var(--ink2)'}"><b style="color:${x[1]}">${x[2]}</b>${x[0]}</span>`;}
+function sevOf(n){if(n<0)return ['crit','Overdue','✕'];if(n<=30)return ['crit','Critical','!'];if(n<=D.settings.alertDays)return ['warn','Soon','◷'];return ['good','OK','✓'];}
+function sevPill(n){const [k,l,ic]=sevOf(n);const c={crit:'var(--crit)',warn:'var(--warn)',good:'var(--good)'}[k];return `<span class="sev" style="background:color-mix(in srgb,${c} 16%,transparent);color:var(--ink)"><b style="color:${c}">${ic}</b>${n<0?`${-n}d overdue`:n===0?'today':`in ${n}d`}</span>`;}
+function expiryCell(d){if(!d)return '<span class="gap">Expiry?</span>';const n=daysTo(d);return `<div class="tn">${fmtDate(d)}</div>${n<=D.settings.alertDays?`<div style="margin-top:3px">${sevPill(n)}</div>`:''}`;}
+function vendorGaps(v){const g=[];if(!v.partnerships.length)g.push('Partnership');
+  v.partnerships.forEach(p=>{const live=p.status!=='none'&&p.status!=='target';if(p.guess)g.push('Holding company');if(!p.level&&live)g.push('Tier');if(!p.expiryDate&&live)g.push('Expiry');});
+  if(!v.requirements.length)g.push('Requirements');return [...new Set(g)];}
+function allP(co){const o=[];D.vendors.forEach(v=>v.partnerships.forEach(p=>{if(!co||co==='all'||p.companyId===co)o.push({v,p});}));return o;}
+const reqPct=r=>{const t=parseFloat(r.target)||0,c=parseFloat(r.current)||0;return t?Math.min(100,Math.round(c/t*100)):0;};
+function PRJ(){return SCOPE==='all'?D.projects:D.projects.filter(p=>p.companyId===SCOPE);}
+function defCo(){return SCOPE==='all'?'ftag':SCOPE;}
+function renderThemeBtn(){const l=document.documentElement.dataset.theme==='light';$('themeBtn').innerHTML=l?'☾&nbsp; Night mode':'☀&nbsp; Day mode';}
+function toggleTheme(){const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('pgc_theme',t);}catch(e){}renderThemeBtn();renderPage(currentPage());if($('modalBg').classList.contains('open')){if(typeof EV!=='undefined'&&EV&&$('modal').querySelector('.tabs')&&$('modal').innerHTML.includes('Profile'))drawVendor();}}
+function setScope(id){SCOPE=id;try{localStorage.setItem('pgc_scope',id);}catch(e){}closeModal();renderScope();renderAll();}
+function renderScope(){
+  $('scopeSeg').innerHTML=[...D.companies.map(c=>[c.id,c.short]),['all','Both']].map(([id,n])=>`<div class="${SCOPE===id?'on':''}" onclick="setScope('${id}')">${esc(n)}</div>`).join('');
+  $('scopeBar').style.display=SCOPE==='all'?'':'none';
+  $('scopeName').textContent=SCOPE==='all'?'Both companies':coName(SCOPE);
+}
+function seg(el,cur,cb){el.innerHTML=[...D.companies.map(c=>[c.id,c.short]),['all','Both companies']].map(([id,n])=>`<div class="${cur===id?'on':''}" data-id="${id}">${esc(n)}</div>`).join('');el.querySelectorAll('div').forEach(d=>d.onclick=()=>cb(d.dataset.id));}
+function logoUrl(v){if(v.logo)return v.logo;const w=(v.website||'').trim();if(!w)return '';const host=w.replace(/^https?:\/\//,'').split('/')[0];return 'https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=64';}
+function avatar(v,size){const u=logoUrl(v);const sz=size||34;const s=SECTORS[v.sector]||['', 'var(--unknown)'];
+  if(u)return `<div class="av logo" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz/2.6)}px"><img src="${esc(u)}" alt="" onerror="this.parentNode.classList.remove('logo');this.parentNode.style.background='${s[1]}';this.parentNode.innerHTML='${esc(initials(v.name))}'"/></div>`;
+  return avatarInit(v,size);}
+function avatarInit(v,size){const s=SECTORS[v.sector]||['','var(--unknown)'];return `<div class="av" style="background:${s[1]};${size?`width:${size}px;height:${size}px;font-size:${size/2.6}px`:''}">${esc(initials(v.name))}</div>`;}
+
+// ═════════════ ALERTS ═════════════
+function computeAlerts(){
+  const A=[],W=D.settings.alertDays;
+  D.vendors.forEach(v=>{
+    v.partnerships.forEach(p=>{const n=daysTo(p.expiryDate);if(n!==null&&n<=W&&p.status!=='none')A.push({days:n,kind:'Partnership',text:`${v.name} ${p.level||''} partnership expires (${coShort(p.companyId)})`,vid:v.id});});
+    v.certifications.forEach(c=>{const n=daysTo(c.expiry);if(n!==null&&n<=W)A.push({days:n,kind:'Certificate',text:`${c.certName||'Certificate'} for ${c.person||'?'} expires (${v.name})`,vid:v.id});});
+    v.requirements.forEach(r=>{const n=daysTo(r.dueDate);if(n!==null&&n<=W&&reqPct(r)<100)A.push({days:n,kind:'Requirement',text:`${REQ_TYPES[r.type]||r.label}: ${r.current||0} of ${r.target||'?'} (${v.name}, ${coShort(r.companyId)})`,vid:v.id});});
+  });
+  (D.distributors||[]).forEach(x=>{const n=daysTo(x.credit.expiry);if(n!==null&&n<=D.settings.alertDays&&x.credit.status!=='none')A.push({days:n,kind:'Credit',text:`${x.name} credit facility (${fmtMoney(x.credit.limit)}) renewal due`,did:x.id});});
+  D.roadmap.forEach(r=>{const n=daysTo(r.dueDate);if(n!==null&&n<=14){const v=vById(r.vendorId),s=sysById(r.systemId);A.push({days:n,kind:'Roadmap',text:`${r.nextAction||'Next step'}: ${v?v.name:''} / ${s?s.name:''} (${STAGES[r.stage]})`,rid:r.id});}});
+  (D.leads||[]).forEach(l=>{const n=daysTo(l.dueDate);if(n!==null&&n<=14&&l.stage<6){const c=cById(l.clientId);A.push({days:n,kind:'Lead',text:`${l.nextAction||'Next step'}: ${l.title} (${c?c.name:''}, ${coShort(l.companyId)})`,lid:l.id});}});
+  return A.sort((a,b)=>a.days-b.days);
+}
+function alertRow(a){const on=a.lid?`openLead('${a.lid}')`:a.vid?`openVendor('${a.vid}')`:a.did?`openDist('${a.did}')`:`openRoad('${a.rid}')`;return `<div class="arow" onclick="${on}">${sevPill(a.days)}<span class="pill">${a.kind}</span><span style="flex:1">${esc(a.text)}</span></div>`;}
+function renderAlerts(){$('alertDays').value=D.settings.alertDays;const A=computeAlerts();$('alertsList').innerHTML=A.length?A.map(alertRow).join(''):'<div class="empty">No alerts in this window. Add expiry dates to vendors to switch alerts on.</div>';renderVerify();}
+function setAlertDays(v){D.settings.alertDays=Math.max(1,parseInt(v)||90);save();renderAlerts();}
+// ═════════════ CLIENTS · WON PROJECTS · LEADS ═════════════
+const LEAD_STAGES=['Identified','Qualified','Design & specs','Tender / RFQ','Proposal submitted','Negotiation','Won','Lost'];
+const LEAD_C=['var(--o1)','var(--o2)','var(--o3)','var(--o4)','var(--o5)','var(--o6)','var(--good)','var(--unknown)'];
+const PARTY_ROLES={client:'Client',distributor:'Distributor',vendor:'Vendor',contractor:'Contractor',consultant:'Consultant'};
+const LEADS=()=>SCOPE==='all'?D.leads:D.leads.filter(l=>l.companyId===SCOPE);
+const cById=id=>D.clients.find(c=>c.id===id);
+const distById=id=>D.distributors.find(z=>z.id===id);
+const pIds=(p,k,f)=>[...new Set([p[f],...(p.parts||[]).filter(x=>x.kind===k).map(x=>x.id)].filter(Boolean))];
+const pHasV=(p,id)=>pIds(p,'v','vendorId').includes(id);
+const pHasD=(p,id)=>pIds(p,'d','distributorId').includes(id);
+const sumV=a=>a.reduce((s,x)=>s+(+x.value||0),0);
+function blankClient(){return {id:uid(),name:'',category:D.clientCategories[0]||'',website:'',contacts:[],notes:''};}
+function linkClient(p,d){d=d||D;d.clients=d.clients||[];let c=p.clientId&&d.clients.find(x=>x.id===p.clientId);const nm=(p.client||'').trim();
+  if(!c&&nm){c=d.clients.find(x=>x.name.trim().toLowerCase()===nm.toLowerCase());if(!c){c={id:uid(),name:nm,category:p.category||'',website:'',contacts:[],notes:''};d.clients.push(c);}}
+  if(c){p.clientId=c.id;p.client=c.name;}}
+function syncFromPrimary(p){p.parts=p.parts||[];[['v','vendorId'],['d','distributorId']].forEach(([k,f])=>{const ps=p.parts.filter(x=>x.kind===k),first=ps[0];
+  if(p[f]){if(!ps.some(x=>x.id===p[f])){if(first)first.id=p[f];else p.parts.push({kind:k,id:p[f],value:''});}}
+  else if(first)p.parts.splice(p.parts.indexOf(first),1);
+  const n=p.parts.find(x=>x.kind===k);p[f]=n?n.id:'';});}
+function syncFromParts(p){p.parts=(p.parts||[]).filter(x=>x.id);p.parts.forEach(x=>x.value=x.value===''?'':(parseFloat(x.value)||0));p.vendorId=(p.parts.find(x=>x.kind==='v')||{}).id||'';p.distributorId=(p.parts.find(x=>x.kind==='d')||{}).id||'';}
+function partyName(r){if(r.role==='vendor'){const v=vById(r.refId);return v?v.name:(r.name||'?');}if(r.role==='distributor'){const x=distById(r.refId);return x?x.name:(r.name||'?');}const c=cById(r.refId);return c?c.name:(r.name||'?');}
+function leadPill(s){return `<span class="pill" style="color:var(--ink)"><i class="dot" style="background:${LEAD_C[s]}"></i>${esc(LEAD_STAGES[s])}</span>`;}
+function cliAvatar(c,sz){sz=sz||40;return `<div class="av" style="background:var(--o3);width:${sz}px;height:${sz}px;font-size:${Math.round(sz/2.6)}px">${esc(initials(c.name||'?'))}</div>`;}
+function partyChips(L){return L.map(r=>`<span class="pill" data-tip="<b>${esc(PARTY_ROLES[r.role])}</b>${r.person?'<br>'+esc(r.person):''}${r.note?'<br>'+esc(r.note):''}"><span style="color:var(--ink3)">${esc(PARTY_ROLES[r.role][0])}</span> ${esc(partyName(r))}</span>`).join('');}
+function partsCell(p,k){const ps=(p.parts||[]).filter(x=>x.kind===k);return ps.length?ps.map(x=>{const o=k==='v'?vById(x.id):distById(x.id);return `<div style="white-space:nowrap">${esc(o?o.name:'?')}${x.value!==''&&x.value!=null?` <span class="sub tn">${fmtMoney(x.value)}</span>`:''}</div>`;}).join(''):'<span class="sub">—</span>';}
+
+let CV='clients',cSearch='';
+function renderClients(){
+  $('clView').innerHTML=[['clients','Clients'],['contacts','Contacts'],['won','Won projects'],['leads','Leads']].map(([k,t])=>`<div class="${CV===k?'on':''}" onclick="CV='${k}';renderClients()">${t}</div>`).join('');
+  $('clAdd').innerHTML=CV==='won'?`<button class="btn pri" onclick="openPrj()">＋ Won project</button>`:CV==='leads'?`<button class="btn pri" onclick="openLead()">＋ Lead</button>`:`<button class="btn pri" onclick="openClient()">＋ New client</button>`;
+  const P=PRJ(),L=LEADS(),op=L.filter(l=>l.stage<6),nc=D.clients.reduce((a,c)=>a+c.contacts.length,0);
+  $('clHero').innerHTML=`<div class="vsum"><div><b>${D.clients.length}</b><span>Clients (shared directory)</span></div><div><b>${nc}</b><span>Client contacts</span></div><div><b>${fmtMoney(sumV(P))}</b><span>🏆 ${P.length} won project${P.length===1?'':'s'} · ${esc(SCOPE==='all'?'both companies':coShort(SCOPE))}</span></div><div><b>${fmtMoney(sumV(op))}</b><span>${op.length} open lead${op.length===1?'':'s'} in the pipeline</span></div></div>`;
+  $('clTitle').textContent={clients:'Client directory',contacts:'All client contacts',won:'Won projects',leads:'Leads'}[CV];
+  $('clSub').textContent={clients:'Click a client to see its contacts, won projects and leads.',contacts:'Every contact person across all clients. Click a row to open the client.',won:'Each project can list several vendors and distributors, each with its own value.',leads:'Open opportunities, who is involved, and their stage. The same leads appear on the Roadmap page.'}[CV];
+  $('clSearch').value=cSearch;renderClientsBody();
+}
+function renderClientsBody(){
+  const q=cSearch.trim().toLowerCase(),m=s=>!q||String(s||'').toLowerCase().includes(q);
+  const P=PRJ(),L=LEADS();let h='';
+  if(CV==='clients'){const cs=D.clients.filter(c=>m(c.name)||m(c.category)||c.contacts.some(x=>m(x.name))).sort((a,b)=>a.name.localeCompare(b.name));
+    h=cs.length?`<div class="vgrid">${cs.map(c=>{const w=P.filter(p=>p.clientId===c.id),ld=L.filter(l=>l.clientId===c.id&&l.stage<6);
+      return `<div class="vcard" style="--c:var(--o3)" onclick="openClient('${c.id}')"><div class="top">${cliAvatar(c,44)}<div style="min-width:0;flex:1"><div class="nm" style="display:flex;align-items:center;justify-content:space-between;gap:8px">${esc(c.name)}${stars(w.length)}</div><div class="sub">${c.category?`<span class="pill">${esc(c.category)}</span>`:'<span class="gap">Category?</span>'}</div></div></div>
+       <div class="kv"><span>Contacts</span><span>${c.contacts.length?esc(c.contacts[0].name||'—')+(c.contacts[0].role?` <span class="sub">(${esc(c.contacts[0].role)})</span>`:'')+(c.contacts.length>1?` <span class="pill">+${c.contacts.length-1}</span>`:''):'<span class="gap">None</span>'}</span>
+       <span>Won</span><span>${w.length?`🏆 ${w.length} · ${fmtMoney(sumV(w))}`:'<span class="sub">—</span>'}</span>
+       <span>Open leads</span><span>${ld.length?`${ld.length} · ${fmtMoney(sumV(ld))}`:'<span class="sub">—</span>'}</span></div></div>`;}).join('')}</div>`:'<div class="empty">No clients yet. Add one, or add a won project and the client is created for you.</div>';}
+  else if(CV==='contacts'){const rows=[];D.clients.forEach(c=>c.contacts.forEach(x=>{if(m(x.name)||m(x.role)||m(c.name)||m(x.email))rows.push([c,x]);}));rows.sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
+    h=rows.length?`<div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Role</th><th>Client</th><th>Mobile</th><th>Email</th></tr></thead><tbody>${rows.map(([c,x])=>`<tr class="clk" onclick="openClient('${c.id}','contacts')"><td style="font-weight:600">${esc(x.name)}</td><td>${esc(x.role)}</td><td>${esc(c.name)} ${c.category?`<span class="pill">${esc(c.category)}</span>`:''}</td><td class="tn">${x.mobile?`<a href="tel:${esc(x.mobile)}" onclick="event.stopPropagation()">${esc(x.mobile)}</a>`:''}</td><td>${x.email?`<a href="mailto:${esc(x.email)}" onclick="event.stopPropagation()">${esc(x.email)}</a>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No contacts yet. Open a client and add its contact people.</div>';}
+  else if(CV==='won'){const ps=P.filter(p=>m(p.client)||m(p.category)||m((sysById(p.systemId)||{}).name)||pIds(p,'v','vendorId').some(id=>m((vById(id)||{}).name))).sort((a,b)=>(b.year-a.year)||((+b.value||0)-(+a.value||0)));
+    h=ps.length?`<div style="overflow-x:auto"><table><thead><tr><th>Client</th><th>Category</th><th>Year</th><th>System</th><th>Vendors · value</th><th>Distributors · value</th><th>Project value</th>${SCOPE==='all'?'<th>Company</th>':''}</tr></thead><tbody>${ps.map(p=>`<tr class="clk" onclick="openPrj('${p.id}')"><td style="font-weight:600">${esc(p.client)}</td><td><span class="pill">${esc(p.category)}</span></td><td class="tn">${esc(p.year)}</td><td>${esc((sysById(p.systemId)||{}).name||'—')}</td><td>${partsCell(p,'v')}</td><td>${partsCell(p,'d')}</td><td class="tn" style="font-weight:600">${fmtMoney(p.value)}</td>${SCOPE==='all'?`<td>${esc(coShort(p.companyId))}</td>`:''}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">No won projects for this company yet.</div>';}
+  else{const ls=L.filter(l=>m(l.title)||m((cById(l.clientId)||{}).name)||(l.parties||[]).some(r=>m(partyName(r)))).sort((a,b)=>(a.stage-b.stage)||String(a.dueDate||'9').localeCompare(String(b.dueDate||'9')));
+    const mx=Math.max(1,...LEAD_STAGES.map((s,i)=>L.filter(l=>l.stage===i).length));
+    h=`<div class="sbars" style="padding:8px 20px 14px">${LEAD_STAGES.map((s,i)=>{const n=L.filter(l=>l.stage===i);return `<div class="row" style="grid-template-columns:150px 1fr 140px" data-tip="<b>${s}</b><br>${n.length} lead${n.length===1?'':'s'} · ${fmtMoney(sumV(n))}"><div class="lb" style="font-size:12.5px"><i class="dot" style="background:${LEAD_C[i]}"></i>${s}</div><svg height="16" width="100%" viewBox="0 0 100 16" preserveAspectRatio="none"><rect x="0" y="3" width="100" height="10" fill="var(--track)"/><rect x="0" y="3" width="${n.length/mx*100}" height="10" fill="${LEAD_C[i]}"/></svg><div class="tn" style="text-align:right;font-size:12.5px">${n.length} · ${fmtMoney(sumV(n))}</div></div>`;}).join('')}</div>`+
+     (ls.length?`<div style="overflow-x:auto"><table><thead><tr><th>Lead</th><th>Client</th><th>Stage</th><th>Est. value</th><th>Who is involved</th><th>Next step</th>${SCOPE==='all'?'<th>Company</th>':''}</tr></thead><tbody>${ls.map(l=>{const c=cById(l.clientId),n=daysTo(l.dueDate);return `<tr class="clk" onclick="openLead('${l.id}')"><td style="font-weight:600">${esc(l.title)}<div class="sub">${esc((sysById(l.systemId)||{}).name||'')}</div></td><td>${esc(c?c.name:'—')}</td><td>${leadPill(l.stage)}</td><td class="tn">${l.value?fmtMoney(l.value):'—'}</td><td><div class="chips">${partyChips(l.parties||[])||'<span class="sub">—</span>'}</div></td><td>${esc(l.nextAction||'')}${l.dueDate?`<div style="margin-top:3px">${n!==null&&n<=14&&l.stage<6?sevPill(n):`<span class="sub tn">${fmtDate(l.dueDate)}</span>`}</div>`:''}</td>${SCOPE==='all'?`<td>${esc(coShort(l.companyId))}</td>`:''}</tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">No leads for this company yet.</div>');}
+  $('clBody').innerHTML=h;
+}
+
+// ── client window ──
+let CL=null,clTab='profile';
+function openClient(id,tab){const c=id&&cById(id);CL=c?JSON.parse(JSON.stringify(c)):Object.assign(blankClient(),{_new:true});clTab=c?(tab||'profile'):'profile';drawClient();openModal();}
+function drawClient(){const c=CL,P=PRJ().filter(p=>p.clientId===c.id),L=LEADS().filter(l=>l.clientId===c.id);
+  const tabs=[['profile','Profile'],['contacts',`Contacts · ${c.contacts.length}`],['won',`Won projects · ${P.length}`],['leads',`Leads · ${L.length}`]];let b='';
+  if(clTab==='profile'){b=`<div class="frm"><div class="f w2"><label>Client name *</label><input value="${esc(c.name)}" oninput="CL.name=this.value"/></div>
+     <div class="f"><label>Client category</label><select onchange="if(this.value==='__add'){const n=(prompt('New client category name')||'').trim();if(n){if(!D.clientCategories.includes(n)){D.clientCategories.push(n);save();}CL.category=n;}drawClient();}else CL.category=this.value">${D.clientCategories.map(x=>`<option ${c.category===x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__add">＋ Add category…</option></select></div>
+     <div class="f w2"><label>Website</label><input value="${esc(c.website)}" placeholder="client.com" oninput="CL.website=this.value"/></div><div class="f"><label>&nbsp;</label><div class="fbox"><span class="sub">${c.contacts.length} contacts · ${P.length} won · ${L.filter(l=>l.stage<6).length} open leads</span></div></div>
+     <div class="f w3"><label>Notes</label><textarea oninput="CL.notes=this.value">${esc(c.notes)}</textarea></div></div>
+     ${c._new?'':`<div class="kpis" style="margin-top:16px"><div><b>${P.length}</b><span>🏆 Won projects</span></div><div><b>${fmtMoney(sumV(P))}</b><span>Won value</span></div><div><b>${L.filter(l=>l.stage<6).length}</b><span>Open leads</span></div><div><b>${fmtMoney(sumV(L.filter(l=>l.stage<6)))}</b><span>Pipeline value</span></div></div>`}`;}
+  else if(clTab==='contacts'){b=`<table class="subt"><thead><tr><th>Name</th><th>Role</th><th>Mobile</th><th>Email</th><th></th></tr></thead><tbody>
+     ${c.contacts.map((x,i)=>`<tr><td><input value="${esc(x.name)}" oninput="CL.contacts[${i}].name=this.value"/></td><td><input value="${esc(x.role)}" placeholder="e.g. IT manager" oninput="CL.contacts[${i}].role=this.value"/></td><td><input value="${esc(x.mobile)}" placeholder="+966…" oninput="CL.contacts[${i}].mobile=this.value"/></td><td><input value="${esc(x.email)}" oninput="CL.contacts[${i}].email=this.value"/></td>
+      <td style="white-space:nowrap">${x.mobile?`<a class="ibtn" title="Call" href="tel:${esc(x.mobile)}">📞</a>`:''}${x.email?`<a class="ibtn" title="Email" href="mailto:${esc(x.email)}">✉</a>`:''}<button class="ibtn" onclick="CL.contacts.splice(${i},1);drawClient()">✕</button></td></tr>`).join('')}</tbody></table>
+     ${c.contacts.length?'':'<div class="sub" style="margin-top:10px">No contacts yet.</div>'}<button class="btn sm" style="margin-top:12px" onclick="CL.contacts.push({name:'',role:'',mobile:'',email:''});drawClient()">＋ Contact</button>`;}
+  else if(clTab==='won'){b=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="sub">${P.length} project${P.length===1?'':'s'} · ${fmtMoney(sumV(P))} · ${esc(SCOPE==='all'?'both companies':coShort(SCOPE))}</span><button class="btn pri sm" onclick="if(saveClient(true))openPrj(null,{clientId:'${c.id}',client:CL.name,category:CL.category},()=>openClient('${c.id}','won'))">＋ Won project</button></div>
+     ${P.length?`<table><thead><tr><th>Year</th><th>System</th><th>Vendors · value</th><th>Distributors · value</th><th>Project value</th></tr></thead><tbody>${P.sort((a,b)=>b.year-a.year).map(p=>`<tr class="clk" onclick="if(saveClient(true))openPrj('${p.id}',null,()=>openClient('${c.id}','won'))"><td class="tn">${esc(p.year)}</td><td>${esc((sysById(p.systemId)||{}).name||'—')}</td><td>${partsCell(p,'v')}</td><td>${partsCell(p,'d')}</td><td class="tn" style="font-weight:600">${fmtMoney(p.value)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No won projects for this client yet.</div>'}`;}
+  else{b=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="sub">${L.length} lead${L.length===1?'':'s'}</span><button class="btn pri sm" onclick="if(saveClient(true))openLead(null,{clientId:'${c.id}'},()=>openClient('${c.id}','leads'))">＋ Lead</button></div>
+     ${L.length?`<table><thead><tr><th>Lead</th><th>Stage</th><th>Est. value</th><th>Who is involved</th><th>Next step</th></tr></thead><tbody>${L.sort((a,b)=>a.stage-b.stage).map(l=>`<tr class="clk" onclick="if(saveClient(true))openLead('${l.id}',null,()=>openClient('${c.id}','leads'))"><td style="font-weight:600">${esc(l.title)}</td><td>${leadPill(l.stage)}</td><td class="tn">${l.value?fmtMoney(l.value):'—'}</td><td><div class="chips">${partyChips(l.parties||[])}</div></td><td>${esc(l.nextAction||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No leads for this client yet.</div>'}`;}
+  $('modal').className='modal';
+  $('modal').innerHTML=`<div class="mh"><div class="mt">${c._new?'New client':cliAvatar(c,36)+esc(c.name)+(c.category?`<span class="pill">${esc(c.category)}</span>`:'')+stars(P.length)}</div><button class="ibtn" onclick="closeModal()">✕</button></div>
+   <div class="mbody"><div class="tabs">${tabs.map(([k,t])=>`<div class="tab ${clTab===k?'on':''}" onclick="clTab='${k}';drawClient()">${t}</div>`).join('')}</div>${b}</div>
+   <div class="mf"><div>${c._new?'':`<button class="btn dng sm" onclick="delClient('${c.id}')">Delete</button>`}</div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveClient()">Save</button></div></div>`;
+}
+function saveClient(keep){if(!CL.name.trim()){toast('Client name is required');clTab='profile';drawClient();return false;}
+  const dup=D.clients.find(x=>x.id!==CL.id&&x.name.trim().toLowerCase()===CL.name.trim().toLowerCase());if(dup){toast('A client with this name already exists');return false;}
+  const isNew=CL._new;delete CL._new;CL.name=CL.name.trim();const i=D.clients.findIndex(x=>x.id===CL.id);if(i<0)D.clients.push(CL);else D.clients[i]=CL;
+  D.projects.forEach(p=>{if(p.clientId===CL.id)p.client=CL.name;});save();if(!keep){closeModal();toast(isNew?'Client added':'Saved');}renderPage(currentPage());return true;}
+function delClient(id){const n=D.projects.filter(p=>p.clientId===id).length,l=D.leads.filter(x=>x.clientId===id).length;
+  if(n||l){toast(`This client has ${n} project(s) and ${l} lead(s) in both companies. Delete those first.`);return;}
+  if(!confirm('Delete this client?'))return;D.clients=D.clients.filter(c=>c.id!==id);save();closeModal();renderPage(currentPage());toast('Client deleted');}
+function newClientPrompt(cat){const n=(prompt('New client name')||'').trim();if(!n)return '';let c=D.clients.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!c){c=Object.assign(blankClient(),{name:n,category:cat||D.clientCategories[0]||''});D.clients.push(c);save();}return c.id;}
+function clientOpts(sel,cat){const cs=D.clients.slice().sort((a,b)=>a.name.localeCompare(b.name));return `<option value="">— Choose —</option>${cs.map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(c.name)}${c.category?' · '+esc(c.category):''}</option>`).join('')}<option value="__new">＋ New client…</option>`;}
+
+// ── won project editor (several vendors and distributors, each with a value) ──
+let EPR=null,RET=null;
+function openPrj(id,preset,ret){const p=id&&D.projects.find(x=>x.id===id);
+  EPR=p?JSON.parse(JSON.stringify(p)):Object.assign({id:uid(),clientId:'',client:'',category:D.clientCategories[0]||'',year:new Date().getFullYear(),systemId:'',value:'',companyId:defCo(),vendorId:'',distributorId:'',parts:[],_new:true},preset||{});
+  EPR.parts=EPR.parts||[];if(p)syncFromPrimary(EPR);RET=ret||null;drawPrj();openModal();}
+function prjClient(sel){if(sel.value==='__new'){const id=newClientPrompt(EPR.category);if(id)EPR.clientId=id;}else EPR.clientId=sel.value;const c=cById(EPR.clientId);if(c){EPR.client=c.name;if(c.category)EPR.category=c.category;}drawPrj();}
+function partRows(k){const list=k==='v'?D.vendors:D.distributors,ps=EPR.parts.map((x,i)=>[x,i]).filter(([x])=>x.kind===k);
+  const vs=k==='v'&&EPR.systemId?list.filter(v=>v.systems.includes(EPR.systemId)):[];const rest=list.filter(o=>!vs.includes(o));
+  const opts=sel=>`<option value="">— Choose —</option>${vs.length?`<optgroup label="Covers this system">${vs.map(o=>`<option value="${o.id}" ${sel===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</optgroup><optgroup label="Others">`:''}${rest.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(o=>`<option value="${o.id}" ${sel===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}${vs.length?'</optgroup>':''}`;
+  return `<table class="subt"><thead><tr><th>${k==='v'?'Vendor':'Distributor'}</th><th style="width:200px">Value (SAR)</th><th style="width:40px"></th></tr></thead><tbody>${ps.map(([x,i])=>`<tr><td><select onchange="EPR.parts[${i}].id=this.value">${opts(x.id)}</select></td><td><input type="number" value="${esc(x.value)}" placeholder="0" oninput="EPR.parts[${i}].value=this.value;prjTotals()"/></td><td><button class="ibtn" onclick="EPR.parts.splice(${i},1);drawPrj()">✕</button></td></tr>`).join('')}</tbody></table>
+   ${ps.length?'':`<div class="sub" style="margin:8px 0">No ${k==='v'?'vendor':'distributor'} added.</div>`}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><button class="btn sm" onclick="EPR.parts.push({kind:'${k}',id:'',value:''});drawPrj()">＋ ${k==='v'?'Vendor':'Distributor'}</button><span class="sub">Total: <b class="tn" id="tot_${k}" style="color:var(--ink)">${fmtMoney(sumV(ps.map(z=>z[0])))}</b></span></div>`;}
+function prjTotals(){['v','d'].forEach(k=>{const e=$('tot_'+k);if(e)e.textContent=fmtMoney(sumV(EPR.parts.filter(x=>x.kind===k)));});}
+function drawPrj(){const p=EPR;
+  $('modal').className='modal';
+  $('modal').innerHTML=`<div class="mh"><div class="mt">🏆 ${p._new?'New won project':esc(p.client||'Won project')}</div><button class="ibtn" onclick="closeModal()">✕</button></div>
+  <div class="mbody"><div class="frm">
+   <div class="fsec w3">Project</div>
+   <div class="f"><label>Client *</label><select onchange="prjClient(this)">${clientOpts(p.clientId)}</select></div>
+   <div class="f"><label>Client category</label><select onchange="EPR.category=this.value">${D.clientCategories.map(x=>`<option ${p.category===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+   <div class="f"><label>Year</label><input type="number" value="${esc(p.year)}" oninput="EPR.year=this.value"/></div>
+   <div class="f"><label>System *</label><select onchange="EPR.systemId=this.value;drawPrj()"><option value="">— Choose —</option>${Object.entries(SECTORS).map(([k,s])=>{const ss=D.systems.filter(x=>x.sector===k);return ss.length?`<optgroup label="${esc(s[0])}">${ss.map(x=>`<option value="${x.id}" ${p.systemId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:'';}).join('')}</select></div>
+   <div class="f"><label>Project value (SAR)</label><input type="number" value="${esc(p.value)}" placeholder="Contract value with the client" oninput="EPR.value=this.value"/></div>
+   <div class="f"><label>Company *</label><select onchange="EPR.companyId=this.value">${coOpts(p.companyId)}</select></div>
+   <div class="fsec w3">Vendors and their values</div><div class="f w3">${partRows('v')}</div>
+   <div class="fsec w3">Distributors and their values</div><div class="f w3">${partRows('d')}</div>
+  </div></div>
+  <div class="mf"><div>${p._new?'':`<button class="btn dng sm" onclick="delPrj('${p.id}')">Delete</button>`}</div><div class="actions"><button class="btn" onclick="${RET?'RET()':'closeModal()'}">${RET?'Back':'Cancel'}</button><button class="btn pri" onclick="savePrj()">Save</button></div></div>`;}
+function savePrj(){const p=EPR;if(!p.clientId){toast('Choose the client');return;}if(!p.systemId){toast('Choose the system');return;}
+  const c=cById(p.clientId);p.client=c?c.name:p.client;p.year=parseInt(p.year)||'';p.value=parseFloat(p.value)||0;syncFromParts(p);const isNew=p._new;delete p._new;
+  const i=D.projects.findIndex(x=>x.id===p.id);if(i<0)D.projects.push(p);else D.projects[i]=p;save();
+  if(SCOPE!=='all'&&p.companyId!==SCOPE)setTimeout(()=>toast('Saved under '+coShort(p.companyId)+'. Switch company to see it.'),900);
+  toast(isNew?'Won project added':'Saved');if(RET){const r=RET;RET=null;r();}else closeModal();renderPage(currentPage());}
+function delPrj(id){if(!confirm('Delete this project?'))return;D.projects=D.projects.filter(p=>p.id!==id);save();if(RET){const r=RET;RET=null;r();}else closeModal();renderPage(currentPage());}
+
+// ── lead editor ──
+let ELD=null;
+function blankLead(){return {id:uid(),title:'',clientId:'',systemId:'',companyId:defCo(),stage:0,value:'',closeDate:'',nextAction:'',dueDate:'',parties:[],notes:'',history:[],_new:true};}
+function openLead(id,preset,ret){const l=id&&D.leads.find(x=>x.id===id);ELD=l?JSON.parse(JSON.stringify(l)):Object.assign(blankLead(),preset||{});RET=ret||null;
+  if(ELD._new&&ELD.clientId&&!ELD.parties.length)ELD.parties.push({role:'client',refId:ELD.clientId,person:'',note:''});drawLead();openModal();}
+function partyOpts(r){const s=r.refId;if(r.role==='vendor')return `<option value="">— Choose —</option>${D.vendors.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(v=>`<option value="${v.id}" ${s===v.id?'selected':''}>${esc(v.name)}</option>`).join('')}`;
+  if(r.role==='distributor')return `<option value="">— Choose —</option>${D.distributors.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${s===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}`;
+  const want={contractor:'Contractor',consultant:'Consultant'}[r.role];const cs=D.clients.slice().sort((a,b)=>((want&&b.category===want)-(want&&a.category===want))||a.name.localeCompare(b.name));
+  return `<option value="">— Choose —</option>${cs.map(c=>`<option value="${c.id}" ${s===c.id?'selected':''}>${esc(c.name)}${c.category?' · '+esc(c.category):''}</option>`).join('')}<option value="__new">＋ New ${esc(PARTY_ROLES[r.role].toLowerCase())}…</option>`;}
+function pickParty(i,sel){const r=ELD.parties[i];if(sel.value==='__new'){const cat={contractor:'Contractor',consultant:'Consultant'}[r.role];const id=newClientPrompt(cat&&D.clientCategories.includes(cat)?cat:'');if(id)r.refId=id;drawLead();}else r.refId=sel.value;}
+function drawLead(){const l=ELD,c=cById(l.clientId);const ppl=r=>{const o=['client','contractor','consultant'].includes(r.role)?cById(r.refId):r.role==='distributor'?distById(r.refId):null;return o&&o.contacts?o.contacts.map(x=>x.name).filter(Boolean):[];};
+  $('modal').className='modal';
+  $('modal').innerHTML=`<div class="mh"><div class="mt">${l._new?'New lead':esc(l.title)}${l._new?'':leadPill(l.stage)}</div><button class="ibtn" onclick="closeModal()">✕</button></div>
+  <div class="mbody">
+   <div class="lstep">${LEAD_STAGES.map((s,i)=>`<div class="${l.stage===i?'on':''} ${i<l.stage&&l.stage<7?'done':''}" style="--sc:${LEAD_C[i]}" onclick="ELD.stage=${i};drawLead()"><i></i>${s}</div>`).join('')}</div>
+   <div class="frm">
+   <div class="fsec w3">Lead</div>
+   <div class="f w2"><label>Lead title *</label><input value="${esc(l.title)}" placeholder="e.g. CCTV upgrade, HQ building" oninput="ELD.title=this.value"/></div>
+   <div class="f"><label>Company *</label><select onchange="ELD.companyId=this.value">${coOpts(l.companyId)}</select></div>
+   <div class="f"><label>Client *</label><select onchange="if(this.value==='__new'){const id=newClientPrompt();if(id)ELD.clientId=id;drawLead();}else{ELD.clientId=this.value;}">${clientOpts(l.clientId)}</select></div>
+   <div class="f"><label>System</label><select onchange="ELD.systemId=this.value"><option value="">—</option>${Object.entries(SECTORS).map(([k,s])=>{const ss=D.systems.filter(x=>x.sector===k);return ss.length?`<optgroup label="${esc(s[0])}">${ss.map(x=>`<option value="${x.id}" ${l.systemId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:'';}).join('')}</select></div>
+   <div class="f"><label>Stage</label><select onchange="ELD.stage=+this.value;drawLead()">${LEAD_STAGES.map((s,i)=>`<option value="${i}" ${l.stage===i?'selected':''}>${i+1}. ${s}</option>`).join('')}</select></div>
+   <div class="f"><label>Estimated value (SAR)</label><input type="number" value="${esc(l.value)}" oninput="ELD.value=this.value"/></div>
+   <div class="f"><label>Expected close</label><input type="date" value="${esc(l.closeDate)}" oninput="ELD.closeDate=this.value"/></div>
+   <div class="f"><label>Next step due</label><input type="date" value="${esc(l.dueDate)}" oninput="ELD.dueDate=this.value"/></div>
+   <div class="f w3"><label>Next step</label><input value="${esc(l.nextAction)}" placeholder="e.g. Site survey with consultant" oninput="ELD.nextAction=this.value"/></div>
+   <div class="fsec w3">Who is involved</div>
+   <div class="f w3"><table class="subt"><thead><tr><th style="width:150px">Role</th><th>Company / party</th><th>Contact person</th><th>Note</th><th style="width:40px"></th></tr></thead><tbody>
+    ${l.parties.map((r,i)=>`<tr><td><select onchange="ELD.parties[${i}].role=this.value;ELD.parties[${i}].refId='';drawLead()">${Object.entries(PARTY_ROLES).map(([k,t])=>`<option value="${k}" ${r.role===k?'selected':''}>${t}</option>`).join('')}</select></td><td><select onchange="pickParty(${i},this)">${partyOpts(r)}</select></td><td><input list="ppl${i}" value="${esc(r.person)}" placeholder="Name" oninput="ELD.parties[${i}].person=this.value"/><datalist id="ppl${i}">${ppl(r).map(n=>`<option value="${esc(n)}">`).join('')}</datalist></td><td><input value="${esc(r.note)}" placeholder="Role in this lead" oninput="ELD.parties[${i}].note=this.value"/></td><td><button class="ibtn" onclick="ELD.parties.splice(${i},1);drawLead()">✕</button></td></tr>`).join('')}</tbody></table>
+    ${l.parties.length?'':'<div class="sub" style="margin:8px 0">Nobody added yet.</div>'}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${Object.entries(PARTY_ROLES).map(([k,t])=>`<button class="btn sm" onclick="ELD.parties.push({role:'${k}',refId:'',person:'',note:''});drawLead()">＋ ${t}</button>`).join('')}</div></div>
+   <div class="fsec w3">Notes</div><div class="f w3"><textarea oninput="ELD.notes=this.value">${esc(l.notes)}</textarea></div>
+   ${(l.history||[]).length?`<div class="f w3"><label>Stage history</label><div class="sub">${l.history.slice().reverse().map(h=>`${fmtDate(h.date)}: ${esc(LEAD_STAGES[h.stage])}`).join(' · ')}</div></div>`:''}
+  </div></div>
+  <div class="mf"><div>${l._new?'':`<button class="btn dng sm" onclick="delLead('${l.id}')">Delete</button>`}</div><div class="actions">${l.stage<6?`<button class="btn" onclick="leadWon()">🏆 Mark won</button>`:''}<button class="btn" onclick="${RET?'RET()':'closeModal()'}">${RET?'Back':'Cancel'}</button><button class="btn pri" onclick="saveLead()">Save</button></div></div>`;}
+function saveLead(keep){const l=ELD;if(!l.title.trim()){toast('Lead title is required');return false;}if(!l.clientId){toast('Choose the client');return false;}
+  l.parties=l.parties.filter(r=>r.refId||r.person);l.value=l.value===''?'':(parseFloat(l.value)||0);const old=D.leads.find(x=>x.id===l.id);
+  if(!old||old.stage!==l.stage){l.history=l.history||[];l.history.push({stage:l.stage,date:today()});}
+  const isNew=l._new;delete l._new;const i=D.leads.findIndex(x=>x.id===l.id);if(i<0)D.leads.push(l);else D.leads[i]=l;save();
+  if(SCOPE!=='all'&&l.companyId!==SCOPE)setTimeout(()=>toast('Saved under '+coShort(l.companyId)+'. Switch company to see it.'),900);
+  if(!keep){toast(isNew?'Lead added':'Saved');if(RET){const r=RET;RET=null;r();}else closeModal();renderPage(currentPage());}return true;}
+function leadWon(){ELD.stage=6;const ret=RET;if(!saveLead(true))return;const l=ELD;
+  openPrj(null,{clientId:l.clientId,client:(cById(l.clientId)||{}).name||'',category:(cById(l.clientId)||{}).category||D.clientCategories[0]||'',systemId:l.systemId,companyId:l.companyId,value:l.value||'',leadId:l.id,
+    parts:l.parties.filter(r=>(r.role==='vendor'||r.role==='distributor')&&r.refId).map(r=>({kind:r.role==='vendor'?'v':'d',id:r.refId,value:''}))},ret);
+  toast('Lead marked won. Complete the project values and save.');}
+function delLead(id){if(!confirm('Delete this lead?'))return;D.leads=D.leads.filter(l=>l.id!==id);save();if(RET){const r=RET;RET=null;r();}else closeModal();renderPage(currentPage());}
+
+// ── leads on the roadmap ──
+let RV='partners';
+function renderLeadBoard(){const L=LEADS();
+  $('leadBoard').innerHTML=LEAD_STAGES.map((s,i)=>{const cs=L.filter(l=>l.stage===i);
+    return `<div class="kc" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropLead(event,${i})">
+     <div class="kh"><div class="n">Stage ${i+1}</div><div class="t"><span>${s}</span><b>${cs.length}</b></div><div class="sub tn" style="margin-top:2px">${fmtMoney(sumV(cs))}</div><div class="strip" style="background:${LEAD_C[i]}"></div></div>
+     <div class="kb">${cs.map(l=>{const c=cById(l.clientId),n=daysTo(l.dueDate),sy=sysById(l.systemId);
+      return `<div class="kcard ${n!==null&&n<0&&i<6?'late':''}" draggable="true" ondragstart="event.dataTransfer.setData('text','${l.id}')" onclick="openLead('${l.id}')">
+       <div style="display:flex;align-items:center;gap:8px">${c?cliAvatar(c,26):''}<b style="flex:1">${esc(l.title)}</b></div>
+       <div class="m">${esc(c?c.name:'')}${sy?'<br>'+esc(sy.name):''}${l.value?'<br><b class="tn" style="color:var(--ink)">'+fmtMoney(l.value)+'</b>':''}${SCOPE==='all'?' · '+esc(coShort(l.companyId)):''}${l.nextAction?'<br>▸ '+esc(l.nextAction):''}</div>
+       ${(l.parties||[]).filter(r=>r.role!=='client').length?`<div class="chips" style="margin-top:6px">${partyChips(l.parties.filter(r=>r.role!=='client'))}</div>`:''}
+       ${l.dueDate&&i<6?`<div style="margin-top:6px">${n<=14?sevPill(n):`<span class="sub tn">${fmtDate(l.dueDate)}</span>`}</div>`:''}</div>`;}).join('')||'<div class="sub" style="text-align:center;padding:16px">Drop here</div>'}</div></div>`;}).join('');}
+function dropLead(e,stage){e.preventDefault();document.querySelectorAll('.kc').forEach(c=>c.classList.remove('over'));const l=D.leads.find(x=>x.id===e.dataTransfer.getData('text').trim());if(!l||l.stage===stage)return;
+  l.stage=stage;l.history=l.history||[];l.history.push({stage,date:today()});save();renderRoad();toast('Moved to '+LEAD_STAGES[stage]);
+  if(stage===6&&!D.projects.some(p=>p.leadId===l.id)){ELD=JSON.parse(JSON.stringify(l));RET=null;leadWon();}}
+
+// ═════════════ VERIFICATION (manual, every 3 months) ═════════════
+const VERIFY_DAYS=90,VERIFY_SOON=14;
+function addDays(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);}
+function verInfo(o){if(!o||!o.verifiedAt)return {k:'never',c:'var(--crit)',ic:'!',t:'Not verified',due:null,n:null};
+  const due=addDays(o.verifiedAt,VERIFY_DAYS),n=daysTo(due);
+  if(n<0)return {k:'over',c:'var(--crit)',ic:'✕',t:`Verification ${-n}d overdue`,due,n};
+  if(n<=VERIFY_SOON)return {k:'soon',c:'var(--warn)',ic:'◷',t:`Re-verify in ${n}d`,due,n};
+  return {k:'ok',c:'var(--good)',ic:'✓',t:'Verified',due,n};}
+function verBadge(o){const i=verInfo(o);const tip=o&&o.verifiedAt?`<b>${i.t}</b><br>Last verified ${fmtDate(o.verifiedAt)}<br>Next due ${fmtDate(i.due)}`:'<b>Not verified yet</b><br>Open it and press Verify. Repeats every 3 months.';
+  return `<span class="vbadge" style="--vc:${i.c}" data-tip="${tip}"><b>${i.ic}</b>${i.k==='ok'?'Verified':i.k==='never'?'Unverified':i.k==='over'?'Overdue':'Due soon'}</span>`;}
+function verBar(o,fn){const i=verInfo(o),log=(o.verifyLog||[]).slice(-4).reverse();
+  return `<div class="vbar">${verBadge(o)}<span style="font-size:12.5px;color:var(--ink2);flex:1">${o.verifiedAt?`Last verified <b style="color:var(--ink)">${fmtDate(o.verifiedAt)}</b> · next due <b style="color:var(--ink)">${fmtDate(i.due)}</b>${log.length>1?` · history: ${log.slice(1).map(fmtDate).join(', ')}`:''}`:'Never verified. Check the details are still correct, then press Verify. It is due again every 3 months.'}</span><button class="btn pri sm vbtn" onclick="${fn}">✓ Verify now</button></div>`;}
+function stampVer(o){const t=today();o.verifiedAt=t;o.verifyLog=(o.verifyLog||[]).filter(d=>d!==t);o.verifyLog.push(t);if(o.verifyLog.length>12)o.verifyLog=o.verifyLog.slice(-12);}
+function verifyVendor(){if(EV._new){toast('Save the vendor first');return;}stampVer(EV);if(saveVendor(true)){drawVendor();refreshBadges();toast('Vendor verified · next due '+fmtDate(verInfo(EV).due));}}
+function verifyDist(){if(EDI._new){toast('Save the distributor first');return;}stampVer(EDI);if(saveDist(true)){drawDist();refreshBadges();toast('Distributor verified · next due '+fmtDate(verInfo(EDI).due));}}
+function verifySys(id){const x=sysById(id);if(!x)return;stampVer(x);save();drawSysWin();renderPage(currentPage());refreshBadges();toast('System verified · next due '+fmtDate(verInfo(x).due));}
+function verifyQuick(kind,id){const o=kind==='v'?vById(id):kind==='d'?D.distributors.find(z=>z.id===id):sysById(id);if(!o)return;stampVer(o);save();renderPage(currentPage());refreshBadges();toast((o.name||'')+' verified');}
+function verItems(){const L=[];D.vendors.forEach(o=>L.push({kind:'v',lab:'Vendor',o}));(D.distributors||[]).forEach(o=>L.push({kind:'d',lab:'Distributor',o}));D.systems.forEach(o=>L.push({kind:'s',lab:'System',o}));return L.map(x=>Object.assign(x,{i:verInfo(x.o)}));}
+let verFilter='due';
+function renderVerify(){const L=verItems(),cnt=k=>L.filter(x=>x.i.k===k).length;
+  const ord={over:0,never:1,soon:2,ok:3};
+  const show=L.filter(x=>verFilter==='all'||(verFilter==='due'?x.i.k!=='ok':x.i.k===verFilter)).sort((a,b)=>ord[a.i.k]-ord[b.i.k]||(a.i.n??0)-(b.i.n??0)||a.o.name.localeCompare(b.o.name));
+  const seg=[['due','Needs action'],['over','Overdue'],['never','Never verified'],['soon','Due in 14 days'],['ok','Verified'],['all','All']];
+  $('verifyWrap').innerHTML=`<div class="vsum"><div><b style="color:var(--good)">${cnt('ok')}</b><span>✓ Verified (within 3 months)</span></div><div><b style="color:var(--warn)">${cnt('soon')}</b><span>◷ Due in the next 14 days</span></div><div><b style="color:var(--crit)">${cnt('over')}</b><span>✕ Overdue</span></div><div><b style="color:var(--crit)">${cnt('never')}</b><span>! Never verified</span></div></div>
+   <div style="padding:0 20px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg">${seg.map(([k,t])=>`<div class="${verFilter===k?'on':''}" onclick="verFilter='${k}';renderVerify()">${t}</div>`).join('')}</div><span class="sub">${show.length} item${show.length===1?'':'s'}</span></div>
+   ${show.length?show.slice(0,200).map(x=>{const on=x.kind==='v'?`openVendor('${x.o.id}')`:x.kind==='d'?`openDist('${x.o.id}')`:`openSysWin('${x.o.id}')`;
+     return `<div class="arow" onclick="${on}">${verBadge(x.o)}<span class="pill">${x.lab}</span><span style="flex:1">${esc(x.o.name)}</span><span class="sub tn">${x.o.verifiedAt?'Last '+fmtDate(x.o.verifiedAt)+' · due '+fmtDate(x.i.due):'Never verified'}</span><button class="btn sm" onclick="event.stopPropagation();verifyQuick('${x.kind}','${x.o.id}')">✓ Verify</button></div>`;}).join(''):'<div class="empty">Nothing here. Everything in this view is verified.</div>'}`;}
+function refreshBadges(){const n=computeAlerts().length,b=$('alertBadge');const m=verItems().filter(x=>x.i.k==='over'||x.i.k==='soon').length;b.textContent=n+m;b.style.display=(n+m)?'':'none';b.title=n+' expiry alerts, '+m+' verifications due';}
+
+// ═════════════ INFOGRAPHICS ═════════════
+function ring(pct,label,count,total){
+  const r=38,c=2*Math.PI*r,len=c*pct/100;
+  return `<div data-tip="<b>${label}</b><br>${count} of ${total} vendors filled"><svg viewBox="0 0 100 100" width="100%" style="max-width:110px">
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--track)" stroke-width="9"/>
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--s1)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${Math.max(len,.001)} ${c}" transform="rotate(-90 50 50)"/>
+    <text x="50" y="49" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink)" font-family="Space Grotesk">${pct}%</text>
+    <text x="50" y="64" text-anchor="middle" font-size="9" fill="var(--ink3)">${count}/${total}</text></svg><div class="gl">${label}</div></div>`;
+}
+function vizGauges(){
+  const V=D.vendors,T=V.length||1,fld=(fn)=>V.filter(fn).length;
+  const live=p=>p.status!=='none'&&p.status!=='target';
+  const items=[['Holding company',fld(v=>v.partnerships.length&&v.partnerships.every(p=>!p.guess))],['Tier',fld(v=>v.partnerships.length&&v.partnerships.every(p=>p.level||!live(p)))],['Expiry date',fld(v=>v.partnerships.length&&v.partnerships.every(p=>p.expiryDate||!live(p)))],['Requirements',fld(v=>v.requirements.length)]];
+  $('vizGauges').innerHTML=`<div class="gauges">${items.map(([l,n])=>ring(Math.round(n/T*100),l,n,V.length)).join('')}</div>`;
+}
+function vizSectors(){
+  const rows=Object.entries(SECTORS).map(([k,s])=>({k,s,v:D.vendors.filter(v=>v.sector===k).length,sys:D.systems.filter(x=>x.sector===k).length,act:D.vendors.filter(v=>v.sector===k&&v.partnerships.some(p=>p.status==='active')).length})).sort((a,b)=>b.v-a.v);
+  const mx=Math.max(1,...rows.map(r=>r.v));
+  $('vizSectors').innerHTML=`<div class="sbars">${rows.map(r=>`<div class="row" data-tip="<b>${r.s[0]}</b><br>${r.v} vendors · ${r.sys} systems<br>${r.act} with an active partnership" onclick="secFilter='${r.k}';go('vendors')">
+    <div class="lb"><i class="dot" style="background:${r.s[1]}"></i>${r.s[0]}</div>
+    <svg height="22" width="100%" preserveAspectRatio="none" viewBox="0 0 100 22"><rect x="0" y="5" width="100" height="12" rx="4" fill="var(--track)" opacity=".5"/><rect x="0" y="5" width="${r.v/mx*100}" height="12" rx="4" fill="${r.s[1]}"/></svg>
+    <div class="tn" style="text-align:right;font-weight:600">${r.v}</div></div>`).join('')}</div>
+    <div class="ps" style="margin-top:10px">${D.vendors.length} vendors across ${D.systems.length} systems in ${D.sectors.length} sectors</div>`;
+}
+function vizTimeline(){
+  const W=1000,H=150,pad=30,start=new Date(today()+'T00:00:00'),days=365;
+  const pts=[];
+  allP(SCOPE).forEach(({v,p})=>{if(p.expiryDate)pts.push({d:daysTo(p.expiryDate),label:`${v.name} · ${p.level||'tier not set'}`,sub:`Partnership · ${coShort(p.companyId)}`,vid:v.id,type:'p'});});
+  D.vendors.forEach(v=>v.certifications.forEach(c=>{if(c.expiry&&(SCOPE==='all'||c.companyId===SCOPE))pts.push({d:daysTo(c.expiry),label:`${c.certName||'Certificate'} · ${c.person||''}`,sub:`Certificate · ${v.name}`,vid:v.id,type:'c'});}));
+  const vis=pts.filter(p=>p.d<=days);
+  const x=d=>pad+Math.max(0,Math.min(days,d))/days*(W-2*pad);
+  let ticks='';for(let m=0;m<=12;m++){const dt=new Date(start);dt.setMonth(dt.getMonth()+m);const d=Math.round((dt-start)/864e5);if(d>days)break;ticks+=`<line x1="${x(d)}" x2="${x(d)}" y1="30" y2="${H-34}" stroke="var(--grid)" stroke-width="1"/><text x="${x(d)}" y="${H-14}" text-anchor="middle" font-size="11" fill="var(--ink3)">${dt.toLocaleDateString('en-GB',{month:'short'})}${m===0||dt.getMonth()===0?" '"+String(dt.getFullYear()).slice(2):''}</text>`;}
+  const band=`<rect x="${x(0)}" y="30" width="${x(30)-x(0)}" height="${H-64}" fill="var(--crit)" opacity=".07"/><rect x="${x(30)}" y="30" width="${x(D.settings.alertDays)-x(30)}" height="${H-64}" fill="var(--warn)" opacity=".05"/>`;
+  // stack dots that share a week
+  const lanes={};const dots=vis.sort((a,b)=>a.d-b.d).map(p=>{const k=Math.floor(Math.max(0,p.d)/7);lanes[k]=(lanes[k]||0)+1;const yy=H-46-(lanes[k]-1)*16;const [sv]=sevOf(p.d);const col={crit:'var(--crit)',warn:'var(--warn)',good:'var(--good)'}[sv];
+    return `<g data-tip="<b>${esc(p.label)}</b><br>${esc(p.sub)}<br>${p.d<0?`Expired ${-p.d} days ago`:`Expires in ${p.d} days`}" onclick="openVendor('${p.vid}')"><circle cx="${x(p.d)}" cy="${yy}" r="12" fill="transparent"/>${p.type==='c'?`<rect x="${x(p.d)-5.5}" y="${yy-5.5}" width="11" height="11" rx="2" fill="${col}" stroke="var(--surface)" stroke-width="2" transform="rotate(45 ${x(p.d)} ${yy})"/>`:`<circle cx="${x(p.d)}" cy="${yy}" r="6.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`}</g>`;}).join('');
+  const later=pts.filter(p=>p.d>days).length;
+  $('vizTimeline').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${band}${ticks}<line x1="${pad}" x2="${W-pad}" y1="${H-34}" y2="${H-34}" stroke="var(--axis)" stroke-width="1"/>
+   <line x1="${x(0)}" x2="${x(0)}" y1="14" y2="${H-34}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x(0)+6}" y="22" font-size="11" fill="var(--ink)" font-weight="600">Today</text>
+   <text x="${x(30)+6}" y="22" font-size="10.5" fill="var(--ink3)">30 days</text>${dots}
+   ${vis.length?'':`<text x="${W/2}" y="${H/2+4}" text-anchor="middle" font-size="13" fill="var(--ink3)">No expiry dates yet. Add them on each vendor to light up the radar.</text>`}</svg>
+   <div class="legend"><span><b style="color:var(--crit)">✕/!</b> Overdue or ≤ 30 days</span><span><b style="color:var(--warn)">◷</b> Within ${D.settings.alertDays}-day window</span><span><b style="color:var(--good)">✓</b> Later</span><span>● Partnership</span><span>◆ Certificate</span>${later?`<span>+${later} beyond 12 months</span>`:''}</div>`;
+}
+function vizLevels(){
+  const cos=SCOPE==='all'?D.companies:D.companies.filter(c=>c.id===SCOPE);
+  const W=560,bh=26,gap=34;
+  const rows=cos.map((c,i)=>{const P=allP(c.id).filter(x=>x.p.status!=='none');const tot=P.length;let acc=0;
+    const segs=LEVELS.map(l=>{const n=P.filter(x=>(x.p.level||'')===l).length;if(!n)return '';const w=n/Math.max(1,tot)*(W-150);const r=`<rect x="${150+acc}" y="${i*gap+6}" width="${Math.max(0,w-2)}" height="${bh}" rx="4" fill="${LEVEL_C[l]}" data-tip="<b>${c.short}</b> · ${l||'Tier not set'}<br>${n} partnership${n>1?'s':''}"/>`;acc+=w;return r;}).join('');
+    return `<text x="0" y="${i*gap+23}" font-size="13" fill="var(--ink)" font-weight="600">${esc(c.short)}</text><text x="${140}" y="${i*gap+23}" font-size="12" fill="var(--ink3)" text-anchor="end">${tot}</text>${tot?segs:`<rect x="150" y="${i*gap+6}" width="${W-150}" height="${bh}" rx="4" fill="none" stroke="var(--grid)"/><text x="${150+10}" y="${i*gap+23}" font-size="11.5" fill="var(--ink3)">No partnerships recorded</text>`}`;}).join('');
+  const used=LEVELS.filter(l=>allP(SCOPE).some(x=>(x.p.level||'')===l&&x.p.status!=='none'));
+  $('vizLevels').innerHTML=`<svg viewBox="0 0 ${W} ${cos.length*gap+4}" width="100%">${rows}</svg>
+  <div class="legend">${LEVELS.filter(l=>l).map(l=>`<span><i style="background:${LEVEL_C[l]}"></i>${l}</span>`).join('')}<span><i style="background:var(--unknown)"></i>Not set</span></div>`;
+}
+function vizFunnel(){
+  const rs=D.roadmap.filter(r=>SCOPE==='all'||r.companyId===SCOPE);
+  const W=560,rowH=34,mx=Math.max(1,...STAGES.map((s,i)=>rs.filter(r=>r.stage===i).length));
+  const body=STAGES.map((s,i)=>{const n=rs.filter(r=>r.stage===i).length;const w=Math.max(n?14:0,n/mx*(W-230));const x0=190+(W-230-w)/2;
+    return `<g data-tip="<b>${i+1}. ${s}</b><br>${n} system${n===1?'':'s'}" onclick="go('roadmap')"><rect x="0" y="${i*rowH}" width="${W}" height="${rowH}" fill="transparent"/>
+    <text x="0" y="${i*rowH+21}" font-size="12.5" fill="var(--ink2)"><tspan fill="var(--ink3)" font-weight="600">${i+1}</tspan>  ${s}</text>
+    <rect x="190" y="${i*rowH+5}" width="${W-230}" height="${rowH-10}" rx="4" fill="var(--track)" opacity=".35"/>
+    ${n?`<rect x="${x0}" y="${i*rowH+5}" width="${w}" height="${rowH-10}" rx="4" fill="${STAGE_C[i]}"/>`:''}
+    <text x="${W}" y="${i*rowH+21}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink)">${n}</text></g>`;}).join('');
+  $('vizFunnel').innerHTML=`<svg viewBox="0 0 ${W} ${STAGES.length*rowH}" width="100%">${body}</svg>`+(rs.length?'':'<div class="ps" style="margin-top:8px">Nothing on the roadmap yet. Add a system from a vendor or the Roadmap page.</div>');
+}
+function vizCoverage(){
+  const secs=Object.entries(SECTORS);
+  const cells=secs.map(([k,s])=>{const ss=D.systems.filter(x=>x.sector===k);
+    return `<div style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin-bottom:7px"><i class="dot" style="background:${s[1]}"></i>${s[0]}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${ss.map(x=>{const vs=D.vendors.filter(v=>v.systems.includes(x.id));const n=vs.length,a=vs.filter(v=>v.partnerships.some(p=>p.status==='active')).length;
+      const step=n>=5?'var(--o6)':n>=4?'var(--o5)':n>=3?'var(--o4)':n>=2?'var(--o3)':n>=1?'var(--o1)':'var(--unknown)';const dark=n>=3;
+      return `<div data-tip="<b>${esc(x.name)}</b><br>${n} vendor${n===1?'':'s'}${a?` · ${a} active`:''}<br>${esc(vs.map(v=>v.name).join(', '))||'No vendor'}" onclick="openSysWin('${x.id}')" style="width:118px;height:58px;border-radius:9px;background:${step};padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;color:${(document.documentElement.dataset.theme==='light')?(n>=2?'#fff':'#0b1222'):(dark?'#0b1222':'#fff')}">
+        <div style="font-size:10.5px;line-height:1.2;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(x.name)}</div><div style="font:700 16px var(--head)">${n}${n===1?' <span style=\'font:600 9.5px var(--body)\'>⚠ single</span>':''}</div></div>`;}).join('')}</div></div>`;}).join('');
+  $('vizCoverage').innerHTML=cells+`<div class="legend">Vendors per system:${[['var(--unknown)','0'],['var(--o1)','1'],['var(--o3)','2'],['var(--o4)','3'],['var(--o5)','4'],['var(--o6)','5+']].map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
+}
+
+// ═════════════ OVERVIEW ═════════════
+function renderDash(){
+  seg($('dashCo'),SCOPE,setScope);
+  const P=allP(SCOPE),W=D.settings.alertDays;
+  const active=P.filter(x=>x.p.status==='active').length;
+  const exp=P.filter(x=>{const n=daysTo(x.p.expiryDate);return n!==null&&n<=W;}).length;
+  const road=D.roadmap.filter(r=>SCOPE==='all'||r.companyId===SCOPE).length;
+  const gaps=D.vendors.filter(v=>vendorGaps(v).length).length;
+  $('hero').innerHTML=`<div><div class="hero-num">${D.vendors.length}</div><div class="hero-lbl">vendors in the partner universe</div></div>
+   <div class="stats">
+    <div class="stat" onclick="go('systems')"><div class="v">${D.systems.length}</div><div class="l">Systems covered</div></div>
+    <div class="stat" onclick="$('fStatus').value='active';go('vendors')"><div class="v">${active}</div><div class="l"><b style="color:var(--good)">✓</b> Active partnerships</div></div>
+    <div class="stat" onclick="go('alerts')"><div class="v">${exp}</div><div class="l"><b style="color:var(--warn)">◷</b> Expiring ≤ ${W} days</div></div>
+    <div class="stat" onclick="go('systems')"><div class="v">${fmtMoney(PRJ().filter(p=>SCOPE==='all'||p.companyId===SCOPE).reduce((a,p)=>a+(+p.value||0),0))}</div><div class="l">🏆 ${PRJ().filter(p=>SCOPE==='all'||p.companyId===SCOPE).length} won projects</div></div>
+    <div class="stat" onclick="go('vendors');setGapFilter()"><div class="v">${gaps}</div><div class="l"><b style="color:var(--warn)">?</b> Vendors missing data</div></div>
+   </div>`;
+  vizSectors();vizGauges();vizTimeline();vizLevels();vizFunnel();
+}
+
+// ═════════════ VENDORS ═════════════
+function fillFilters(){
+  $('fCo').innerHTML='<option value="">All companies</option>'+D.companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('fLevel').innerHTML='<option value="">All tiers</option>'+LEVELS.filter(Boolean).map(l=>`<option>${l}</option>`).join('')+'<option value="__none">Not set</option>';
+  $('fStatus').innerHTML='<option value="">All statuses</option>'+Object.entries(STATUSES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+}
+function setGapFilter(){$('fGaps').checked=true;renderVendors();}
+function renderVendors(){
+  $('secTabs').innerHTML=[['','All sectors','var(--ink2)'],...Object.entries(SECTORS).map(([k,s])=>[k,s[0],s[1]])].map(([k,n,c])=>`<div class="sectab ${secFilter===k?'on':''}" onclick="secFilter='${k}';renderVendors()">${k?`<i class="dot" style="background:${c}"></i>`:''}${n} <b>${k?D.vendors.filter(v=>v.sector===k).length:D.vendors.length}</b></div>`).join('');
+  const q=$('fQ').value.trim().toLowerCase(),co=$('fCo').value,lv=$('fLevel').value,st=$('fStatus').value,gaps=$('fGaps').checked;
+  const list=D.vendors.filter(v=>{
+    if(secFilter&&v.sector!==secFilter)return false;
+    if(q&&!(v.name+' '+v.systems.map(s=>(sysById(s)||{}).name||s).join(' ')+' '+v.notes).toLowerCase().includes(q))return false;
+    const ps=co?v.partnerships.filter(p=>p.companyId===co):v.partnerships;
+    if(co&&!ps.length)return false;
+    if(lv&&!ps.some(p=>lv==='__none'?!p.level:p.level===lv))return false;
+    if(st&&!ps.some(p=>p.status===st))return false;
+    if(gaps&&!vendorGaps(v).length)return false;return true;
+  }).sort((a,b)=>a.name.localeCompare(b.name));
+  document.querySelectorAll('#vView div').forEach(d=>{d.classList.toggle('on',d.dataset.v===vendorView);d.onclick=()=>{vendorView=d.dataset.v;renderVendors();};});
+  $('vendorsCards').style.display=vendorView==='cards'?'':'none';$('vendorsTableWrap').style.display=vendorView==='table'?'':'none';
+  $('vendorsCards').innerHTML=list.length?list.map(v=>vendorCard(v,co)).join(''):'<div class="empty" style="grid-column:1/-1">No vendors match these filters</div>';
+  $('vendorsSub').textContent=`Showing ${list.length} of ${D.vendors.length} vendors`;
+  $('vendorsBody').innerHTML=list.length?list.map(v=>{
+    const ps=co?v.partnerships.filter(p=>p.companyId===co):v.partnerships,p0=ps.length?ps:[{}];
+    const reqs=v.requirements.length?v.requirements.map(r=>`<div style="display:flex;gap:7px;align-items:center;font-size:11.5px;margin:2px 0" data-tip="${esc(REQ_TYPES[r.type]||'')} ${esc(r.label)}<br>${esc(r.current||0)} of ${esc(r.target||'?')}"><div class="mbar" style="width:64px"><i style="width:${reqPct(r)}%"></i></div><span class="tn">${reqPct(r)}%</span></div>`).join(''):'<span class="gap">Requirements?</span>';
+    return `<tr class="clk" onclick="openVendor('${v.id}')">
+      <td><div class="vname">${avatar(v)}<div><div style="font-weight:600">${esc(v.name)}</div><div class="sub">${(SECTORS[v.sector]||[''])[0]}${v.notes?' · '+esc(v.notes):''}</div></div></div></td>
+      <td style="max-width:260px">${v.systems.slice(0,3).map(s=>`<span class="pill">${esc((sysById(s)||{}).name||s)}</span>`).join('')}${v.systems.length>3?`<span class="pill" data-tip="${esc(v.systems.slice(3).map(s=>(sysById(s)||{}).name||s).join('<br>'))}">+${v.systems.length-3}</span>`:''}</td>
+      <td style="white-space:nowrap">${p0.map(p=>p.companyId?`<div style="margin:2px 0">${esc(coShort(p.companyId))}${p.guess?'<span class="assume" data-tip="Assumed: the vendor appears in the Future Tag company profile">assumed</span>':''}</div>`:'<span class="gap">None</span>').join('')}</td>
+      <td>${p0.map(p=>`<div style="margin:2px 0">${p.companyId?levelPill(p.level):''}</div>`).join('')}</td>
+      <td>${p0.map(p=>`<div style="margin:2px 0">${p.companyId?statusPill(p.status):''}</div>`).join('')}</td>
+      <td>${p0.map(p=>`<div style="margin:2px 0">${p.companyId?expiryCell(p.expiryDate):''}</div>`).join('')}</td>
+      <td>${reqs}</td>
+      <td><button class="ibtn" title="Delete" onclick="event.stopPropagation();delVendor('${v.id}')">🗑</button></td></tr>`;
+  }).join(''):'<tr><td colspan="8" class="empty">No vendors match these filters</td></tr>';
+}
+function vendorCard(v,co){
+  const ps=co?v.partnerships.filter(p=>p.companyId===co):v.partnerships,p=ps[0]||{};const s=SECTORS[v.sector]||['','var(--unknown)'];
+  const won=PRJ().filter(x=>pHasV(x,v.id));
+  return `<div class="vcard" style="--c:${s[1]}" onclick="openVendor('${v.id}')">
+   <button class="ibtn del" title="Delete" onclick="event.stopPropagation();delVendor('${v.id}')">🗑</button>
+   <div class="top">${avatar(v,44)}<div style="min-width:0;flex:1"><div class="nm" style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding-right:22px">${esc(v.name)}${stars(won.length)}</div><div class="sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span><i class="dot" style="background:${s[1]};width:7px;height:7px"></i> ${esc(s[0])}</span>${verBadge(v)}</div></div></div>
+   <div class="chips">${v.systems.slice(0,3).map(x=>`<span class="pill">${esc((sysById(x)||{}).name||x)}</span>`).join('')}${v.systems.length>3?`<span class="pill" data-tip="${esc(v.systems.slice(3).map(x=>(sysById(x)||{}).name||x).join('<br>'))}">+${v.systems.length-3}</span>`:''}</div>
+   <div class="kv">
+    <span>Held by</span><span>${p.companyId?esc(coShort(p.companyId))+(p.guess?'<span class="assume">assumed</span>':''):'<span class="gap">None</span>'}${ps.length>1?` <span class="pill">+${ps.length-1}</span>`:''}</span>
+    <span>Tier</span><span>${p.companyId?levelPill(p.level):'—'} ${p.companyId?statusPill(p.status):''}</span>
+    <span>Expiry</span><span>${p.companyId?expiryCell(p.expiryDate):'—'}</span>
+    ${v.requirements.length?`<span>Targets</span><span>${v.requirements.map(r=>`<div style="display:flex;gap:6px;align-items:center" data-tip="${esc(REQ_TYPES[r.type]||'')}: ${esc(r.current||0)} of ${esc(r.target||'?')}"><div class="mbar" style="flex:1"><i style="width:${reqPct(r)}%"></i></div><span class="tn">${reqPct(r)}%</span></div>`).join('')}</span>`:''}
+   </div>
+   ${won.length?`<div class="plist"><div class="ph2"><span>🏆 Won projects</span><span class="tn">${won.length} · ${fmtMoney(won.reduce((a,x)=>a+(+x.value||0),0))}</span></div>
+     ${won.slice().sort((a,b)=>(b.year-a.year)||((+b.value||0)-(+a.value||0))).slice(0,4).map(x=>`<div class="pi" data-tip="<b>${esc(x.client)}</b><br>${esc(x.category)} · ${esc(x.year)}<br>${esc((sysById(x.systemId)||{}).name||'')}<br>SAR ${(+x.value||0).toLocaleString('en-US')}"><span class="c">${esc(x.client)}${SCOPE==='all'?`<span class="sub"> · ${esc(coShort(x.companyId))}</span>`:''}</span><span class="y tn">${esc(x.year)}</span><span class="v tn">${fmtMoney(x.value)}</span></div>`).join('')}
+     ${won.length>4?`<div class="more" onclick="event.stopPropagation();openVendor('${v.id}');evTab='proj';drawVendor()">+${won.length-4} more · see all</div>`:''}</div>`:'<div class="plist empty-p">No won projects yet</div>'}
+   </div>`;
+}
+function starCount(n){return n>10?3:n>=5?2:n>=1?1:0;}
+function stars(n){const k=starCount(n);const t=n?`<b>${k} star${k>1?'s':''}</b> · ${n} won project${n>1?'s':''}<br><span style=\'color:var(--ink3)\'>★ 1–4 · ★★ 5–10 · ★★★ 11+</span>`:'No won projects yet';
+  return `<span class="stars" data-tip="${t}">${[0,1,2].map(i=>`<i class="${i<k?'on':''}">★</i>`).join('')}</span>`;}
+const fmtMoney=n=>{n=+n||0;return 'SAR '+(n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?Math.round(n/1e3)+'K':n.toLocaleString('en-US'));};
+function delVendor(id){const v=vById(id);if(!v||!confirm('Delete vendor '+v.name+'?'))return;D.vendors=D.vendors.filter(x=>x.id!==id);D.distributors.forEach(x=>x.vendorIds=x.vendorIds.filter(z=>z!==id));D.roadmap=D.roadmap.filter(r=>r.vendorId!==id);D.projects.forEach(p=>{if(p.vendorId===id)p.vendorId='';p.parts=(p.parts||[]).filter(x=>!(x.kind==='v'&&x.id===id));});save();renderPage(currentPage());toast('Vendor deleted');}
+
+let EV=null,evTab='basic';
+function openVendor(id){EVP=null;EV=id?JSON.parse(JSON.stringify(vById(id))):{id:uid(),name:'',sector:'physical',systems:[],website:'',distributor:'',managers:[],partnerships:[],requirements:[],certifications:[],notes:'',source:'Manual',_new:true};evTab=id?'ov':'basic';drawVendor();openModal();}
+function coOpts(sel){return D.companies.map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(c.short)}</option>`).join('');}
+function drawVendor(){
+  const v=EV;const tabs=[...(v._new?[]:[['ov','Overview']]),['basic','Profile'],['part',`Partnerships · ${v.partnerships.length}`],['req',`Requirements · ${v.requirements.length}`],['cert',`Certificates · ${v.certifications.length}`],['proj',`Projects · ${PRJ().filter(p=>pHasV(p,v.id)).length}`],['road','Roadmap']];
+  let b='';
+  if(evTab==='ov'){
+    const sc=SECTORS[v.sector]||['','var(--unknown)'];const P=PRJ().filter(p=>pHasV(p,v.id)).sort((a,b)=>(b.year-a.year)||((+b.value||0)-(+a.value||0)));
+    const tot=P.reduce((a,p)=>a+(+p.value||0),0),vd=D.distributors.filter(x=>x.vendorIds.includes(v.id)),rs=D.roadmap.filter(r=>r.vendorId===v.id&&(SCOPE==='all'||r.companyId===SCOPE));
+    const al=computeAlerts().filter(a=>a.vid===v.id);const certs=v.certifications.slice().sort((a,b)=>(a.expiry||'9').localeCompare(b.expiry||'9'));
+    const tile=(tab,title,count,body)=>`<div class="ovt" onclick="evTab='${tab}';drawVendor()"><div class="ovh"><span>${title}</span><span class="sub">${count} ›</span></div>${body}</div>`;
+    const gaps=vendorGaps(v);
+    b=`${al.length?`<div class="note" style="border-color:rgba(220,60,61,.35);background:rgba(220,60,61,.07);color:var(--ink)">${al.map(a=>`<div style="display:flex;gap:8px;align-items:center;margin:2px 0">${sevPill(a.days)} ${esc(a.text)}</div>`).join('')}</div>`:''}
+    <div class="ovgrid">
+     ${tile('basic','Profile','Edit',`<div class="kv2"><span>Sector</span><span><i class="dot" style="background:${sc[1]}"></i> ${esc(sc[0])}</span>
+       <span>Website</span><span>${v.website?`<a href="https://${esc(v.website.replace(/^https?:\/\//,''))}" target="_blank" onclick="event.stopPropagation()" style="color:var(--brand)">${esc(v.website)}</a>`:'<span class="gap">Website?</span>'}</span>
+       <span>Account mgrs</span><span>${v.managers.filter(m=>m.name).length?v.managers.filter(m=>m.name).map(m=>`<div>${esc(m.name)}${m.accounts?` <span class="sub">· ${esc(m.accounts)}</span>`:''}</div>`).join(''):'<span class="sub">—</span>'}</span>
+       <span>Distributors</span><span>${vd.map(x=>esc(x.name)).join(', ')||'<span class="sub">None linked</span>'}</span>
+       <span>Systems</span><span>${v.systems.length} covered</span></div>
+       ${gaps.length?`<div style="margin-top:8px">${gaps.map(g=>`<span class="gap">${g}?</span>`).join(' ')}</div>`:''}`)}
+     ${tile('part','Partnerships',v.partnerships.length,v.partnerships.length?v.partnerships.map(p=>`<div style="padding:6px 0;border-top:1px solid var(--line);font-size:12px" class="prow"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-weight:600">${esc(coShort(p.companyId))}${p.guess?'<span class="assume">assumed</span>':''}</b><span>${levelPill(p.level)}</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px">${statusPill(p.status)}<span>${p.expiryDate?(daysTo(p.expiryDate)<=D.settings.alertDays?sevPill(daysTo(p.expiryDate)):`<span class="tn sub">exp. ${fmtDate(p.expiryDate)}</span>`):'<span class="gap">Expiry?</span>'}</span></div></div>`).join(''):'<div class="sub">No partnership recorded</div>')}
+     ${tile('proj','Won projects',`${P.length} ${stars(P.length)}`,P.length?`<div class="kv2"><span>Total value</span><span><b>${fmtMoney(tot)}</b> · avg ${fmtMoney(tot/P.length)}</span><span>Clients</span><span>${new Set(P.map(p=>p.client)).size}</span></div>
+       <div class="plist" style="border:none;margin-top:6px;padding-top:0">${P.slice(0,3).map(x=>`<div class="pi"><span class="c">${esc(x.client)}</span><span class="y tn">${esc(x.year)}</span><span class="v tn">${fmtMoney(x.value)}</span></div>`).join('')}</div>`:`<div class="sub">No won projects${SCOPE==='all'?'':' for '+esc(coShort(SCOPE))}</div>`)}
+     ${tile('req','Requirements',v.requirements.length,v.requirements.length?v.requirements.map(r=>`<div style="display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:center;font-size:12px;margin:5px 0"><span>${esc(REQ_TYPES[r.type]||'')} <span class="sub">${esc(coShort(r.companyId))}</span></span><div class="mbar"><i style="width:${reqPct(r)}%"></i></div><span class="tn" style="text-align:right">${reqPct(r)}%</span></div>`).join(''):'<div class="sub">No requirements recorded</div>')}
+     ${tile('cert','Certificates',v.certifications.length,certs.length?certs.slice(0,3).map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin:5px 0"><span>${esc(c.person||'?')} · <span class="sub">${esc(c.certName||'')}</span></span>${c.expiry?(daysTo(c.expiry)<=D.settings.alertDays?sevPill(daysTo(c.expiry)):`<span class="tn sub">${fmtDate(c.expiry)}</span>`):''}</div>`).join('')+(certs.length>3?`<div class="sub">+${certs.length-3} more</div>`:''):'<div class="sub">No engineer certificates</div>')}
+     ${tile('road','Roadmap',rs.length,rs.length?rs.map(r=>`<div style="margin:6px 0;font-size:12px"><div style="display:flex;justify-content:space-between"><span>${esc((sysById(r.systemId)||{}).name||'')} <span class="sub">${esc(coShort(r.companyId))}</span></span><span class="sub">${STAGES[r.stage]}</span></div><div style="display:flex;gap:3px;margin-top:4px">${STAGES.map((s,i)=>`<i style="flex:1;height:5px;border-radius:3px;background:${i<=r.stage?STAGE_C[i]:'var(--track)'}"></i>`).join('')}</div></div>`).join(''):'<div class="sub">Not on the roadmap</div>')}
+    </div>
+    ${v.notes?`<div class="ovt" style="margin-top:12px;cursor:default"><div class="ovh"><span>Notes</span></div><div style="font-size:12.5px;color:var(--ink2);white-space:pre-wrap">${esc(v.notes)}</div></div>`:''}`;
+  }else if(evTab==='basic'){
+    const vd=D.distributors.filter(x=>x.vendorIds.includes(v.id));
+    b=`<div class="frm">
+     <div class="fsec w3">Identity</div>
+     <div class="f"><label>Vendor name *</label><input value="${esc(v.name)}" oninput="EV.name=this.value"/></div>
+     <div class="f"><label>Sector</label><select onchange="EV.sector=this.value">${Object.entries(SECTORS).map(([k,s])=>`<option value="${k}" ${v.sector===k?'selected':''}>${s[0]}</option>`).join('')}</select></div>
+     <div class="f"><label>Website (used for the logo)</label><input value="${esc(v.website)}" placeholder="vendor.com" onchange="EV.website=this.value;drawVendor()"/></div>
+     <div class="f"><label>Logo</label><div class="fbox">${avatar(v,26)}<span class="sub" style="flex:1">${v.logo?'Uploaded logo':(v.website?'From website':'Initials')}</span>${v.logo?'<button class="btn sm" onclick="EV.logo=\'\';drawVendor()">Reset</button>':''}<label class="btn sm">Upload<input type="file" accept="image/*" style="display:none" onchange="uploadLogo(this)"/></label></div></div>
+     <div class="f w2"><label>Distributors</label><div class="fbox">${vd.map(x=>`<span class="vch" style="padding:2px 9px 2px 2px" onclick="saveVendor(true)&&openDist('${x.id}')">${distAvatar(x,20)}${esc(x.name)}</span>`).join('')||'<span class="sub">None linked yet. Link vendors from the Distributors page.</span>'}</div></div>
+     <div class="fsec w3">Account managers</div>
+     <div class="f w3"><table class="subt"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th style="width:34%">Accounts handled</th><th style="width:40px"></th></tr></thead><tbody>
+      ${v.managers.map((m,i)=>`<tr><td><input value="${esc(m.name)}" placeholder="Full name" oninput="EV.managers[${i}].name=this.value"/></td><td><input value="${esc(m.email)}" placeholder="name@vendor.com" oninput="EV.managers[${i}].email=this.value"/></td><td><input value="${esc(m.phone)}" placeholder="+966…" oninput="EV.managers[${i}].phone=this.value"/></td><td><input list="clientNames" value="${esc(m.accounts)}" placeholder="Clients / accounts, comma separated" oninput="EV.managers[${i}].accounts=this.value"/></td><td><button class="ibtn" onclick="EV.managers.splice(${i},1);drawVendor()">✕</button></td></tr>`).join('')}</tbody></table>
+      ${v.managers.length?'':'<div class="sub" style="margin:8px 0">No account manager yet.</div>'}<button class="btn sm" style="margin-top:10px" onclick="EV.managers.push({name:'',email:'',phone:'',accounts:''});drawVendor()">＋ Account manager</button>
+      <datalist id="clientNames">${D.clients.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></div>
+     <div class="fsec w3">Coverage</div>
+     <div class="f w3"><label style="display:flex;justify-content:space-between"><span>Systems this vendor covers (click to toggle)</span><span id="spCount">${v.systems.length} selected</span></label>
+      <div class="syspick">${Object.entries(SECTORS).map(([k,sc])=>{const ss=D.systems.filter(x=>x.sector===k);if(!ss.length)return '';const n=ss.filter(x=>v.systems.includes(x.id)).length;
+        return `<div class="sp-row"><div class="sp-sec"><i class="dot" style="background:${sc[1]};margin-top:5px"></i><div>${esc(sc[0])}<small data-sc="${k}">${n} of ${ss.length}</small></div></div><div class="sp-grid">${ss.map(x=>`<div class="sp-item ${v.systems.includes(x.id)?'on':''}" onclick="togSys('${x.id}',this)"><span class="bx">${v.systems.includes(x.id)?'✓':''}</span><span>${esc(x.name)}</span></div>`).join('')}</div></div>`;}).join('')}</div></div>
+     <div class="fsec w3">Notes</div><div class="f w3"><textarea oninput="EV.notes=this.value">${esc(v.notes)}</textarea></div>
+     <div class="f w3 ps">Source: ${esc(v.source||'')}</div></div>`;
+  }else if(evTab==='part'){
+    b=`<div class="note">The PDF does not state tier, holding company or expiry. Records marked <b>assumed</b> were created because the vendor appears in the Future Tag company profile. Correct them, then untick "Assumed".</div>
+    <table class="subt"><thead><tr><th>Holding company</th><th>Tier</th><th>Status</th><th>Start</th><th>Expiry</th><th>Discount %</th><th>Assumed</th><th>Notes</th><th></th></tr></thead><tbody>
+    ${v.partnerships.map((p,i)=>`<tr><td><select onchange="EV.partnerships[${i}].companyId=this.value">${coOpts(p.companyId)}</select></td>
+     <td><select onchange="EV.partnerships[${i}].level=this.value">${LEVELS.map(l=>`<option value="${l}" ${p.level===l?'selected':''}>${l||'—'}</option>`).join('')}</select></td>
+     <td><select onchange="EV.partnerships[${i}].status=this.value">${Object.entries(STATUSES).map(([k,s])=>`<option value="${k}" ${p.status===k?'selected':''}>${s[0]}</option>`).join('')}</select></td>
+     <td><input type="date" value="${esc(p.startDate)}" onchange="EV.partnerships[${i}].startDate=this.value"/></td>
+     <td><input type="date" value="${esc(p.expiryDate)}" onchange="EV.partnerships[${i}].expiryDate=this.value"/></td>
+     <td style="width:80px"><input type="number" value="${esc(p.discountPct)}" oninput="EV.partnerships[${i}].discountPct=this.value"/></td>
+     <td style="text-align:center"><input type="checkbox" ${p.guess?'checked':''} onchange="EV.partnerships[${i}].guess=this.checked"/></td>
+     <td><input value="${esc(p.notes)}" oninput="EV.partnerships[${i}].notes=this.value"/></td>
+     <td><button class="ibtn" onclick="EV.partnerships.splice(${i},1);drawVendor()">✕</button></td></tr>`).join('')}</tbody></table>
+    <button class="btn sm" style="margin-top:12px" onclick="EV.partnerships.push({id:uid(),companyId:'ftag',level:'',status:'progress',startDate:'',expiryDate:'',discountPct:'',guess:false,notes:''});drawVendor()">＋ Partnership</button>
+    <div class="ps" style="margin-top:10px">The discount % is what Costing will read later when pricing this vendor's products.</div>`;
+  }else if(evTab==='req'){
+    b=`<div class="ps" style="margin-bottom:12px">What it takes to keep or upgrade the tier, such as certified engineers or an annual sales target.</div>
+    ${v.requirements.length?`<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px">${v.requirements.map(r=>`<div style="width:110px;text-align:center">${ring(reqPct(r),esc(REQ_TYPES[r.type]||r.label),esc(r.current||0),esc(r.target||'?'))}</div>`).join('')}</div>`:''}
+    <table class="subt"><thead><tr><th>Company</th><th>Type</th><th>Description</th><th>Target</th><th>Achieved</th><th>Due</th><th></th></tr></thead><tbody>
+    ${v.requirements.map((r,i)=>`<tr><td><select onchange="EV.requirements[${i}].companyId=this.value">${coOpts(r.companyId)}</select></td>
+     <td><select onchange="EV.requirements[${i}].type=this.value">${Object.entries(REQ_TYPES).map(([k,t])=>`<option value="${k}" ${r.type===k?'selected':''}>${t}</option>`).join('')}</select></td>
+     <td><input value="${esc(r.label)}" placeholder="e.g. for Gold tier" oninput="EV.requirements[${i}].label=this.value"/></td>
+     <td style="width:96px"><input type="number" value="${esc(r.target)}" onchange="EV.requirements[${i}].target=this.value;drawVendor()"/></td>
+     <td style="width:96px"><input type="number" value="${esc(r.current)}" onchange="EV.requirements[${i}].current=this.value;drawVendor()"/></td>
+     <td><input type="date" value="${esc(r.dueDate)}" onchange="EV.requirements[${i}].dueDate=this.value"/></td>
+     <td><button class="ibtn" onclick="EV.requirements.splice(${i},1);drawVendor()">✕</button></td></tr>`).join('')}</tbody></table>
+    <button class="btn sm" style="margin-top:12px" onclick="EV.requirements.push({id:uid(),companyId:(EV.partnerships[0]||{}).companyId||'ftag',type:'engineers',label:'',target:'',current:'',dueDate:''});drawVendor()">＋ Requirement</button>`;
+  }else if(evTab==='cert'){
+    b=`<div class="ps" style="margin-bottom:12px">Engineer certificates with this vendor. You get an alert before they expire.</div>
+    <table class="subt"><thead><tr><th>Engineer</th><th>Certificate</th><th>Company</th><th>Issued</th><th>Expires</th><th></th></tr></thead><tbody>
+    ${v.certifications.map((c,i)=>`<tr><td><input value="${esc(c.person)}" oninput="EV.certifications[${i}].person=this.value"/></td><td><input value="${esc(c.certName)}" oninput="EV.certifications[${i}].certName=this.value"/></td>
+     <td><select onchange="EV.certifications[${i}].companyId=this.value">${coOpts(c.companyId)}</select></td>
+     <td><input type="date" value="${esc(c.issued)}" onchange="EV.certifications[${i}].issued=this.value"/></td><td><input type="date" value="${esc(c.expiry)}" onchange="EV.certifications[${i}].expiry=this.value"/></td>
+     <td><button class="ibtn" onclick="EV.certifications.splice(${i},1);drawVendor()">✕</button></td></tr>`).join('')}</tbody></table>
+    <button class="btn sm" style="margin-top:12px" onclick="EV.certifications.push({id:uid(),person:'',certName:'',companyId:'ftag',issued:'',expiry:''});drawVendor()">＋ Certificate</button>`;
+  }else if(evTab==='proj'){
+    const P=PRJ().filter(p=>pHasV(p,v.id)).sort((a,b)=>(b.year-a.year)||((+b.value||0)-(+a.value||0)));
+    if(!EVP||EVP.vendorId!==v.id)EVP=blankVP();
+    const vd=D.distributors.filter(x=>x.vendorIds.includes(v.id));const tot=P.reduce((a,p)=>a+(+p.value||0),0);
+    b=`<div class="kpis"><div><b>${P.length}</b><span>Won projects ${stars(P.length)}</span></div><div><b>${fmtMoney(tot)}</b><span>Total value</span></div><div><b>${P.length?fmtMoney(tot/P.length):'—'}</b><span>Average project</span></div><div><b>${new Set(P.map(p=>p.client)).size}</b><span>Clients</span></div></div>
+    <table class="subt"><thead><tr><th>Client</th><th>Client category</th><th>Year</th><th>Value (SAR)</th><th>System</th><th>Distributor</th><th>Company</th><th></th></tr></thead><tbody>
+     <tr style="background:rgba(51,140,237,.06)">
+      <td><input value="${esc(EVP.client)}" placeholder="Client name" oninput="EVP.client=this.value"/></td>
+      <td><select onchange="if(this.value==='__add'){const n=(prompt('New client category name')||'').trim();if(n){if(!D.clientCategories.includes(n))D.clientCategories.push(n);EVP.category=n;}drawVendor();}else EVP.category=this.value">${D.clientCategories.map(c=>`<option ${EVP.category===c?'selected':''}>${esc(c)}</option>`).join('')}<option value="__add">＋ Add category…</option></select></td>
+      <td style="width:80px"><input type="number" value="${esc(EVP.year)}" oninput="EVP.year=this.value"/></td>
+      <td style="width:110px"><input type="number" value="${esc(EVP.value)}" placeholder="0" oninput="EVP.value=this.value"/></td>
+      <td><select onchange="EVP.systemId=this.value"><option value="">—</option>${(v.systems.length?D.systems.filter(s=>v.systems.includes(s.id)):D.systems).map(s=>`<option value="${s.id}" ${EVP.systemId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></td>
+      <td><select onchange="EVP.distributorId=this.value"><option value="">—</option>${(vd.length?vd:D.distributors).map(x=>`<option value="${x.id}" ${EVP.distributorId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td>
+      <td><select onchange="EVP.companyId=this.value">${coOpts(EVP.companyId)}</select></td>
+      <td style="white-space:nowrap"><button class="btn pri sm" onclick="saveVP()">${D.projects.some(p=>p.id===EVP.id)?'Update':'＋ Add'}</button></td></tr>
+     ${P.map(p=>{const sy=sysById(p.systemId),x=D.distributors.find(z=>z.id===p.distributorId);return `<tr class="clk" onclick="EVP=JSON.parse(JSON.stringify(D.projects.find(z=>z.id==='${p.id}')));drawVendor()" ${EVP.id===p.id?'style="outline:1px solid var(--brand)"':''}><td style="font-weight:600">${esc(p.client)}</td><td><span class="pill">${esc(p.category)}</span></td><td class="tn">${esc(p.year)}</td><td class="tn">${(+p.value||0).toLocaleString('en-US')}</td><td>${esc(sy?sy.name:'—')}</td><td>${x?esc(x.name):'—'}</td><td>${esc(coShort(p.companyId))}</td><td><button class="ibtn" onclick="event.stopPropagation();if(confirm('Delete this project?')){D.projects=D.projects.filter(z=>z.id!=='${p.id}');save();drawVendor();}">🗑</button></td></tr>`;}).join('')}
+    </tbody></table>${P.length?'':'<div class="sub" style="margin-top:10px">No won projects yet. Add one in the highlighted row.</div>'}`;
+  }else{
+    const rs=D.roadmap.filter(r=>r.vendorId===v.id);
+    b=rs.length?`<table><thead><tr><th>System</th><th>Company</th><th>Stage</th><th>Next step</th><th>Due</th></tr></thead><tbody>${rs.map(r=>`<tr class="clk" onclick="if(saveVendor(true))openRoad('${r.id}')"><td>${esc((sysById(r.systemId)||{}).name||'')}</td><td>${esc(coShort(r.companyId))}</td><td><span class="pill"><i class="dot" style="background:${STAGE_C[r.stage]}"></i>${r.stage+1}. ${STAGES[r.stage]}</span></td><td>${esc(r.nextAction)}</td><td class="tn">${fmtDate(r.dueDate)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">This vendor is not on the roadmap yet.</div>';
+    b+=`<button class="btn sm" style="margin-top:12px" onclick="if(saveVendor(true))openRoad(null,'${v.id}')">＋ Add to roadmap</button>`;
+  }
+  $('modal').className='modal';
+  $('modal').innerHTML=`<div class="mh"><div class="mt">${v._new?'New vendor':avatar(v,36)+esc(v.name)+stars(PRJ().filter(p=>pHasV(p,v.id)).length)}</div><button class="ibtn" onclick="closeModal()">✕</button></div>
+   <div class="mbody">${v._new?'':verBar(v,'verifyVendor()')}<div class="tabs">${tabs.map(([k,t])=>`<div class="tab ${evTab===k?'on':''}" onclick="evTab='${k}';drawVendor()">${t}</div>`).join('')}</div>${b}</div>
+   <div class="mf"><div>${v._new?'':`<button class="btn dng sm" onclick="closeModal();delVendor('${v.id}')">Delete</button>`}</div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveVendor()">Save</button></div></div>`;
+}
+function uploadLogo(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=64,k=Math.min(S/im.width,S/im.height);c.width=S;c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(im,(S-im.width*k)/2,(S-im.height*k)/2,im.width*k,im.height*k);EV.logo=c.toDataURL('image/png');drawVendor();};im.src=rd.result;};rd.readAsDataURL(f);}
+let EVP=null;
+function blankVP(){return {id:uid(),vendorId:EV.id,systemId:(EV.systems||[])[0]||'',distributorId:'',client:'',category:D.clientCategories[0]||'',year:new Date().getFullYear(),value:'',companyId:defCo()};}
+function saveVP(){
+  const _pp=(typeof EP!=='undefined'&&'saveVP(){'==='saveProject(){'?EP:'saveVP(){'==='saveDP(){'?EDP:EVP);if(_pp&&SCOPE!=='all'&&_pp.companyId!==SCOPE)setTimeout(()=>toast('Saved under '+coShort(_pp.companyId)+'. Switch company to see it.'),900);
+  if(!EVP.client.trim()){toast('Client name is required');return;}
+  if(!EVP.systemId){toast('Choose the system for this project');return;}
+  if(!saveVendor(true))return;
+  EVP.year=parseInt(EVP.year)||'';EVP.value=parseFloat(EVP.value)||0;EVP.vendorId=EV.id;syncFromPrimary(EVP);
+  const i=D.projects.findIndex(p=>p.id===EVP.id);if(i<0)D.projects.push(EVP);else D.projects[i]=EVP;save();EVP=blankVP();drawVendor();toast('Project saved');
+}
+function togSys(id,el){const i=EV.systems.indexOf(id);if(i<0)EV.systems.push(id);else EV.systems.splice(i,1);const on=el.classList.toggle('on');const bx=el.querySelector('.bx');if(bx)bx.textContent=on?'✓':'';const c=$('spCount');if(c)c.textContent=EV.systems.length+' selected';const sx=sysById(id);const sm=sx&&document.querySelector(`.sp-sec small[data-sc="${sx.sector}"]`);if(sm){const ss=D.systems.filter(x=>x.sector===sx.sector);sm.textContent=ss.filter(x=>EV.systems.includes(x.id)).length+' of '+ss.length;}}
+function saveVendor(keep){
+  if(!EV.name.trim()){toast('Vendor name is required');evTab='basic';drawVendor();return false;}
+  const isNew=EV._new;delete EV._new;const i=D.vendors.findIndex(x=>x.id===EV.id);if(i<0)D.vendors.push(EV);else D.vendors[i]=EV;
+  save();if(!keep){closeModal();toast(isNew?'Vendor added':'Saved');}renderPage(currentPage());return true;
+}
+
+// ═════════════ SYSTEMS ═════════════
+function renderSystems(){
+  vizCoverage();
+  $('systemsWrap').innerHTML=Object.entries(SECTORS).map(([k,s])=>{const ss=D.systems.filter(x=>x.sector===k);
+    return `<div class="sec-h"><i class="dot" style="background:${s[1]};width:11px;height:11px"></i>${s[0]}<span class="pill tn">${ss.length} systems</span><button class="btn sm" style="margin-left:auto" onclick="openSystem(null,'${k}')">＋ System</button></div><div class="sys-grid">${ss.length?'':'<div class="sub">No systems in this sector yet.</div>'}${ss.map(x=>{
+      const vs=D.vendors.filter(v=>v.systems.includes(x.id)),inRoad=D.roadmap.filter(r=>r.systemId===x.id).length;
+      return `<div class="sys" id="sys-${x.id}" style="--c:${s[1]}" onclick="openSysWin('${x.id}')"><div style="display:flex;justify-content:space-between;gap:6px"><h4>${esc(x.name)}</h4><div style="display:flex;align-items:center;gap:4px">${stars(PRJ().filter(p=>p.systemId===x.id).length)}<button class="ibtn" title="Edit system" onclick="event.stopPropagation();openSystem('${x.id}')">✎</button></div></div>
+       <div style="margin-top:4px">${verBadge(x)}</div>${x.targetSectors?`<div class="sub">Targets: ${esc(x.targetSectors)}</div>`:''}
+       <div class="chips" style="margin-top:10px">${vs.length?vs.map(v=>{const act=v.partnerships.some(p=>p.status==='active');return `<span class="vch" onclick="event.stopPropagation();openVendor('${v.id}')"><i class="dot" style="${act?'background:var(--good)':'border:1.5px solid var(--ink3)'}"></i>${esc(v.name)}</span>`;}).join(''):'<span class="gap">No vendor</span>'}</div>
+       <div class="sub" style="margin-top:10px">${vs.length} alternative vendor${vs.length===1?'':'s'}${inRoad?` · ${inRoad} on roadmap`:''}${(()=>{const w=PRJ().filter(p=>p.systemId===x.id);return w.length?` · <b style="color:var(--ink)">🏆 ${w.length} won</b> (${fmtMoney(w.reduce((a,p)=>a+(+p.value||0),0))})`:'';})()}</div></div>`;}).join('')}</div>`;}).join('');
+}
+let ES=null;
+function openSystem(id,sector){
+  ES=id?JSON.parse(JSON.stringify(sysById(id))):{id:'sys_'+uid(),sector:sector||'physical',name:'',en:'',targetSectors:'',useCases:'',notes:'',_new:true};
+  $('modal').className='modal sm';
+  $('modal').innerHTML=`<div class="mh"><div class="mt">${ES._new?'New system':esc(ES.name)}</div><button class="ibtn" onclick="closeModal()">✕</button></div>
+  <div class="mbody"><div class="frm" style="grid-template-columns:1fr 1fr">
+   <div class="f w2"><label>Name *</label><input value="${esc(ES.name)}" oninput="ES.name=this.value"/></div>
+   <div class="f w2"><label>Sector</label><select onchange="ES.sector=this.value">${Object.entries(SECTORS).map(([k,s])=>`<option value="${k}" ${ES.sector===k?'selected':''}>${s[0]}</option>`).join('')}</select></div>
+   <div class="f w2"><label>Target customer sectors</label><input value="${esc(ES.targetSectors)}" placeholder="Government, healthcare, education…" oninput="ES.targetSectors=this.value"/></div>
+   <div class="f w2"><label>Use cases</label><textarea oninput="ES.useCases=this.value">${esc(ES.useCases)}</textarea></div></div></div>
+  <div class="mf"><div>${ES._new?'':`<button class="btn dng sm" onclick="delSystem('${ES.id}')">Delete</button>`}</div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveSystem()">Save</button></div></div>`;
+  openModal();
+}
+function saveSystem(){if(!ES.name.trim()){toast('Name is required');return;}delete ES._new;ES.en=ES.name;const i=D.systems.findIndex(s=>s.id===ES.id);if(i<0)D.systems.push(ES);else D.systems[i]=ES;save();closeModal();renderSystems();}
+function delSystem(id){if(!confirm('Delete this system? It will be removed from vendors and the roadmap.'))return;D.systems=D.systems.filter(s=>s.id!==id);D.vendors.forEach(v=>v.systems=v.systems.filter(s=>s!==id));D.roadmap=D.roadmap.filter(r=>r.systemId!==id);D.projects=D.projects.filter(p=>p.systemId!==id);save();closeModal();renderSystems();}
+
+// ═════════════ SYSTEM WINDOW (won projects) ═════════════
+let SW=null,EP=null;
+function blankProject(){return {id:uid(),distributorId:'',systemId:SW,client:'',category:D.clientCategories[0]||'',year:new Date().getFullYear(),value:'',vendorId:'',companyId:defCo()};}
+function openSysWin(id){SW=id;EP=blankProject();drawSysWin();openModal();}
+function catOpts(sel){return D.clientCategories.map(c=>`<option ${sel===c?'selected':''}>${esc(c)}</option>`).join('')+'<option value="__add">＋ Add category…</option>';}
+function pickCat(sel){if(sel.value==='__add'){const n=(prompt('New client category name')||'').trim();if(n){if(!D.clientCategories.includes(n)){D.clientCategories.push(n);save();}EP.category=n;}drawSysWin();}else EP.category=sel.value;}
+function barsH(rows,unit){ // ranked horizontal bars, one series, one color
+  const mx=Math.max(1,...rows.map(r=>r.v));
+  return rows.length?`<div class="sbars">${rows.map(r=>`<div class="row" style="grid-template-columns:120px 1fr 74px" data-tip="<b>${esc(r.k)}</b><br>${fmtMoney(r.v)} · ${r.n} project${r.n>1?'s':''}"><div class="lb" style="font-size:12.5px">${esc(r.k)}</div><svg height="18" width="100%" viewBox="0 0 100 18" preserveAspectRatio="none"><rect x="0" y="4" width="${Math.max(.5,r.v/mx*100)}" height="10" fill="var(--s1)"/></svg><div class="tn" style="text-align:right;font-size:12.5px">${fmtMoney(r.v)}</div></div>`).join('')}</div>`:'<div class="sub">No data yet</div>';
+}
+function colsYear(rows){
+  if(!rows.length)return '<div class="sub">No data yet</div>';
+  const W=360,H=150,mx=Math.max(1,...rows.map(r=>r.v)),bw=Math.min(46,(W-20)/rows.length-10);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="0" x2="${W}" y1="${H-22}" y2="${H-22}" stroke="var(--axis)"/>${rows.map((r,i)=>{const x=10+i*((W-20)/rows.length)+((W-20)/rows.length-bw)/2,h=Math.max(2,r.v/mx*(H-48));
+    return `<g data-tip="<b>${r.k}</b><br>${fmtMoney(r.v)} · ${r.n} project${r.n>1?'s':''}"><rect x="${x-4}" y="0" width="${bw+8}" height="${H-22}" fill="transparent"/><path d="M${x},${H-22}V${H-22-h+4}q0,-4 4,-4h${bw-8}q4,0 4,4V${H-22}z" fill="var(--s1)"/><text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--ink3)">${r.k}</text>${r.v===mx?`<text x="${x+bw/2}" y="${H-28-h}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${fmtMoney(r.v)}</text>`:''}</g>`;}).join('')}</svg>`;
+}
+function group(list,key){const m={};list.forEach(p=>{const k=String(p[key]||'—');m[k]=m[k]||{k,v:0,n:0};m[k].v+=+p.value||0;m[k].n++;});return Object.values(m);}
+function drawSysWin(){
+  const x=sysById(SW);if(!x){closeModal();return;}const s=SECTORS[x.sector]||['','var(--unknown)'];
+  const P=PRJ().filter(p=>p.systemId===SW).sort((a,b)=>(b.year-a.year)||((+b.value||0)-(+a.value||0)));
+  const vs=D.vendors.filter(v=>v.systems.includes(SW));
+  const tot=P.reduce((a,p)=>a+(+p.value||0),0);
+  const byYear=group(P,'year').sort((a,b)=>a.k.localeCompare(b.k));const byCat=group(P,'category').sort((a,b)=>b.v-a.v);
+  $('modal').className='modal';
+  $('modal').innerHTML=`<div class="mh"><div class="mt"><i class="dot" style="background:${s[1]};width:12px;height:12px"></i>${esc(x.name)}<span class="pill">${esc(s[0])}</span>${stars(PRJ().filter(p=>p.systemId===SW).length)}</div><div><button class="btn sm" onclick="openSystem('${x.id}')">✎ Edit system</button> <button class="ibtn" onclick="closeModal()">✕</button></div></div>
+  <div class="mbody">${verBar(x,`verifySys('${x.id}')`)}
+   <div class="kpis"><div><b>${P.length}</b><span>🏆 Won projects</span></div><div><b>${fmtMoney(tot)}</b><span>Total value</span></div><div><b>${P.length?fmtMoney(tot/P.length):'—'}</b><span>Average project</span></div><div><b>${vs.length}</b><span>Alternative vendors</span></div></div>
+   ${P.length?`<div class="g g2" style="gap:16px;margin-bottom:16px"><div class="card" style="margin:0"><div class="ch"><div class="ct" style="font-size:13.5px">Won value by year</div></div><div class="cb">${colsYear(byYear)}</div></div><div class="card" style="margin:0"><div class="ch"><div class="ct" style="font-size:13.5px">Won value by client category</div></div><div class="cb">${barsH(byCat)}</div></div></div>`:''}
+   <div class="ct" style="margin:4px 0 10px">Won projects</div>
+   <table class="subt"><thead><tr><th>Client</th><th>Client category</th><th>Year</th><th>Value (SAR)</th><th>Vendor</th><th>Distributor</th><th>Company</th><th></th></tr></thead><tbody>
+    <tr style="background:rgba(51,140,237,.06)">
+     <td><input value="${esc(EP.client)}" placeholder="Client name" oninput="EP.client=this.value"/></td>
+     <td><select onchange="pickCat(this)">${catOpts(EP.category)}</select></td>
+     <td style="width:84px"><input type="number" value="${esc(EP.year)}" oninput="EP.year=this.value"/></td>
+     <td style="width:120px"><input type="number" value="${esc(EP.value)}" placeholder="0" oninput="EP.value=this.value"/></td>
+     <td><select onchange="EP.vendorId=this.value"><option value="">—</option>${vs.map(v=>`<option value="${v.id}" ${EP.vendorId===v.id?'selected':''}>${esc(v.name)}</option>`).join('')}</select></td>
+     <td><select onchange="EP.distributorId=this.value"><option value="">—</option>${D.distributors.map(x=>`<option value="${x.id}" ${EP.distributorId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></td>
+     <td><select onchange="EP.companyId=this.value">${coOpts(EP.companyId)}</select></td>
+     <td style="white-space:nowrap"><button class="btn pri sm" onclick="saveProject()">${D.projects.some(p=>p.id===EP.id)?'Update':'＋ Add'}</button>${D.projects.some(p=>p.id===EP.id)?' <button class="ibtn" title="Cancel edit" onclick="EP=blankProject();drawSysWin()">↺</button>':''}</td></tr>
+    ${P.map(p=>{const v=vById(p.vendorId);return `<tr class="clk" onclick="EP=JSON.parse(JSON.stringify(D.projects.find(x=>x.id==='${p.id}')));drawSysWin()" ${EP.id===p.id?'style="outline:1px solid var(--brand)"':''}>
+     <td style="font-weight:600">${esc(p.client)}</td><td><span class="pill">${esc(p.category)}</span></td><td class="tn">${esc(p.year)}</td><td class="tn">${(+p.value||0).toLocaleString('en-US')}</td>
+     <td>${v?`<div class="vname">${avatar(v,24)}<span>${esc(v.name)}</span></div>`:'<span class="sub">—</span>'}</td><td>${(()=>{const x=D.distributors.find(z=>z.id===p.distributorId);return x?esc(x.name):'<span class="sub">—</span>';})()}</td><td>${esc(coShort(p.companyId))}</td>
+     <td><button class="ibtn" onclick="event.stopPropagation();delProject('${p.id}')">🗑</button></td></tr>`;}).join('')}
+   </tbody></table>
+   ${P.length?'':'<div class="sub" style="margin-top:10px">No won projects yet. Add the first one in the highlighted row.</div>'}
+   <div class="ct" style="margin:22px 0 10px">Vendors for this system</div>
+   <div class="chips">${vs.map(v=>{const act=v.partnerships.some(p=>p.status==='active');return `<span class="vch" style="padding:4px 10px 4px 4px" onclick="openVendor('${v.id}')">${avatar(v,22)}${esc(v.name)}${act?'<b style="color:var(--good)">✓</b>':''}</span>`;}).join('')||'<span class="gap">No vendor</span>'}</div>
+  </div>`;
+}
+function saveProject(){
+  const _pp=(typeof EP!=='undefined'&&'saveProject(){'==='saveProject(){'?EP:'saveProject(){'==='saveDP(){'?EDP:EVP);if(_pp&&SCOPE!=='all'&&_pp.companyId!==SCOPE)setTimeout(()=>toast('Saved under '+coShort(_pp.companyId)+'. Switch company to see it.'),900);
+  if(!EP.client.trim()){toast('Client name is required');return;}
+  EP.year=parseInt(EP.year)||'';EP.value=parseFloat(EP.value)||0;EP.systemId=SW;syncFromPrimary(EP);
+  const i=D.projects.findIndex(p=>p.id===EP.id);if(i<0)D.projects.push(EP);else D.projects[i]=EP;
+  save();EP=blankProject();drawSysWin();toast('Project saved');
+}
+function delProject(id){if(!confirm('Delete this project?'))return;D.projects=D.projects.filter(p=>p.id!==id);if(EP.id===id)EP=blankProject();save();drawSysWin();}
+
+// ═════════════ DISTRIBUTORS ═════════════
+function distAvatar(x,size){const sz=size||34;const w=(x.website||'').trim();const u=x.logo||(w?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(w.replace(/^https?:\/\//,'').split('/')[0])+'&sz=64':'');
+  const col=x.type==='international'?'var(--o4)':'var(--o2)';
+  if(u)return `<div class="av logo" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz/2.6)}px"><img src="${esc(u)}" alt="" onerror="this.parentNode.classList.remove('logo');this.parentNode.style.background='${col}';this.parentNode.innerHTML='${esc(initials(x.name))}'"/></div>`;
+  return `<div class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz/2.6)}px;background:${col}">${esc(initials(x.name||'?'))}</div>`;}
+const distProjects=id=>PRJ().filter(p=>pHasD(p,id));
+function creditUse(c){const L=+c.limit||0,U=+c.used||0;return {L,U,A:Math.max(0,L-U),pct:L?Math.round(U/L*100):0};}
+function useSev(p){return p>90?['var(--crit)','!']:p>70?['var(--warn)','◷']:['var(--good)','✓'];}
+function creditPill(c){const x=CREDIT_ST[c.status]||CREDIT_ST.none;return `<span class="pill"><b style="color:${x[1]}">${x[2]}</b>${x[0]}</span>`;}
+function typePill(t){return `<span class="pill">${t==='international'?'🌐 International':'📍 Local'}</span>`;}
+function renderDists(){
+  const segEl=$('distType');segEl.innerHTML=[['all','All'],['local','Local'],['international','International']].map(([k,n])=>`<div class="${distTypeF===k?'on':''}" onclick="distTypeF='${k}';renderDists()">${n}</div>`).join('');
+  const all=D.distributors,list=all.filter(x=>distTypeF==='all'||x.type===distTypeF).sort((a,b)=>a.name.localeCompare(b.name));
+  $('distSub').textContent=`${all.length} distributors · ${all.filter(x=>x.type==='local').length} local · ${all.filter(x=>x.type==='international').length} international`;
+  const act=all.filter(x=>x.credit.status==='active');const T=act.reduce((a,x)=>{const u=creditUse(x.credit);a.L+=u.L;a.U+=u.U;return a;},{L:0,U:0});
+  $('distHero').innerHTML=`<div class="stats">
+    <div class="stat" style="cursor:default"><div class="v">${all.length}</div><div class="l">Distributors</div></div>
+    <div class="stat" style="cursor:default"><div class="v">${act.length}</div><div class="l"><b style="color:var(--good)">✓</b> Active credit facilities</div></div>
+    <div class="stat" style="cursor:default"><div class="v">${fmtMoney(T.L)}</div><div class="l">Total credit limit</div></div>
+    <div class="stat" style="cursor:default"><div class="v">${fmtMoney(T.U)}</div><div class="l">Used${T.L?` · ${Math.round(T.U/T.L*100)}%`:''}</div></div>
+    <div class="stat" style="cursor:default"><div class="v">${fmtMoney(Math.max(0,T.L-T.U))}</div><div class="l">Available to use</div></div></div>`;
+  vizCredit();
+  $('distCards').innerHTML=list.length?list.map(distCard).join(''):`<div class="card" style="grid-column:1/-1"><div class="empty">No distributors yet. Click "＋ New distributor" to add the first one.</div></div>`;
+}
+function vizCredit(){
+  const rows=D.distributors.filter(x=>+x.credit.limit>0).map(x=>({x,...creditUse(x.credit)})).sort((a,b)=>b.L-a.L);
+  if(!rows.length){$('vizCredit').innerHTML='<div class="sub">No credit limits recorded yet. Open a distributor and fill in its Credit facility tab.</div>';return;}
+  const mx=Math.max(...rows.map(r=>r.L));
+  $('vizCredit').innerHTML=`<div class="sbars">${rows.map(r=>{const [c,ic]=useSev(r.pct);return `<div class="row" style="grid-template-columns:180px 1fr 190px" data-tip="<b>${esc(r.x.name)}</b> · ${CREDIT_ST[r.x.credit.status][0]}<br>Limit ${fmtMoney(r.L)} · used ${fmtMoney(r.U)} (${r.pct}%)<br>Available ${fmtMoney(r.A)}${r.x.credit.terms?`<br>Terms: ${esc(r.x.credit.terms)} days`:''}" onclick="openDist('${r.x.id}')">
+    <div class="lb">${distAvatar(r.x,22)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(r.x.name)}</span></div>
+    <svg height="20" width="100%" viewBox="0 0 100 20" preserveAspectRatio="none"><rect x="0" y="4" width="${r.L/mx*100}" height="12" fill="var(--track)"/><rect x="0" y="4" width="${Math.min(r.U,r.L)/mx*100}" height="12" fill="var(--s1)"/></svg>
+    <div class="tn" style="text-align:right;font-size:12.5px"><b style="color:${c}">${ic}</b> ${r.pct}% · ${fmtMoney(r.A)} left</div></div>`;}).join('')}</div>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Used</span><span><i style="background:var(--track)"></i>Available</span><span><b style="color:var(--good)">✓</b> ≤ 70% used</span><span><b style="color:var(--warn)">◷</b> 71–90%</span><span><b style="color:var(--crit)">!</b> over 90%</span></div>`;
+}
+function distCard(x){
+  const P=distProjects(x.id),u=creditUse(x.credit),vs=x.vendorIds.map(vById).filter(Boolean);const [c,ic]=useSev(u.pct);
+  return `<div class="vcard" style="--c:${x.type==='international'?'var(--o4)':'var(--o2)'}" onclick="openDist('${x.id}')">
+   <button class="ibtn del" title="Delete" onclick="event.stopPropagation();delDist('${x.id}')">🗑</button>
+   <div class="top">${distAvatar(x,44)}<div style="min-width:0;flex:1"><div class="nm" style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding-right:22px">${esc(x.name)}${stars(P.length)}</div><div class="sub">${typePill(x.type)} ${esc(x.country||'')} ${verBadge(x)}</div></div></div>
+   <div class="chips">${vs.slice(0,6).map(v=>`<span data-tip="${esc(v.name)}">${avatar(v,24)}</span>`).join('')}${vs.length>6?`<span class="pill" data-tip="${esc(vs.slice(6).map(v=>v.name).join('<br>'))}">+${vs.length-6}</span>`:''}${vs.length?'':'<span class="gap">Vendors?</span>'}</div>
+   <div class="kv">
+    <span>Credit</span><span>${creditPill(x.credit)}</span>
+    ${u.L?`<span>Limit</span><span><div style="display:flex;gap:7px;align-items:center"><div class="mbar" style="flex:1"><i style="width:${Math.min(100,u.pct)}%;background:var(--s1)"></i></div><span class="tn"><b style="color:${c}">${ic}</b> ${u.pct}%</span></div><div class="sub">${fmtMoney(u.U)} used of ${fmtMoney(u.L)} · ${fmtMoney(u.A)} left</div></span>`:''}
+    ${x.credit.expiry?`<span>Renewal</span><span>${expiryCell(x.credit.expiry)}</span>`:''}
+    <span>Contacts</span><span>${x.contacts.length?esc(x.contacts[0].name)+(x.contacts[0].role?` <span class="sub">(${esc(x.contacts[0].role)})</span>`:'')+(x.contacts.length>1?` <span class="pill">+${x.contacts.length-1}</span>`:''):'<span class="gap">None</span>'}</span>
+    ${P.length?`<span>Projects</span><span>${P.length} · ${fmtMoney(P.reduce((a,p)=>a+(+p.value||0),0))}</span>`:''}
+   </div></div>`;
+}
+function delDist(id){const x=D.distributors.find(z=>z.id===id);if(!x||!confirm('Delete distributor '+x.name+'?'))return;D.distributors=D.distributors.filter(z=>z.id!==id);D.projects.forEach(p=>{if(p.distributorId===id)p.distributorId='';p.parts=(p.parts||[]).filter(x=>!(x.kind==='d'&&x.id===id));});save();closeModal();renderPage(currentPage());toast('Distributor deleted');}
+let EDI=null,edTab='overview',EDP=null,vSearch='';
+function blankDP(){return {id:uid(),distributorId:EDI.id,systemId:'',client:'',category:D.clientCategories[0]||'',year:new Date().getFullYear(),value:'',vendorId:'',companyId:defCo()};}
+function openDist(id){const x=id&&D.distributors.find(z=>z.id===id);EDI=x?JSON.parse(JSON.stringify(x)):Object.assign(blankDist(''),{_new:true});edTab='overview';EDP=blankDP();vSearch='';drawDist();openModal();}
+function distUpload(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=64,k=Math.min(S/im.width,S/im.height);c.width=S;c.height=S;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(im,(S-im.width*k)/2,(S-im.height*k)/2,im.width*k,im.height*k);EDI.logo=c.toDataURL('image/png');drawDist();};im.src=rd.result;};rd.readAsDataURL(f);}
+function togDV(id,el){const i=EDI.vendorIds.indexOf(id);if(i<0)EDI.vendorIds.push(id);else EDI.vendorIds.splice(i,1);
+  if(!el){drawDist();return;}const on=el.classList.toggle('on');el.querySelector('.bx').textContent=on?'✓':'';
+  $('dvCount').textContent=EDI.vendorIds.length+' selected';const v=vById(id);const sm=v&&document.querySelector(`small[data-dsc="${v.sector}"]`);if(sm){const vs=D.vendors.filter(z=>z.sector===v.sector);sm.textContent=vs.filter(z=>EDI.vendorIds.includes(z.id)).length+' of '+vs.length;}
+  const t=[...document.querySelectorAll('#modal .tab')].find(z=>z.textContent.startsWith('Vendors'));if(t)t.textContent='Vendors · '+EDI.vendorIds.length;}
+function filterDV(){const q=vSearch.trim().toLowerCase();document.querySelectorAll('#modal .sp-row').forEach(r=>{let any=false;r.querySelectorAll('.sp-item').forEach(it=>{const m=!q||it.dataset.name.includes(q);it.style.display=m?'':'none';if(m)any=true;});r.style.display=any?'':'none';});}
+function drawDist(){
+  const x=EDI,P=x._new?[]:distProjects(x.id).sort((a,b)=>(b.year-a.year)),u=creditUse(x.credit);
+  const tabs=[['overview','Overview'],['vendors',`Vendors · ${x.vendorIds.length}`],['credit','Credit facility'],['contacts',`Contacts · ${x.contacts.length}`],['projects',`Projects · ${P.length}`],['notes','Notes']];
+  let b='';
+  if(edTab==='overview'){
+    b=`<div class="frm">
+     <div class="f"><label>Distributor name *</label><input value="${esc(x.name)}" oninput="EDI.name=this.value"/></div>
+     <div class="f"><label>Type</label><div class="seg">${[['local','📍 Local'],['international','🌐 International']].map(([k,n])=>`<div class="${x.type===k?'on':''}" onclick="EDI.type='${k}';drawDist()">${n}</div>`).join('')}</div></div>
+     <div class="f"><label>Country</label><input value="${esc(x.country)}" oninput="EDI.country=this.value"/></div>
+     <div class="f"><label>Website (used for the logo)</label><input value="${esc(x.website)}" placeholder="distributor.com" onchange="EDI.website=this.value;drawDist()"/></div>
+     <div class="f"><label>Logo</label><div style="display:flex;gap:8px;align-items:center">${distAvatar(x,38)}<label class="btn sm">Upload<input type="file" accept="image/*" style="display:none" onchange="distUpload(this)"/></label>${x.logo?`<button class="btn sm" onclick="EDI.logo='';drawDist()">Use website logo</button>`:''}</div></div>
+     <div class="f"><label>Won projects</label><div style="display:flex;align-items:center;gap:8px;height:36px">${stars(P.length)}<span class="sub">${P.length} project${P.length===1?'':'s'}${P.length?' · '+fmtMoney(P.reduce((a,p)=>a+(+p.value||0),0)):''}</span></div></div></div>
+     ${x._new?'':`<div class="kpis" style="margin-top:18px"><div><b>${x.vendorIds.length}</b><span>Related vendors</span></div><div><b>${u.L?fmtMoney(u.L):'—'}</b><span>Credit limit</span></div><div><b>${u.L?fmtMoney(u.A):'—'}</b><span>Credit available</span></div><div><b>${x.contacts.length}</b><span>Contacts</span></div></div>`}`;
+  }else if(edTab==='vendors'){
+    b=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px"><label style="font-size:11.5px;color:var(--ink2);font-weight:600">Vendors this distributor supplies (click to toggle)</label><span id="dvCount" style="font-size:11.5px;color:var(--ink2);font-weight:600">${x.vendorIds.length} selected</span></div>
+     <input class="search" id="dvSearch" style="width:100%;margin-bottom:10px" placeholder="Filter vendors…" value="${esc(vSearch)}" oninput="vSearch=this.value;filterDV()"/>
+     <div class="syspick">${Object.entries(SECTORS).map(([k,sc])=>{const vs=D.vendors.filter(v=>v.sector===k).sort((a,b)=>a.name.localeCompare(b.name));if(!vs.length)return '';const n=vs.filter(v=>x.vendorIds.includes(v.id)).length;
+       return `<div class="sp-row" data-sec="${k}"><div class="sp-sec"><i class="dot" style="background:${sc[1]};margin-top:5px"></i><div>${esc(sc[0])}<small data-dsc="${k}">${n} of ${vs.length}</small></div></div><div class="sp-grid">${vs.map(v=>`<div class="sp-item ${x.vendorIds.includes(v.id)?'on':''}" data-name="${esc(v.name.toLowerCase())}" onclick="togDV('${v.id}',this)"><span class="bx">${x.vendorIds.includes(v.id)?'✓':''}</span>${avatar(v,20)}<span>${esc(v.name)}</span></div>`).join('')}</div></div>`;}).join('')}</div>`;
+  }else if(edTab==='credit'){
+    const [c,ic]=useSev(u.pct);
+    b=`<div style="display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:start">
+     <div style="text-align:center">${u.L?`<div data-tip="${fmtMoney(u.U)} used of ${fmtMoney(u.L)}">${(()=>{const r=38,C=2*Math.PI*r,len=C*Math.min(100,u.pct)/100;return `<svg viewBox="0 0 100 100" width="150"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--track)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--s1)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${Math.max(len,.001)} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)" font-family="Space Grotesk">${u.pct}%</text><text x="50" y="62" text-anchor="middle" font-size="8.5" fill="var(--ink3)">used</text></svg>`;})()}</div>
+       <div style="margin-top:6px"><b style="color:${c}">${ic}</b> <b>${fmtMoney(u.A)}</b> <span class="sub">available</span></div>`:'<div class="empty" style="padding:30px 0">Enter a credit limit to see usage</div>'}
+       <div style="margin-top:10px">${creditPill(x.credit)}</div></div>
+     <div class="frm" style="grid-template-columns:1fr 1fr">
+      <div class="f"><label>Status</label><select onchange="EDI.credit.status=this.value;drawDist()">${Object.entries(CREDIT_ST).map(([k,s])=>`<option value="${k}" ${x.credit.status===k?'selected':''}>${s[0]}</option>`).join('')}</select></div>
+      <div class="f"><label>Payment terms (days)</label><input type="number" value="${esc(x.credit.terms)}" placeholder="e.g. 60" oninput="EDI.credit.terms=this.value"/></div>
+      <div class="f"><label>Credit limit (SAR)</label><input type="number" value="${esc(x.credit.limit)}" onchange="EDI.credit.limit=this.value;drawDist()"/></div>
+      <div class="f"><label>Currently used / outstanding (SAR)</label><input type="number" value="${esc(x.credit.used)}" onchange="EDI.credit.used=this.value;drawDist()"/></div>
+      <div class="f"><label>Renewal / review date</label><input type="date" value="${esc(x.credit.expiry)}" onchange="EDI.credit.expiry=this.value"/></div>
+      <div class="f"><label>Secured by</label><input value="${esc(x.credit.securedBy)}" placeholder="e.g. open account, bank guarantee" oninput="EDI.credit.securedBy=this.value"/></div>
+      <div class="f w2"><label>Credit notes</label><textarea oninput="EDI.credit.notes=this.value">${esc(x.credit.notes)}</textarea></div></div></div>`;
+  }else if(edTab==='contacts'){
+    b=`<table class="subt"><thead><tr><th>Name</th><th>Role</th><th>Mobile</th><th>Email</th><th></th></tr></thead><tbody>
+     ${x.contacts.map((c,i)=>`<tr><td><input value="${esc(c.name)}" oninput="EDI.contacts[${i}].name=this.value"/></td><td><input value="${esc(c.role)}" placeholder="e.g. Account manager" oninput="EDI.contacts[${i}].role=this.value"/></td>
+      <td><input value="${esc(c.mobile)}" placeholder="+966…" oninput="EDI.contacts[${i}].mobile=this.value"/></td><td><input value="${esc(c.email)}" oninput="EDI.contacts[${i}].email=this.value"/></td>
+      <td style="white-space:nowrap">${c.mobile?`<a class="ibtn" title="Call" href="tel:${esc(c.mobile)}">📞</a>`:''}${c.email?`<a class="ibtn" title="Email" href="mailto:${esc(c.email)}">✉</a>`:''}<button class="ibtn" onclick="EDI.contacts.splice(${i},1);drawDist()">✕</button></td></tr>`).join('')}</tbody></table>
+     <button class="btn sm" style="margin-top:12px" onclick="EDI.contacts.push({name:'',role:'',mobile:'',email:''});drawDist()">＋ Contact</button>`;
+  }else if(edTab==='projects'){
+    if(x._new){b='<div class="empty">Save the distributor first, then add its projects.</div>';}
+    else{const dv=x.vendorIds.map(vById).filter(Boolean);
+    b=`<div class="ps" style="margin-bottom:10px">Won projects supplied through this distributor. They also show in each system's window. ${stars(P.length)}</div>
+    <table class="subt"><thead><tr><th>Client</th><th>Client category</th><th>Year</th><th>Value (SAR)</th><th>System</th><th>Vendor</th><th>Company</th><th></th></tr></thead><tbody>
+     <tr style="background:rgba(51,140,237,.06)">
+      <td><input value="${esc(EDP.client)}" placeholder="Client name" oninput="EDP.client=this.value"/></td>
+      <td><select onchange="if(this.value==='__add'){const n=(prompt('New client category name')||'').trim();if(n){if(!D.clientCategories.includes(n))D.clientCategories.push(n);EDP.category=n;}drawDist();}else EDP.category=this.value">${D.clientCategories.map(c=>`<option ${EDP.category===c?'selected':''}>${esc(c)}</option>`).join('')}<option value="__add">＋ Add category…</option></select></td>
+      <td style="width:80px"><input type="number" value="${esc(EDP.year)}" oninput="EDP.year=this.value"/></td>
+      <td style="width:110px"><input type="number" value="${esc(EDP.value)}" placeholder="0" oninput="EDP.value=this.value"/></td>
+      <td><select onchange="EDP.systemId=this.value"><option value="">—</option>${D.systems.filter(s=>!dv.length||dv.some(v=>v.systems.includes(s.id))).map(s=>`<option value="${s.id}" ${EDP.systemId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></td>
+      <td><select onchange="EDP.vendorId=this.value"><option value="">—</option>${(dv.length?dv:D.vendors).map(v=>`<option value="${v.id}" ${EDP.vendorId===v.id?'selected':''}>${esc(v.name)}</option>`).join('')}</select></td>
+      <td><select onchange="EDP.companyId=this.value">${coOpts(EDP.companyId)}</select></td>
+      <td style="white-space:nowrap"><button class="btn pri sm" onclick="saveDP()">${D.projects.some(p=>p.id===EDP.id)?'Update':'＋ Add'}</button></td></tr>
+     ${P.map(p=>{const v=vById(p.vendorId),sy=sysById(p.systemId);return `<tr class="clk" onclick="EDP=JSON.parse(JSON.stringify(D.projects.find(z=>z.id==='${p.id}')));drawDist()" ${EDP.id===p.id?'style="outline:1px solid var(--brand)"':''}><td style="font-weight:600">${esc(p.client)}</td><td><span class="pill">${esc(p.category)}</span></td><td class="tn">${esc(p.year)}</td><td class="tn">${(+p.value||0).toLocaleString('en-US')}</td><td>${esc(sy?sy.name:'—')}</td><td>${v?esc(v.name):'—'}</td><td>${esc(coShort(p.companyId))}</td><td><button class="ibtn" onclick="event.stopPropagation();if(confirm('Delete this project?')){D.projects=D.projects.filter(z=>z.id!=='${p.id}');save();drawDist();}">🗑</button></td></tr>`;}).join('')}
+    </tbody></table>${P.length?'':'<div class="sub" style="margin-top:10px">No projects yet. Add one in the highlighted row.</div>'}`;}
+  }else{
+    b=`<textarea style="min-height:220px" placeholder="Meeting notes, terms, rebates, contacts history…" oninput="EDI.notes=this.value">${esc(x.notes)}</textarea>`;
+  }
+  $('modal').className='modal';
+  $('modal').innerHTML=`<div class="mh"><div class="mt">${x._new?'New distributor':distAvatar(x,36)+esc(x.name)+stars(P.length)+typePill(x.type)}</div><button class="ibtn" onclick="closeModal()">✕</button></div>
+   <div class="mbody">${x._new?'':verBar(x,'verifyDist()')}<div class="tabs">${tabs.map(([k,t])=>`<div class="tab ${edTab===k?'on':''}" onclick="edTab='${k}';drawDist()">${t}</div>`).join('')}</div>${b}</div>
+   <div class="mf"><div>${x._new?'':`<button class="btn dng sm" onclick="delDist('${x.id}')">Delete</button>`}</div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveDist()">Save</button></div></div>`;
+}
+function saveDist(keep){
+  if(!EDI.name.trim()){toast('Distributor name is required');edTab='overview';drawDist();return false;}
+  const isNew=EDI._new;delete EDI._new;const i=D.distributors.findIndex(z=>z.id===EDI.id);if(i<0)D.distributors.push(EDI);else D.distributors[i]=EDI;
+  save();if(!keep){closeModal();toast(isNew?'Distributor added':'Saved');}renderPage(currentPage());return true;
+}
+function saveDP(){
+  const _pp=(typeof EP!=='undefined'&&'saveDP(){'==='saveProject(){'?EP:'saveDP(){'==='saveDP(){'?EDP:EVP);if(_pp&&SCOPE!=='all'&&_pp.companyId!==SCOPE)setTimeout(()=>toast('Saved under '+coShort(_pp.companyId)+'. Switch company to see it.'),900);
+  if(!EDP.client.trim()){toast('Client name is required');return;}
+  if(!EDP.systemId){toast('Choose the system for this project');return;}
+  if(!saveDist(true))return;
+  EDP.year=parseInt(EDP.year)||'';EDP.value=parseFloat(EDP.value)||0;EDP.distributorId=EDI.id;syncFromPrimary(EDP);
+  const i=D.projects.findIndex(p=>p.id===EDP.id);if(i<0)D.projects.push(EDP);else D.projects[i]=EDP;save();EDP=blankDP();drawDist();toast('Project saved');
+}
+
+// ═════════════ SECTORS & CATEGORIES ═════════════
+function addSector(){const n=(prompt('New sector name')||'').trim();if(!n)return;if(D.sectors.some(s=>s.name.toLowerCase()===n.toLowerCase())){toast('That sector already exists');return;}
+  D.sectors.push({id:'sec_'+uid(),name:n});rebuildSectors();save();renderAll();toast('Sector added'+(D.sectors.length>SECTOR_SLOTS.length?' (gray: color palette is full)':''));}
+function renameSector(i,n){n=n.trim();if(!n)return;D.sectors[i].name=n;rebuildSectors();save();}
+function delSector(i){const s=D.sectors[i];const used=D.vendors.some(v=>v.sector===s.id)||D.systems.some(x=>x.sector===s.id);if(used){toast('Move its vendors and systems to another sector first');return;}if(!confirm('Delete sector '+s.name+'?'))return;D.sectors.splice(i,1);rebuildSectors();save();renderAll();}
+function renameCat(i,n){n=n.trim();if(!n)return;const old=D.clientCategories[i];D.clientCategories[i]=n;D.projects.forEach(p=>{if(p.category===old)p.category=n;});save();}
+function addCat(){const n=(prompt('New client category')||'').trim();if(!n||D.clientCategories.includes(n))return;D.clientCategories.push(n);save();renderSettings();}
+function delCat(i){const c=D.clientCategories[i];if(D.projects.some(p=>p.category===c)){toast('This category is used by projects');return;}D.clientCategories.splice(i,1);save();renderSettings();}
+
+// ═════════════ ROADMAP ═════════════
+function renderRoad(){
+  seg($('roadCo'),SCOPE,setScope);
+  $('roadView').innerHTML=[['partners','Vendor partnerships'],['leads','Lead pipeline']].map(([k,t])=>`<div class="${RV===k?'on':''}" onclick="RV='${k}';renderRoad()">${t}</div>`).join('');
+  $('kanban').style.display=RV==='leads'?'none':'';$('leadBoard').style.display=RV==='leads'?'':'none';
+  $('roadAdd').textContent=RV==='leads'?'＋ Lead':'＋ Add to roadmap';
+  $('roadSub').textContent=RV==='leads'?'Lead stages for the company chosen in the sidebar. Drag a lead to move it. Dropping on Won creates the won project.':'Drag a card between stages. Each card is one system, with one vendor, for one company.';
+  if(RV==='leads'){renderLeadBoard();return;}
+  const rs=D.roadmap.filter(r=>SCOPE==='all'||r.companyId===SCOPE);
+  $('kanban').innerHTML=STAGES.map((s,i)=>{const cs=rs.filter(r=>r.stage===i);
+    return `<div class="kc" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropRoad(event,${i})">
+     <div class="kh"><div class="n">Stage ${i+1}</div><div class="t"><span>${s}</span><b>${cs.length}</b></div><div class="strip" style="background:${STAGE_C[i]}"></div></div>
+     <div class="kb">${cs.map(r=>{const v=vById(r.vendorId),sy=sysById(r.systemId),n=daysTo(r.dueDate);
+       return `<div class="kcard ${n!==null&&n<0?'late':''}" draggable="true" ondragstart="event.dataTransfer.setData('text','${r.id}')" onclick="openRoad('${r.id}')">
+        <div style="display:flex;align-items:center;gap:8px">${v?avatar(v,26):''}<b style="flex:1">${esc(v?v.name:'?')}</b><span class="pill" style="font-size:10.5px">${r.isNew?'New':'Existing'}</span></div>
+        <div class="m">${esc(sy?sy.name:'')}<br>${esc(coShort(r.companyId))}${r.targetLevel?' → '+esc(r.targetLevel):''}${r.nextAction?'<br>▸ '+esc(r.nextAction):''}</div>
+        ${r.dueDate?`<div style="margin-top:6px">${n<=14?sevPill(n):`<span class="sub tn">${fmtDate(r.dueDate)}</span>`}</div>`:''}</div>`;}).join('')||'<div class="sub" style="text-align:center;padding:16px">Drop here</div>'}</div></div>`;}).join('');
+}
+function dropRoad(e,stage){e.preventDefault();document.querySelectorAll('.kc').forEach(c=>c.classList.remove('over'));const r=D.roadmap.find(x=>x.id===e.dataTransfer.getData('text').trim());if(!r||r.stage===stage)return;
+  r.history=r.history||[];r.history.push({stage,date:today()});r.stage=stage;r.stageDates=r.stageDates||{};r.stageDates[stage]=today();save();renderRoad();toast('Moved to '+STAGES[stage]);}
+let ER=null;
+function openRoad(id,vendorId){ER=id?JSON.parse(JSON.stringify(D.roadmap.find(r=>r.id===id))):{id:uid(),vendorId:vendorId||'',systemId:'',companyId:'ftag',stage:0,isNew:true,targetLevel:'',nextAction:'',dueDate:'',owner:'Khalil',notes:'',stageDates:{0:today()},_new:true};drawRoad();openModal();}
+function drawRoad(){
+  const v=vById(ER.vendorId),sysOpts=v?D.systems.filter(s=>v.systems.includes(s.id)):D.systems;
+  $('modal').className='modal sm';
+  $('modal').innerHTML=`<div class="mh"><div class="mt">${ER._new?'Add to roadmap':'Roadmap card'}</div><button class="ibtn" onclick="closeModal()">✕</button></div>
+  <div class="mbody">
+   <div style="display:flex;gap:4px;margin-bottom:16px">${STAGES.map((s,i)=>`<div onclick="ER.stage=${i};drawRoad()" data-tip="${s}" style="flex:1;height:8px;border-radius:4px;background:${i<=ER.stage?STAGE_C[i]:'var(--track)'}"></div>`).join('')}</div>
+   <div class="frm" style="grid-template-columns:1fr 1fr">
+   <div class="f"><label>Vendor *</label><select onchange="ER.vendorId=this.value;drawRoad()"><option value="">—</option>${D.vendors.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${ER.vendorId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+   <div class="f"><label>System *</label><select onchange="ER.systemId=this.value"><option value="">—</option>${sysOpts.map(s=>`<option value="${s.id}" ${ER.systemId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+   <div class="f"><label>Company</label><select onchange="ER.companyId=this.value">${coOpts(ER.companyId)}</select></div>
+   <div class="f"><label>Type</label><select onchange="ER.isNew=this.value==='1'"><option value="1" ${ER.isNew?'selected':''}>New system</option><option value="0" ${!ER.isNew?'selected':''}>Existing system</option></select></div>
+   <div class="f"><label>Stage</label><select onchange="ER.stage=+this.value;drawRoad()">${STAGES.map((s,i)=>`<option value="${i}" ${ER.stage===i?'selected':''}>${i+1}. ${s}</option>`).join('')}</select></div>
+   <div class="f"><label>Target tier</label><select onchange="ER.targetLevel=this.value">${LEVELS.map(l=>`<option ${ER.targetLevel===l?'selected':''} value="${l}">${l||'—'}</option>`).join('')}</select></div>
+   <div class="f w2"><label>Next step</label><input value="${esc(ER.nextAction)}" oninput="ER.nextAction=this.value"/></div>
+   <div class="f"><label>Due date</label><input type="date" value="${esc(ER.dueDate)}" onchange="ER.dueDate=this.value"/></div>
+   <div class="f"><label>Owner</label><input value="${esc(ER.owner)}" oninput="ER.owner=this.value"/></div>
+   <div class="f w2"><label>Notes</label><textarea oninput="ER.notes=this.value">${esc(ER.notes)}</textarea></div>
+   ${ER.history&&ER.history.length?`<div class="f w2 sub">History: ${ER.history.map(h=>`${STAGES[h.stage]} (${fmtDate(h.date)})`).join(' → ')}</div>`:''}</div></div>
+  <div class="mf"><div>${ER._new?'':`<button class="btn dng sm" onclick="delRoad('${ER.id}')">Delete</button>`}</div><div class="actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveRoad()">Save</button></div></div>`;
+}
+function saveRoad(){
+  if(!ER.vendorId||!ER.systemId){toast('Choose a vendor and a system');return;}
+  const old=D.roadmap.find(r=>r.id===ER.id);if(old&&old.stage!==ER.stage){ER.history=ER.history||[];ER.history.push({stage:ER.stage,date:today()});ER.stageDates=ER.stageDates||{};ER.stageDates[ER.stage]=today();}
+  delete ER._new;const i=D.roadmap.findIndex(r=>r.id===ER.id);if(i<0)D.roadmap.push(ER);else D.roadmap[i]=ER;save();closeModal();renderPage(currentPage());toast('Saved');
+}
+function delRoad(id){if(!confirm('Delete this card?'))return;D.roadmap=D.roadmap.filter(r=>r.id!==id);save();closeModal();renderPage(currentPage());}
+
+// ═════════════ SETTINGS / IO ═════════════
+function renderSettings(){
+  $('sUrl').value=SB.url;$('sKey').value=SB.key;$('sTable').value=SB.table;$('sBkp').value=SB.backupTable;
+  ['sUrl','sKey','sTable','sBkp'].forEach(i=>$(i).disabled=SB.fromPortal);
+  $('sbMode').innerHTML=SB.fromPortal?'<b style="color:var(--good)">●</b> From Zeina platform':(sbReady()?'<b style="color:var(--good)">●</b> Manual setup':'<b style="color:var(--ink3)">○</b> Not connected');
+  $('companiesBox').innerHTML=D.companies.map((c,i)=>`<div class="frm" style="grid-template-columns:2fr 1fr;margin-bottom:12px"><div class="f"><label>Name</label><input value="${esc(c.name)}" onchange="D.companies[${i}].name=this.value;save()"/></div><div class="f"><label>Short name</label><input value="${esc(c.short)}" onchange="D.companies[${i}].short=this.value;save()"/></div></div>`).join('')+'';
+  $('sectorsBox').innerHTML=D.sectors.map((x,i)=>{const n=D.vendors.filter(v=>v.sector===x.id).length+D.systems.filter(y=>y.sector===x.id).length;return `<div class="editrow"><i class="dot" style="background:${SECTORS[x.id][1]};width:12px;height:12px"></i><input style="flex:1" value="${esc(x.name)}" onchange="renameSector(${i},this.value)"/><span class="sub" style="width:150px;white-space:nowrap">${D.vendors.filter(v=>v.sector===x.id).length} vendors · ${D.systems.filter(y=>y.sector===x.id).length} systems</span><button class="ibtn" ${n?'disabled style="opacity:.3"':''} onclick="delSector(${i})">🗑</button></div>`;}).join('')+'<div class="ps">The first 8 sectors get their own color. Sectors after that are shown in gray.</div>';
+  $('catsBox').innerHTML=D.clientCategories.map((c,i)=>{const n=D.projects.filter(p=>p.category===c).length;return `<div class="editrow"><input style="flex:1" value="${esc(c)}" onchange="renameCat(${i},this.value)"/><span class="sub" style="width:80px">${n} project${n===1?'':'s'}</span><button class="ibtn" ${n?'disabled style="opacity:.3"':''} onclick="delCat(${i})">🗑</button></div>`;}).join('');
+  $('companiesBox').innerHTML+='<div class="ps">The app is shared by both companies. Every partnership, requirement and roadmap card carries the company it belongs to.</div>';
+}
+function saveSbSettings(){SB.url=$('sUrl').value.trim();SB.key=$('sKey').value.trim();SB.table=$('sTable').value.trim()||'app_data';SB.backupTable=$('sBkp').value.trim()||'app_backups';
+  localStorage.setItem(LS_SB,JSON.stringify({url:SB.url,key:SB.key,table:SB.table,backupTable:SB.backupTable}));renderSettings();pullRemote(false);toast('Settings saved');}
+async function testSb(){if(!sbReady()){toast('Enter the URL and key');return;}try{const r=await fetch(sbBase()+SB.table+'?select=key&limit=1',{headers:sbH()});toast(r.ok?'✓ Connection works':'✕ '+r.status+' '+(await r.text()).slice(0,80));}catch(e){toast('✕ '+e.message);}}
+function download(n,b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+const exportJson=()=>download('partnerships_center_'+today()+'.json',new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));
+function importJson(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.vendors)throw new Error('Not a valid file');if(!confirm('Replace all current data with this file?'))return;setData(d);save();renderAll();toast('Imported');}catch(e){toast('Error: '+e.message);}inp.value='';};rd.readAsText(f);}
+const XCOLS=['Vendor','Sector','Systems','Holding company','Tier','Status','Start date','Expiry date','Discount %','Distributor','Requirements','Notes'];
+function exportVendorsXlsx(){
+  if(typeof XLSX==='undefined'){toast('Excel library not loaded');return;}
+  const rows=[];D.vendors.forEach(v=>{(v.partnerships.length?v.partnerships:[{}]).forEach(p=>rows.push({'Vendor':v.name,'Sector':(SECTORS[v.sector]||[''])[0],'Systems':v.systems.map(s=>(sysById(s)||{}).name||s).join('; '),
+    'Holding company':p.companyId?coName(p.companyId)+(p.guess?' (assumed)':''):'','Tier':p.level||'','Status':p.status?(STATUSES[p.status]||[''])[0]:'','Start date':p.startDate||'','Expiry date':p.expiryDate||'','Discount %':p.discountPct||'','Distributor':D.distributors.filter(x=>x.vendorIds.includes(v.id)).map(x=>x.name).join('; '),
+    'Requirements':v.requirements.map(r=>`${REQ_TYPES[r.type]||''} ${r.label||''}: ${r.current||0}/${r.target||'?'}`).join(' | '),'Notes':v.notes||''}));});
+  const ws=XLSX.utils.json_to_sheet(rows,{header:XCOLS});ws['!cols']=[18,16,44,26,12,12,12,12,10,16,40,40].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Vendors');XLSX.writeFile(wb,'vendors_'+today()+'.xlsx');
+}
+function importVendorsXlsx(inp){
+  const f=inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=e=>{try{
+    const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    const g=(r,...ks)=>{for(const k of ks)if(r[k]!==undefined&&r[k]!=='')return r[k];return '';};
+    const fd=x=>x instanceof Date?x.toISOString().slice(0,10):String(x||'').trim();
+    const findCo=s=>{s=String(s||'');const c=D.companies.find(c=>s.toLowerCase().includes(c.name.toLowerCase())||s.toLowerCase().includes(c.short.toLowerCase())||(c.id==='ftag'&&(/future/i.test(s)||/المستقبل/.test(s)))||(c.id==='amalogy'&&(/amalog/i.test(s)||/أمالوجي/.test(s))));return c?c.id:'';};
+    const findSt=s=>{s=String(s).trim().toLowerCase();const e=Object.entries(STATUSES).find(([k,v])=>v[0].toLowerCase()===s||k===s);return e?e[0]:'';};
+    let upd=0,add=0;const touched=new Set();
+    rows.forEach(r=>{const name=String(g(r,'Vendor','Name','المورد')).trim();if(!name)return;
+      let v=D.vendors.find(x=>x.name.toLowerCase()===name.toLowerCase());
+      if(!v){v={id:uid(),name,sector:'physical',systems:[],website:'',distributor:'',contact:{name:'',email:'',phone:''},accounts:{name:'',email:'',phone:''},partnerships:[],requirements:[],certifications:[],notes:'',source:'Excel'};D.vendors.push(v);add++;}else upd++;
+      if(!touched.has(v.id)){touched.add(v.id);v.partnerships=[];}
+      const hc=g(r,'Holding company','الشركة الحاملة'),co=findCo(hc);const lvl=String(g(r,'Tier','المستوى')).trim();
+      const lv=LEVELS.find(l=>l&&l.toLowerCase()===lvl.toLowerCase())||'';
+      if(co)v.partnerships.push({id:uid(),companyId:co,level:lv,status:findSt(g(r,'Status'))||'unknown',startDate:fd(g(r,'Start date','تاريخ البداية')),expiryDate:fd(g(r,'Expiry date','تاريخ الانتهاء')),discountPct:g(r,'Discount %','نسبة الخصم %'),guess:/assumed|افتراض/i.test(hc),notes:''});
+      const sn=String(g(r,'Sector')).trim().toLowerCase();if(sn){const sc=D.sectors.find(x=>x.name.toLowerCase()===sn);if(sc)v.sector=sc.id;}const dist=g(r,'Distributor','الموزع');if(dist)String(dist).split(/[;,،]/).map(z=>z.trim()).filter(Boolean).forEach(n=>{let x=D.distributors.find(z=>z.name.toLowerCase()===n.toLowerCase());if(!x){x=blankDist(n);D.distributors.push(x);}if(!x.vendorIds.includes(v.id))x.vendorIds.push(v.id);});const nt=g(r,'Notes','ملاحظات');if(nt)v.notes=String(nt);
+      const sy=g(r,'Systems','الأنظمة');if(sy){const ids=String(sy).split(/[;,،]/).map(s=>s.trim()).map(n=>(D.systems.find(s=>s.name===n||s.id===n)||{}).id).filter(Boolean);if(ids.length)v.systems=[...new Set(ids)];}
+    });
+    save();renderAll();toast(`Updated ${upd}, added ${add}`);
+  }catch(err){toast('Error: '+err.message);}inp.value='';};
+  rd.readAsArrayBuffer(f);
+}
+function resetSeed(){if(!confirm('This deletes all data and restores the starting list from the PDF. Continue?'))return;setData(seedData());save();renderAll();toast('Starting data restored');}
+
+// ═════════════ MODAL / INIT ═════════════
+function openModal(){$('modalBg').classList.add('open');}
+function closeModal(){$('modalBg').classList.remove('open');tip.classList.remove('show');}
+$('modalBg').addEventListener('mousedown',e=>{if(e.target.id==='modalBg')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function init(){
+  loadSbConfig();
+  try{const l=JSON.parse(localStorage.getItem(LS_DATA)||'null');setData(l||seedData());}catch(e){setData(seedData());}
+  try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}
+  if(!D.companies.some(c=>c.id===SCOPE)&&SCOPE!=='all')SCOPE='ftag';renderScope();renderThemeBtn();renderAll();if(sbReady())pullRemote(false);else setSync('local','Local only');
+}
+if(window.PortalBridge)init();
+else{let s=false;window.addEventListener('portalBridgeReady',()=>{if(!s){s=true;init();}});setTimeout(()=>{if(!s){s=true;init();}},400);}
+</script>
+</body>
+</html>
