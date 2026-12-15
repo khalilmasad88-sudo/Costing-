@@ -285,7 +285,7 @@ svg text{font-family:var(--body)}
     <div class="nav-sec">System</div>
     <div class="nav-item" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; Data</div>
   </div>
-  <div class="nav-foot"><button class="themebtn" id="themeBtn" onclick="toggleTheme()"></button><div style="margin-top:10px">Version 16.0</div><div id="syncStatus"><i></i><span>Local only</span></div></div>
+  <div class="nav-foot"><button class="themebtn" id="themeBtn" onclick="toggleTheme()"></button><div style="margin-top:10px">Version 17.0</div><div id="syncStatus"><i></i><span>Local only</span></div></div>
 </nav>
 
 <main>
@@ -389,6 +389,7 @@ svg text{font-family:var(--body)}
     <div class="card"><div class="ch"><div class="ct">Supabase connection</div><span id="sbMode" class="pill"></span></div>
       <div class="cb">
         <div class="note">Opened from the Zeina platform, the connection is picked up automatically. Storage follows the PM_APP pattern: one row in <b>app_data</b> under the key <b>pgc_main</b>, plus a daily backup in <b>app_backups</b>. No database schema change is needed.</div>
+        <div class="note" id="sbDiag" style="margin-top:10px"></div>
         <div class="frm" style="grid-template-columns:1fr">
           <div class="f"><label>Supabase URL</label><input id="sUrl"/></div>
           <div class="f"><label>Anon key</label><input id="sKey" type="password"/></div>
@@ -398,7 +399,7 @@ svg text{font-family:var(--body)}
         <div class="actions" style="margin-top:14px">
           <button class="btn pri" onclick="saveSbSettings()">Save &amp; connect</button>
           <button class="btn" onclick="testSb()">Test</button>
-          <button class="btn" onclick="pullRemote(true)">Pull from cloud</button>
+          <button class="btn" onclick="pullRemote(true)">Reconnect &amp; load</button>
           <button class="btn" onclick="backupNow()">Back up now</button>
         </div>
       </div>
@@ -538,35 +539,76 @@ async function sbSet(t,k,value){
   r=await fetch(sbBase()+t+'?key=eq.'+encodeURIComponent(k),{method:'PATCH',headers:sbH({'Prefer':'return=minimal'}),body:JSON.stringify({value})});
   if(!r.ok)throw new Error(r.status+': '+(await r.text()).slice(0,150));return true;
 }
-function setSync(state,msg){const c={local:'var(--ink3)',saving:'var(--o4)',ok:'var(--good)',error:'var(--crit)',pending:'var(--warn)'};$('syncStatus').innerHTML=`<i style="background:${c[state]}"></i><span>${esc(msg)}</span>`;}
+function setSync(state,msg,title){const c={local:'var(--ink3)',saving:'var(--o4)',ok:'var(--good)',error:'var(--crit)',pending:'var(--warn)'};const el=$('syncStatus');el.innerHTML=`<i style="background:${c[state]}"></i><span>${esc(msg)}</span>`;el.title=title||'';el.style.cursor=state==='error'?'pointer':'';el.onclick=state==='error'?()=>go('settings'):null;}
+// ── cloud layer (v17) ──
+// mode: 'supabase' (direct REST, PM_APP pattern) · 'portal' (Zeina portal saves for us) · 'local'
+let CLOUD={mode:'local',ready:false,dirty:false,lastErr:'',lastOk:'',note:'',warned:false},freshSeed=false;
 function save(){
   D.projects.forEach(p=>linkClient(p));
-  D.updatedAt=new Date().toISOString();try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}
+  D.updatedAt=new Date().toISOString();freshSeed=false;try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}
   refreshBadges();
-  if(!sbReady()){setSync('local','Local only');return;}
-  setSync('pending','Saving soon…');clearTimeout(saveTimer);
-  saveTimer=setTimeout(async()=>{setSync('saving','Saving…');try{await sbSet(SB.table,DATA_KEY,D);setSync('ok','Saved to Supabase');dailyBackup();}catch(e){console.error(e);setSync('error','Save failed');}},900);
+  if(CLOUD.mode==='local'){setSync('local','Local only · not in cloud');return;}
+  if(!CLOUD.ready){CLOUD.dirty=true;setSync('error','Not saved · cloud not connected',CLOUD.lastErr);return;}
+  setSync('pending','Saving soon…');clearTimeout(saveTimer);saveTimer=setTimeout(pushNow,900);
+}
+async function pushNow(){setSync('saving','Saving…');
+  try{await cloudSet(D);CLOUD.dirty=false;CLOUD.lastErr='';CLOUD.lastOk=new Date().toLocaleString('en-GB');setSync('ok',CLOUD.mode==='portal'?'Saved via Zeina':'Saved to Supabase');dailyBackup();}
+  catch(e){cloudFail('Save failed',e);}
+  if(currentPage()==='settings')renderSettings();}
+function cloudHint(m){m=String(m||'');
+  if(/42P01|does not exist|relation|PGRST205|schema cache/i.test(m))return `Table "${SB.table}" was not found in Supabase. Run the SQL from the setup guide.`;
+  if(/42703|column/i.test(m))return `Table "${SB.table}" has no key/value columns.`;
+  if(/401|403|JWT|permission|row-level|42501|Invalid API key/i.test(m))return 'Supabase refused access. Check the anon key and the RLS policy for the anon role.';
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'Cannot reach Supabase. Check the project URL.';
+  return m.slice(0,160);}
+function cloudFail(what,e){console.error('[PGC]',what,e);CLOUD.lastErr=String(e&&e.message||e);const h=cloudHint(CLOUD.lastErr);setSync('error',what+' · click for details',h);
+  if(!CLOUD.warned){CLOUD.warned=true;toast(what+': '+h);}if(currentPage()==='settings')renderSettings();}
+function withTimeout(p,ms,msg){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg)),ms))]);}
+function cloudSet(data){
+  if(CLOUD.mode==='supabase')return sbSet(SB.table,DATA_KEY,data);
+  return withTimeout(new Promise((res,rej)=>window.PortalBridge.save(data,ok=>ok?res(true):rej(new Error('The Zeina portal could not save the data')))),15000,'The Zeina portal did not answer');}
+function cloudGet(){
+  if(CLOUD.mode==='supabase')return sbGet(SB.table,DATA_KEY);
+  return withTimeout(new Promise(res=>window.PortalBridge.load(d=>res(d||null))),15000,'The Zeina portal did not answer');}
+async function probeTable(t){const r=await fetch(sbBase()+t+'?select=key,value&limit=1',{headers:sbH()});if(!r.ok)throw new Error(r.status+': '+(await r.text()).slice(0,200));return true;}
+async function pickTables(){CLOUD.note='';const want=SB.table||'app_data';
+  try{await probeTable(want);SB.table=want;}
+  catch(e){if(want==='app_data')throw e;await probeTable('app_data').catch(()=>{throw e;});CLOUD.note=`The portal table "${want}" is not a key/value table (it belongs to another app), so this app uses "app_data".`;SB.table='app_data';}
+  const wb=SB.backupTable||'app_backups';
+  try{await probeTable(wb);SB.backupTable=wb;}catch(e){if(wb!=='app_backups'){try{await probeTable('app_backups');SB.backupTable='app_backups';}catch(e2){CLOUD.note+=' Backup table not found, daily backups are off.';SB.backupTable='';}}else{CLOUD.note+=' Backup table "app_backups" not found, daily backups are off.';SB.backupTable='';}}}
+async function connectCloud(manual){
+  CLOUD.ready=false;CLOUD.warned=false;
+  if(sbReady())CLOUD.mode='supabase';
+  else if(window.PortalBridge&&typeof window.PortalBridge.save==='function'&&typeof window.PortalBridge.load==='function')CLOUD.mode='portal';
+  else{CLOUD.mode='local';setSync('local','Local only · not in cloud');if(manual)toast('No cloud storage is set up');return;}
+  setSync('saving','Connecting…');
+  try{
+    if(CLOUD.mode==='supabase')await pickTables();
+    const remote=await cloudGet();
+    if(remote&&remote.vendors&&(manual||freshSeed||!D.updatedAt||(remote.updatedAt||'')>=D.updatedAt)){
+      setData(remote);freshSeed=false;try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}renderAll();CLOUD.ready=true;CLOUD.dirty=false;
+      CLOUD.lastErr='';setSync('ok',CLOUD.mode==='portal'?'Connected via Zeina':'Connected to Supabase');if(manual)toast('Loaded from cloud');}
+    else{CLOUD.ready=true;await pushNow();}
+  }catch(e){cloudFail('Cannot connect',e);}
+  if(currentPage()==='settings')renderSettings();
 }
 async function dailyBackup(force){
-  if(!sbReady()||(!force&&D.settings.lastBackup===today()))return;
+  if(CLOUD.mode!=='supabase'||!SB.backupTable){if(force)toast('Backups need a Supabase backup table');return;}
+  if(!force&&D.settings.lastBackup===today())return;
   try{await sbSet(SB.backupTable,'pgc_backup_'+today(),D);D.settings.lastBackup=today();try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}if(force)toast('Backup saved');}
-  catch(e){console.warn(e);if(force)toast('Backup failed: '+e.message);}
+  catch(e){console.warn(e);if(force)toast('Backup failed: '+cloudHint(e.message));}
 }
 const backupNow=()=>dailyBackup(true);
-async function pullRemote(manual){
-  if(!sbReady()){if(manual)toast('Supabase is not configured');return;}
-  setSync('saving','Loading…');
-  try{const remote=await sbGet(SB.table,DATA_KEY);
-    if(remote&&(manual||!D.updatedAt||remote.updatedAt>=D.updatedAt)){setData(remote);try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}renderAll();}
-    else if(!remote)await sbSet(SB.table,DATA_KEY,D);
-    setSync('ok','Connected to Supabase');if(manual)toast('Pulled from cloud');
-  }catch(e){console.error(e);setSync('error','Cannot connect');if(manual)toast('Error: '+e.message);}
-}
+function pullRemote(manual){return connectCloud(manual);}
 function loadSbConfig(){
   const pb=window.PortalBridge;
   if(pb&&pb.companyStorage&&pb.companyStorage.url&&pb.companyStorage.anonKey){const cs=pb.companyStorage;SB={url:cs.url,key:cs.anonKey,table:cs.table||'app_data',backupTable:cs.backupTable||'app_backups',fromPortal:true};return;}
   try{const s=JSON.parse(localStorage.getItem(LS_SB)||'null');if(s)SB=Object.assign(SB,s,{fromPortal:false});}catch(e){}
 }
+function renderDiag(){const e=$('sbDiag');if(!e)return;const pb=window.PortalBridge;
+  const src=CLOUD.mode==='supabase'?(SB.fromPortal?'Zeina App Storage / company storage':'Manual setup on this page'):CLOUD.mode==='portal'?'Zeina portal storage (no App Storage set for this app)':'None. Data stays in this window only';
+  const rows=[['Opened from Zeina',pb?'Yes':'No'],['Storage used',src],...(CLOUD.mode==='supabase'?[['Supabase',SB.url.replace(/^https?:\/\//,'')],['Data table',SB.table+' · key pgc_main'],['Backup table',SB.backupTable||'none']]:[]),['Status',CLOUD.ready?'<b style="color:var(--good)">✓ Connected</b>':CLOUD.mode==='local'?'Local only':'<b style="color:var(--crit)">✕ Not connected</b>'],['Last saved',CLOUD.lastOk||'—']];
+  e.innerHTML=`<table class="mini">${rows.map(([k,v])=>`<tr><td style="color:var(--ink3);width:140px">${k}</td><td>${v}</td></tr>`).join('')}</table>${CLOUD.lastErr?`<div style="margin-top:8px;color:var(--crit)"><b>Problem:</b> ${esc(cloudHint(CLOUD.lastErr))}<div class="sub" style="margin-top:3px;word-break:break-all">${esc(CLOUD.lastErr.slice(0,300))}</div></div>`:''}${CLOUD.note?`<div class="sub" style="margin-top:8px">ℹ ${esc(CLOUD.note)}</div>`:''}${CLOUD.mode==='portal'?'<div class="sub" style="margin-top:8px">ℹ Without App Storage, Zeina keeps a separate copy per company. Set App Storage (step 3 of the guide) to share one dataset.</div>':''}`;}
 
 // ═════════════ NAV ═════════════
 document.querySelectorAll('.nav-item[data-page]').forEach(n=>n.onclick=()=>go(n.dataset.page));
@@ -1408,6 +1450,7 @@ function delRoad(id){if(!confirm('Delete this card?'))return;D.roadmap=D.roadmap
 function renderSettings(){
   $('sUrl').value=SB.url;$('sKey').value=SB.key;$('sTable').value=SB.table;$('sBkp').value=SB.backupTable;
   ['sUrl','sKey','sTable','sBkp'].forEach(i=>$(i).disabled=SB.fromPortal);
+  renderDiag();
   $('sbMode').innerHTML=SB.fromPortal?'<b style="color:var(--good)">●</b> From Zeina platform':(sbReady()?'<b style="color:var(--good)">●</b> Manual setup':'<b style="color:var(--ink3)">○</b> Not connected');
   $('companiesBox').innerHTML=D.companies.map((c,i)=>`<div class="frm" style="grid-template-columns:2fr 1fr;margin-bottom:12px"><div class="f"><label>Name</label><input value="${esc(c.name)}" onchange="D.companies[${i}].name=this.value;save()"/></div><div class="f"><label>Short name</label><input value="${esc(c.short)}" onchange="D.companies[${i}].short=this.value;save()"/></div></div>`).join('')+'';
   $('sectorsBox').innerHTML=D.sectors.map((x,i)=>{const n=D.vendors.filter(v=>v.sector===x.id).length+D.systems.filter(y=>y.sector===x.id).length;return `<div class="editrow"><i class="dot" style="background:${SECTORS[x.id][1]};width:12px;height:12px"></i><input style="flex:1" value="${esc(x.name)}" onchange="renameSector(${i},this.value)"/><span class="sub" style="width:150px;white-space:nowrap">${D.vendors.filter(v=>v.sector===x.id).length} vendors · ${D.systems.filter(y=>y.sector===x.id).length} systems</span><button class="ibtn" ${n?'disabled style="opacity:.3"':''} onclick="delSector(${i})">🗑</button></div>`;}).join('')+'<div class="ps">The first 8 sectors get their own color. Sectors after that are shown in gray.</div>';
@@ -1416,7 +1459,7 @@ function renderSettings(){
 }
 function saveSbSettings(){SB.url=$('sUrl').value.trim();SB.key=$('sKey').value.trim();SB.table=$('sTable').value.trim()||'app_data';SB.backupTable=$('sBkp').value.trim()||'app_backups';
   localStorage.setItem(LS_SB,JSON.stringify({url:SB.url,key:SB.key,table:SB.table,backupTable:SB.backupTable}));renderSettings();pullRemote(false);toast('Settings saved');}
-async function testSb(){if(!sbReady()){toast('Enter the URL and key');return;}try{const r=await fetch(sbBase()+SB.table+'?select=key&limit=1',{headers:sbH()});toast(r.ok?'✓ Connection works':'✕ '+r.status+' '+(await r.text()).slice(0,80));}catch(e){toast('✕ '+e.message);}}
+async function testSb(){if(!sbReady()){toast('Enter the URL and key');return;}try{await probeTable(SB.table);toast('✓ Connection works · table '+SB.table);}catch(e){toast('✕ '+cloudHint(e.message));}}
 function download(n,b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 const exportJson=()=>download('partnerships_center_'+today()+'.json',new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));
 function importJson(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.vendors)throw new Error('Not a valid file');if(!confirm('Replace all current data with this file?'))return;setData(d);save();renderAll();toast('Imported');}catch(e){toast('Error: '+e.message);}inp.value='';};rd.readAsText(f);}
@@ -1461,9 +1504,9 @@ $('modalBg').addEventListener('mousedown',e=>{if(e.target.id==='modalBg')closeMo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 function init(){
   loadSbConfig();
-  try{const l=JSON.parse(localStorage.getItem(LS_DATA)||'null');setData(l||seedData());}catch(e){setData(seedData());}
+  try{const l=JSON.parse(localStorage.getItem(LS_DATA)||'null');freshSeed=!l;setData(l||seedData());}catch(e){freshSeed=true;setData(seedData());}
   try{localStorage.setItem(LS_DATA,JSON.stringify(D));}catch(e){}
-  if(!D.companies.some(c=>c.id===SCOPE)&&SCOPE!=='all')SCOPE='ftag';renderScope();renderThemeBtn();renderAll();if(sbReady())pullRemote(false);else setSync('local','Local only');
+  if(!D.companies.some(c=>c.id===SCOPE)&&SCOPE!=='all')SCOPE='ftag';renderScope();renderThemeBtn();renderAll();connectCloud(false);
 }
 if(window.PortalBridge)init();
 else{let s=false;window.addEventListener('portalBridgeReady',()=>{if(!s){s=true;init();}});setTimeout(()=>{if(!s){s=true;init();}},400);}
