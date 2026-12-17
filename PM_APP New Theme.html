@@ -14299,7 +14299,9 @@ function exportPDF(containerId){
 .pmd-tbl td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
 .pmd-tbl td.n,.pmd-tbl th.n{text-align:right;white-space:nowrap}
 .pmd-tbl input[type=number]{width:90px;text-align:right;padding:5px 7px}
-.pmd-tbl tr.off td{opacity:.45}
+.pmd-tbl tr.off td{opacity:.55}
+.pmd-tbl tr.off td:last-child{opacity:1}
+.pmd-tbl input.pmd-q{pointer-events:auto!important;user-select:text!important;background:var(--surface,#fff)}
 .pmd-sub{font-size:11px;color:var(--muted)}
 .pmd-hist{margin-top:14px;font-size:12px;color:var(--muted)}
 .pmd-hist div{padding:3px 0}
@@ -14409,7 +14411,7 @@ function pmdRender(){
     h+='<tr id="pmd-r'+i+'"'+(part?' class="off"':'')+'>'+(part?'<td><input type="checkbox" class="pmd-ck" data-i="'+i+'" onchange="pmdTog('+i+',this.checked)"></td>':'')+
       '<td><b>'+esc(l.desc||l.partNum)+'</b>'+(l.partNum&&l.desc?'<div class="pmd-sub">'+esc(l.partNum)+'</div>':'')+'</td>'+
       '<td class="n">'+pmdNum(l.qty)+' '+esc(l.unit||'')+'</td><td class="n">'+del[i]+'</td><td class="n"><b>'+rem[i]+'</b></td>'+
-      (part?'<td class="n"><input type="number" class="pmd-q" id="pmd-q'+i+'" min="0" max="'+rem[i]+'" step="any" value="'+rem[i]+'" disabled></td>':'')+'</tr>';
+      (part?'<td class="n"><input type="number" class="pmd-q" id="pmd-q'+i+'" min="0" max="'+rem[i]+'" step="any" value="'+rem[i]+'" oninput="pmdQty('+i+',this)" onfocus="pmdQty('+i+',this,1)"></td>':'')+'</tr>';
   });
   h+='</tbody></table>';
   if(st==='partial')h+='<div class="pmd-sub" style="margin-top:8px">Items already fully delivered are not listed.</div>';
@@ -14417,7 +14419,8 @@ function pmdRender(){
   foot.innerHTML='<button class="btn btn-secondary" onclick="closeModal(\'modal-po-delivery\')">Cancel</button>'+
     '<button class="btn btn-primary" onclick="pmdConfirm()">'+(part?'Confirm partial delivery':'Confirm full delivery')+'</button>';
 }
-function pmdTog(i,on){var r=document.getElementById('pmd-r'+i),q=document.getElementById('pmd-q'+i);if(r)r.classList.toggle('off',!on);if(q)q.disabled=!on;}
+function pmdTog(i,on){var r=document.getElementById('pmd-r'+i);if(r)r.classList.toggle('off',!on);var c=document.querySelector('.pmd-ck[data-i="'+i+'"]');if(c&&c.checked!==on)c.checked=on;}
+function pmdQty(i,el,focus){var v=parseFloat(el.value);if(focus){pmdTog(i,true);return;}pmdTog(i,isFinite(v)&&v>0);}
 function pmdAll(on){[].slice.call(document.querySelectorAll('.pmd-ck')).forEach(function(c){c.checked=on;pmdTog(+c.dataset.i,on);});}
 function pmdConfirm(){
   var po=DB.pos.find(function(x){return x.id===_pmd.id;});if(!po)return;
@@ -14460,6 +14463,193 @@ function pmdConfirm(){
 }
 /* old entry point now opens the Delivery window */
 function deliverPOToInventory(id){openPODelivery(id);}
+</script>
+<script id="pm20-js">
+/* PM 20 ── Downloads inside the Zeina portal.
+   The portal runs apps in a sandboxed iframe without "allow-downloads", so the browser silently
+   blocks every <a download> click made inside the app. When framed, each download is handed to the
+   portal (its __zeina_excel_binary handler saves any bytes under the given file name). */
+(function(){
+  var framed=false;try{framed=window.parent&&window.parent!==window;}catch(e){framed=true;}
+  window.PM_FRAMED=framed;
+  var blobs={},oc=URL.createObjectURL,orv=URL.revokeObjectURL;
+  URL.createObjectURL=function(o){var u=oc.apply(URL,arguments);try{if(o instanceof Blob)blobs[u]=o;}catch(e){}return u;};
+  URL.revokeObjectURL=function(u){setTimeout(function(){delete blobs[u];try{orv.call(URL,u);}catch(e){}},60000);};
+  function dataToBlob(h){var m=h.match(/^data:([^;,]*)(;base64)?,(.*)$/);if(!m)return null;
+    var s=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return new Blob([a],{type:m[1]||'application/octet-stream'});}
+  function viaPortal(blob,name){
+    return blob.arrayBuffer().then(function(buf){
+      window.parent.postMessage({__zeina_excel_binary:true,filename:name,buffer:buf},'*',[buf]);
+      try{showToast('⬇ Downloading '+name);setTimeout(hideToast,2500);}catch(e){}
+      return true;
+    });
+  }
+  window.pmSaveBlob=function(blob,name){
+    if(framed)return viaPortal(blob,name).catch(function(e){pmDlFail(name,e);});
+    var a=document.createElement('a');a.href=oc.call(URL,blob);a.download=name;a.__pmNative=true;document.body.appendChild(a);
+    HTMLAnchorElement.prototype.__pmClick.call(a);document.body.removeChild(a);setTimeout(function(){orv.call(URL,a.href);},4000);
+    return Promise.resolve(true);
+  };
+  window.pmDlFail=function(name,e){console.error('[PM] download failed',name,e);
+    try{showToast('✕ Download failed: '+name+' — '+((e&&e.message)||'blocked by the browser')+'. Use Print → Save as PDF.');setTimeout(hideToast,6000);}catch(x){}};
+  function grab(a){
+    if(!framed||a.__pmNative||!a.hasAttribute('download'))return false;
+    var h=a.href||'',name=a.getAttribute('download')||'download';
+    var b=blobs[h]||(h.indexOf('data:')===0?dataToBlob(h):null);
+    if(b){viaPortal(b,name).catch(function(e){pmDlFail(name,e);});return true;}
+    if(h.indexOf('blob:')===0){fetch(h).then(function(r){return r.blob();}).then(function(b){return viaPortal(b,name);}).catch(function(e){pmDlFail(name,e);});return true;}
+    return false;
+  }
+  var P=HTMLAnchorElement.prototype;
+  P.__pmClick=P.click;
+  P.click=function(){if(grab(this))return;return P.__pmClick.call(this);};
+  var de=P.dispatchEvent||EventTarget.prototype.dispatchEvent;
+  P.dispatchEvent=function(ev){if(ev&&ev.type==='click'&&grab(this))return true;return de.call(this,ev);};
+  /* anchors with download that the user clicks directly */
+  document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest('a[download]');if(a&&grab(a))ev.preventDefault();},true);
+})();
+
+/* ── Progress Report: wider Item/Description column (BOQ status table) ── */
+(function(){
+  if(typeof pprHTML!=='function')return;
+  var old=pprHTML;
+  pprHTML=function(m){
+    var h=old(m);
+    h=h.replace('<table class="ppr-tbl"><colgroup><col style="width:58px"><col><col style="width:58px"><col style="width:84px"><col style="width:100px"><col style="width:96px"><col style="width:150px"><col style="width:108px"></colgroup>',
+      '<table class="ppr-tbl ppr-boq"><colgroup><col style="width:52px"><col class="ppr-desc"><col style="width:54px"><col style="width:78px"><col style="width:96px"><col style="width:84px"><col style="width:124px"><col style="width:100px"></colgroup>');
+    return h;
+  };
+  PPR_CSS+='\n'+[
+    '.ppr .ppr-boq{table-layout:fixed;width:100%}',
+    '.ppr .ppr-boq th{white-space:normal!important;line-height:1.25;vertical-align:middle}',
+    '.ppr .ppr-boq td:nth-child(2){word-break:normal;overflow-wrap:anywhere}',
+    '.ppr .ppr-boq td:nth-child(2) b,.ppr .ppr-boq td:nth-child(2) .it{white-space:normal}',
+    '.ppr .ppr-boq .ppr-pb{min-width:0}',
+    '.ppr .ppr-boq td,.ppr .ppr-boq th{padding-left:8px;padding-right:8px}'
+  ].join('\n');
+  var el=document.getElementById('ppr-css');if(el)el.textContent=PPR_CSS;
+})();
+
+/* ── Progress Report print: scale the report to the A4 page width ── */
+function printProjectProgress(projId){
+  var m;
+  if(projId==null)m=pprCurrentModel();
+  else{var p=DB.projects.find(function(x){return x.id===projId;});if(!p)return;m=pprModel(p);}
+  var box=document.createElement('div');box.innerHTML=pprHTML(m);
+  var root=box.querySelector('.ppr'),hd=root&&root.querySelector('.ppr-hd');
+  if(root&&hd){
+    var hdHTML=hd.outerHTML;hd.parentNode.removeChild(hd);
+    root.innerHTML='<table class="pr-wrap"><thead><tr><td>'+hdHTML+'</td></tr></thead><tbody><tr><td>'+root.innerHTML+'</td></tr></tbody></table>';
+  }
+  /* A4 portrait, 8 mm margins = 194 mm ≈ 733 px; the report is laid out at 1040 px (same as the PDF) and zoomed to fit */
+  var css='@page{size:A4 portrait;margin:8mm}html,body{margin:0;padding:0;background:#fff}'+
+    '.ppr{width:1040px!important;max-width:none!important;zoom:0.70;border-radius:0;border:0!important}'+
+    '@supports not (zoom:1){.ppr{transform:scale(.70);transform-origin:0 0}}'+
+    '.pr-wrap{width:100%;border-collapse:collapse}.pr-wrap>thead>tr>td,.pr-wrap>tbody>tr>td{padding:0}'+
+    '.ppr tr{break-inside:avoid}.ppr-kgrid,.ppr-kpis,.ppr-hero{break-inside:avoid}.ppr-sec{break-after:avoid}'+
+    '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}';
+  _printDoc('<style>'+PPR_CSS+css+'</style>'+box.innerHTML,'Progress Report — '+(m.ref||''));
+}
+</script>
+<script id="pm20b-js">
+/* PM 20 ── PDF downloads inside the portal.
+   In the portal's sandboxed frame html2canvas cannot run (its clone frame is cross-origin) and the
+   browser blocks downloads. So when framed, the document is sent to the portal's print window
+   (__zeina_print), which is a normal top-level page: there it renders the PDF, saves it, and closes.
+   Outside the portal the in-page generator is used as before. */
+var PM_H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+var PM_JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+function PMR(o){ /* runs inside the render window */
+  var msg=document.getElementById('pmr-msg');
+  function say(t,err){msg.innerHTML=t;msg.style.background=err?'#fee2e2':'#ecfdf5';msg.style.color=err?'#991b1b':'#065f46';}
+  var t0=Date.now();
+  (function wait(){
+    if(!(window.html2canvas&&window.jspdf&&window.jspdf.jsPDF)){
+      if(Date.now()-t0>25000){say('✕ PDF engine could not load (internet / CDN blocked). <button onclick="document.getElementById(\'pmr-msg\').remove();window.print=window.__print;window.print()">Print → Save as PDF</button>',true);return;}
+      return setTimeout(wait,200);
+    }
+    var host=document.getElementById('pmr-host'),W=o.width;
+    var imgs=[].slice.call(host.querySelectorAll('img'));
+    Promise.all(imgs.map(function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r;setTimeout(r,3000);});})).then(function(){
+      var top=host.getBoundingClientRect().top,brk=[];
+      var hdEl=o.header?host.querySelector(o.header):null,hdB=hdEl?hdEl.getBoundingClientRect().bottom-top:0;
+      [].slice.call(host.querySelectorAll(o.breaks)).forEach(function(el){
+        if(el.tagName==='TR'&&el.parentNode.tagName==='THEAD')return;
+        if(el.tagName==='TR'&&el.closest('.ppr-2col'))return;
+        var r=el.getBoundingClientRect();if(!r.height)return;
+        if(el.tagName==='TR'&&el.parentNode.tagName==='TBODY'&&!el.nextElementSibling&&el.closest('table').tFoot)return;
+        if(el.tagName==='TR'||el.tagName==='TABLE'){brk.push(r.bottom-top);return;}
+        if(el.classList.contains('ppr-sec')){brk.push(r.top-top);return;}
+        brk.push(r.top-top);brk.push(r.bottom-top);
+      });
+      brk.sort(function(a,b){return a-b;});
+      var mx=0;[].slice.call(host.querySelectorAll('*')).forEach(function(n){var r=n.getBoundingClientRect();if(r.height&&r.bottom-top>mx)mx=r.bottom-top;});
+      var H=Math.ceil(Math.max(mx,10))+12;
+      return html2canvas(host,{scale:2,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,width:W,height:H,windowWidth:W}).then(function(canvas){
+        var sc=canvas.width/W,hdH=Math.round(hdB*sc),gap=Math.round(14*sc);
+        var pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+        var pW=pdf.internal.pageSize.getWidth(),pH=pdf.internal.pageSize.getHeight(),mg=o.margin||8,cW=pW-mg*2;
+        var ppm=canvas.width/cW,full=(pH-mg-12)*ppm,y=0,pages=0;
+        while(y<canvas.height-2){
+          var rep=pages>0&&hdH>0,avail=rep?full-hdH-gap:full,lim=y+avail,cut=Math.min(canvas.height,lim);
+          if(lim<canvas.height){for(var i=0;i<brk.length;i++){var b=brk[i]*sc;if(b<=lim&&b>y+avail*0.35)cut=b;}}
+          var h=Math.ceil(cut-y),oh=rep?hdH+gap+h:h,c=document.createElement('canvas');c.width=canvas.width;c.height=oh;
+          var cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,oh);
+          if(rep){cx.drawImage(canvas,0,0,canvas.width,hdH,0,0,canvas.width,hdH);cx.drawImage(canvas,0,y,canvas.width,h,0,hdH+gap,canvas.width,h);}
+          else cx.drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
+          if(pages>0)pdf.addPage();
+          pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',mg,mg,cW,oh/ppm);
+          y=cut;pages++;
+        }
+        if(pages>1||o.footer)for(var pg=1;pg<=pages;pg++){pdf.setPage(pg);pdf.setFontSize(8);pdf.setTextColor(120);pdf.text((o.footer?o.footer+'   ·   ':'')+'Page '+pg+' / '+pages,pW/2,pH-4,{align:'center'});}
+        pdf.save(o.name);
+        host.style.display='none';
+        say('✓ <b>'+o.name+'</b> downloaded. This window will close…');
+        setTimeout(function(){try{window.close();}catch(e){}},2500);
+      });
+    }).catch(function(e){say('✕ PDF could not be created: '+(e&&e.message||e)+' <button onclick="window.print=window.__print;window.print()">Print → Save as PDF</button>',true);console.error(e);});
+  })();
+}
+function pmPDFWindow(inner,css,o){
+  o.name=(o.name||'Document').replace(/\.pdf$/i,'')+'.pdf';
+  var doc='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+esc(o.name)+'</title>'+
+    '<script>window.__print=window.print;window.print=function(){};<\/script>'+
+    '<style>'+css+'</style><style>html,body{margin:0!important;padding:0!important;background:#fff!important}'+
+    '#pmr-msg{position:fixed;top:12px;right:12px;z-index:99999;padding:12px 16px;border-radius:10px;font:600 14px Arial,sans-serif;background:#eff6ff;color:#1e3a8a;box-shadow:0 4px 16px rgba(0,0,0,.15)}'+
+    '#pmr-msg button{margin-left:8px;padding:5px 10px;border-radius:6px;border:1px solid #991b1b;background:#fff;cursor:pointer}'+
+    '#pmr-host{width:'+o.width+'px;background:#fff}@media print{#pmr-msg{display:none}}</style>'+
+    '<script src="'+PM_H2C+'"><\/script><script src="'+PM_JSPDF+'"><\/script></head><body>'+
+    '<div id="pmr-msg">⏳ Creating '+esc(o.name)+'…</div><div id="pmr-host">'+inner+'</div>'+
+    '<script>('+PMR.toString()+')('+JSON.stringify(o)+');<\/script></body></html>';
+  try{
+    window.parent.postMessage({__zeina_print:true,html:doc},'*');
+    showToast('⬇ Creating PDF in a new window… (if nothing opens, allow pop-ups for the portal)');setTimeout(hideToast,4500);
+  }catch(e){pmDlFail(o.name,e);}
+}
+(function(){
+  if(!window.PM_FRAMED)return;
+  var PX_BRK='tr,.ppr-kpis,.ppr-kgrid,.ppr-hd,.ppr-ribbon,.ppr-sec,.ppr-2col,.ppr-ft,.ppr-empty,.ppr-note,.ppr-legend,table';
+  pxPDF=function(html,filename){
+    pmPDFWindow(html,PPR_CSS,{name:filename,width:1040,header:'.ppr-hd',breaks:PX_BRK,footer:S.companyEn||''});
+  };
+  exportPDF=function(containerId){
+    var el=document.getElementById(containerId);if(!el)return;
+    var title=pmDocTitle(containerId),ref=pmDocRef(el);
+    var html=(el.dataset&&el.dataset.printHtml)?el.dataset.printHtml:'<div class="doc-wrap">'+el.innerHTML+'</div>';
+    pmPDFWindow(html,_printCSS(_pSec()),{name:(title+(ref?'_'+ref:'')+'_'+today()).replace(/[^\w\-\u0600-\u06FF]+/g,'_'),width:794,margin:6,
+      breaks:'tr,table,h1,h2,h3,h4,p,section,.section,.sig,.signature,.totals'});
+  };
+  exportProjPDF=function(){
+    var el=document.getElementById('proj-detail-content');if(!el||!el.innerHTML.trim())return;
+    var titleEl=document.getElementById('proj-detail-title');
+    var title=titleEl?titleEl.textContent.replace(/[^a-zA-Z0-9\u0600-\u06FF _-]/g,'').trim():'Project-Report';
+    var css=[].slice.call(document.querySelectorAll('style')).filter(function(s){return s.id!=='cc-theme';}).map(function(s){return s.textContent;}).join('\n');
+    var titleBar='<div style="padding:12px 20px;background:rgba(245,248,255,0.9);border-bottom:1px solid #e2e6ef;display:flex;justify-content:space-between;align-items:center">'+
+      '<div style="font-size:16px;font-weight:800;color:#1a4fa0">Project Report</div><div style="font-size:12px;color:#555;font-weight:600">'+(titleEl?esc(titleEl.textContent):'')+'</div></div>';
+    var inner='<div style="'+getDocStyle()+'">'+getDocHeader()+'<div style="background:rgba(255,255,255,0.9)">'+titleBar+'<div style="padding:16px 24px;background:#fff">'+el.innerHTML+'</div></div></div>';
+    pmPDFWindow(inner,css,{name:'Project-Report_'+title.replace(/\s+/g,'_').slice(0,40),width:960,breaks:'tr,table,.card,.kpi,h3,h4'});
+  };
+})();
 </script>
 <script>
 /* Command Center theme: Day/Night toggle (remembers choice, follows device by default) */
