@@ -1617,7 +1617,12 @@ function qSellUnit(mi,q){const p=(q.profitPct||25)/100;
   if(mi.veSell!=null)delete mi.veSell;
   var raw=mi.sellUnitOverride!=null?mi.sellUnitOverride:mainUnitPrice(mi)*(1+p);return Math.round((raw+Number.EPSILON)*100)/100;}
 function qSellTotal(q){return(q.items||[]).filter(mi=>!mi.optional).reduce((s,mi)=>s+qSellUnit(mi,q)*(mi.qty||1),0);}
-function qSellWithVAT(q){return qSellTotal(q)*(1+(q.vat||15)/100);}
+// Discount on total before VAT: q.discType = 'pct' | 'val', q.discVal = number
+function qDiscountOf(q,gross){var v=+q.discVal||0;if(v<=0)return 0;var d=q.discType==='val'?v:gross*v/100;d=Math.min(Math.max(d,0),gross);return Math.round((d+Number.EPSILON)*100)/100;}
+function qDiscount(q){return qDiscountOf(q,qSellTotal(q));}
+function qNetSell(q){var g=qSellTotal(q);return g-qDiscountOf(q,g);}
+function qDiscLabel(q){return q.discType==='val'?'Discount':'Discount ('+(+q.discVal||0)+'%)';}
+function qSellWithVAT(q){return qNetSell(q)*(1+(q.vat||15)/100);}
 function getQ(){return S.quotations.find(q=>q.id===S.activeQId);}
 function getCurrentCompany(){return S.companies.find(c=>c.id===S.currentCompanyId)||S.companies[0];}
 function getCurrentUser(){return S.users.find(u=>u.id===S.currentUser);}
@@ -2958,7 +2963,7 @@ function renderVE(){
     return;
   }
   listEl.innerHTML=list.map(function(q){
-    var sell=qSellTotal(q), cost=qCostTotal(q), margin=sell>0?((sell-cost)/sell*100):0;
+    var sell=qNetSell(q), cost=qCostTotal(q), margin=sell>0?((sell-cost)/sell*100):0;
     return '<div class="q-list-item" style="border-left:4px solid #06b6d4;background:#ecfeff;cursor:pointer;margin-bottom:10px" onclick="openQuotation('+q.id+')">'+
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'+
         '<div style="flex:1;min-width:0">'+
@@ -4170,16 +4175,16 @@ function renderAccountsWindow(){
     const lead=projects.filter(q=>q.status==='Lead');
     const key=client.replace(/[^a-z0-9]/gi,'_');
     const isOpen=!!_acctExpanded[key];
-    const wonVal=won.reduce((s,q)=>s+qSellTotal(q),0);
-    const lostVal=lost.reduce((s,q)=>s+qSellTotal(q),0);
-    const leadVal=lead.reduce((s,q)=>s+qSellTotal(q),0);
+    const wonVal=won.reduce((s,q)=>s+qNetSell(q),0);
+    const lostVal=lost.reduce((s,q)=>s+qNetSell(q),0);
+    const leadVal=lead.reduce((s,q)=>s+qNetSell(q),0);
     const rowsHtml=projects.map(q=>{
       const year=q.date?new Date(q.date).getFullYear():'—';
       const st=qStatusStyle(q.status);
       return `<div style="display:grid;grid-template-columns:1fr 60px 90px 90px;gap:6px;align-items:center;padding:6px 14px;font-size:11px;border-bottom:1px solid var(--border)">
         <div style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.project||'—')}</div>
         <div style="color:var(--muted)">${year}</div>
-        <div style="font-family:var(--mono);color:var(--text2)">${fmt(qSellTotal(q))}</div>
+        <div style="font-family:var(--mono);color:var(--text2)">${fmt(qNetSell(q))}</div>
         <div><span style="background:${st.bg};color:${st.text};border:1px solid ${st.border};padding:2px 7px;border-radius:10px;font-size:9px;font-weight:700">${esc(q.status||'—')}</span></div>
       </div>`;
     }).join('');
@@ -4232,16 +4237,16 @@ function renderSystemsWindow(){
     const lead=projects.filter(q=>q.status==='Lead');
     const key=sys.replace(/[^a-z0-9]/gi,'_');
     const isOpen=!!_sysExpanded[key];
-    const wonVal=won.reduce((s,q)=>s+qSellTotal(q),0);
-    const lostVal=lost.reduce((s,q)=>s+qSellTotal(q),0);
-    const leadVal=lead.reduce((s,q)=>s+qSellTotal(q),0);
+    const wonVal=won.reduce((s,q)=>s+qNetSell(q),0);
+    const lostVal=lost.reduce((s,q)=>s+qNetSell(q),0);
+    const leadVal=lead.reduce((s,q)=>s+qNetSell(q),0);
     const rowsHtml=projects.map(q=>{
       const year=q.date?new Date(q.date).getFullYear():'—';
       const st=qStatusStyle(q.status);
       return `<div style="display:grid;grid-template-columns:1fr 60px 90px 90px;gap:6px;align-items:center;padding:6px 14px;font-size:11px;border-bottom:1px solid var(--border)">
         <div style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.project||'—')} <span style="color:var(--muted)">· ${esc(q.client||'')}</span></div>
         <div style="color:var(--muted)">${year}</div>
-        <div style="font-family:var(--mono);color:var(--text2)">${fmt(qSellTotal(q))}</div>
+        <div style="font-family:var(--mono);color:var(--text2)">${fmt(qNetSell(q))}</div>
         <div><span style="background:${st.bg};color:${st.text};border:1px solid ${st.border};padding:2px 7px;border-radius:10px;font-size:9px;font-weight:700">${esc(q.status||'—')}</span></div>
       </div>`;
     }).join('');
@@ -6706,15 +6711,37 @@ function renderPricingTab(){
   // Calculate totals excluding optional items
   const nonOptionalItems=q.items.filter(mi=>!mi.optional);
   const tc=nonOptionalItems.reduce((s,mi)=>s+mainCostTotal(mi),0);
-  const ts=nonOptionalItems.reduce((s,mi)=>s+qSellUnit(mi,q)*(mi.qty||1),0);
+  const tsG=nonOptionalItems.reduce((s,mi)=>s+qSellUnit(mi,q)*(mi.qty||1),0);
+  const disc=qDiscountOf(q,tsG), ts=tsG-disc;
   const vat=ts*(q.vat||15)/100,grand=ts+vat;
+  const _dLocked=!canEdit();
+  const _dBtn=`<button type="button" class="btn btn-sm" onclick="toggleDiscountEditor()" ${_dLocked?'disabled':''} title="Discount from total before VAT (% or value)" style="align-self:center;border:1.5px dashed var(--red);color:var(--red);background:transparent;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer">🏷 ${disc>0?'Edit Discount':'Discount'}</button>`;
+  const _dEd=window._discOpen&&!_dLocked?`<div class="total-item" id="disc-editor" style="flex-direction:row;align-items:center;gap:6px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:6px 8px">
+      <select id="disc-type" style="width:auto;padding:4px 6px"><option value="pct" ${q.discType!=='val'?'selected':''}>%</option><option value="val" ${q.discType==='val'?'selected':''}>SAR</option></select>
+      <input id="disc-val" type="number" min="0" step="0.01" value="${+q.discVal||''}" placeholder="0" style="width:100px;padding:4px 6px;text-align:right" onkeydown="if(event.key==='Enter')applyDiscount();if(event.key==='Escape')toggleDiscountEditor();">
+      <button type="button" class="btn btn-sm btn-primary" onclick="applyDiscount()">Apply</button>
+      ${disc>0||(+q.discVal>0)?'<button type="button" class="btn btn-sm" onclick="removeDiscount()" style="color:var(--red)">Remove</button>':''}
+    </div>`:'';
+  const _dItems=disc>0?`<div class="total-item"><div class="total-label">${qDiscLabel(q)}</div><div class="total-value tv-red">${showP?'−'+fmt(disc):'●●●'}</div></div>
+    <div class="total-item"><div class="total-label">Net Total (excl. VAT)</div><div class="total-value tv-amber">${showP?fmt(ts):'●●●'}</div></div>`:'';
   
   document.getElementById('pricing-totals').innerHTML=`
     <div class="total-item"><div class="total-label">Total Cost</div><div class="total-value tv-red">${showP?fmt(tc):'●●●'}</div></div>
-    <div class="total-item"><div class="total-label">Total Sell (excl. VAT)</div><div class="total-value tv-amber">${showP?fmt(ts):'●●●'}</div></div>
+    <div class="total-item"><div class="total-label">Total Sell (excl. VAT)</div><div class="total-value tv-amber">${showP?fmt(tsG):'●●●'}</div></div>
+    ${_dBtn}${_dEd}${_dItems}
     <div class="total-item"><div class="total-label">VAT (${q.vat||15}%)</div><div class="total-value" style="color:var(--muted)">${showP?fmt(vat):'●●●'}</div></div>
     <div class="total-item"><div class="total-label">Grand Total (incl. VAT)</div><div class="total-value tv-green">${showP?fmt(grand):'●●●'}</div></div>`;
 }
+
+// Discount (before VAT)
+function toggleDiscountEditor(){if(!canEdit())return;window._discOpen=!window._discOpen;renderPricingTab();if(window._discOpen){var i=document.getElementById('disc-val');if(i){i.focus();i.select();}}}
+function applyDiscount(){const q=getQ();if(!q||!canEdit())return;
+  const t=(document.getElementById('disc-type')||{}).value==='val'?'val':'pct';
+  let v=+(document.getElementById('disc-val')||{}).value||0;
+  if(v<0)v=0; if(t==='pct'&&v>100){alert('Discount % cannot exceed 100');return;}
+  const g=qSellTotal(q); if(t==='val'&&v>g){alert('Discount cannot exceed the total before VAT ('+fmtN(g)+')');return;}
+  q.discType=t;q.discVal=v;window._discOpen=false;save();renderPricingTab();if(typeof renderPayments==='function')renderPayments();}
+function removeDiscount(){const q=getQ();if(!q||!canEdit())return;q.discVal=0;window._discOpen=false;save();renderPricingTab();if(typeof renderPayments==='function')renderPayments();}
 
 // Payments
 function addPayRow(){const q=getQ();if(!q||!canEdit())return;if(!q.payments)q.payments=[];q.payments.push({id:Date.now(),desc:'',pct:0,date:''});save();renderPayments();}
@@ -6903,7 +6930,7 @@ function renderCostSell(){
     const v=si.vendor||'Unknown';
     byVendor[v]=(byVendor[v]||0)+subTotal(si);
   }));
-  const tc=qCostTotal(q),ts=qSellTotal(q),vat=ts*(q.vat||15)/100,gp=ts-tc,gmPct=ts?gp/ts*100:0;
+  const tc=qCostTotal(q),tsG=qSellTotal(q),disc=qDiscountOf(q,tsG),ts=tsG-disc,vat=ts*(q.vat||15)/100,gp=ts-tc,gmPct=ts?gp/ts*100:0;
   
   // Charts
   const typeLabels=Object.keys(byType);
@@ -7010,7 +7037,7 @@ function renderCostSell(){
   
   document.getElementById('cs-summary-grid').innerHTML=`
     <div class="cs-group"><div class="cs-group-title">Cost</div><div class="cs-row"><label>Total Cost</label><span class="cs-val tv-red">${fmt(tc)}</span></div><div class="cs-row"><label>% of Sell</label><span class="cs-val">${ts?((tc/ts)*100).toFixed(1)+'%':'—'}</span></div></div>
-    <div class="cs-group"><div class="cs-group-title">Sell</div><div class="cs-row"><label>Sell excl. VAT</label><span class="cs-val tv-green">${fmt(ts)}</span></div><div class="cs-row"><label>VAT (${q.vat||15}%)</label><span class="cs-val tv-amber">${fmt(vat)}</span></div><div class="cs-row"><label>Incl. VAT</label><span class="cs-val tv-green" style="font-size:15px">${fmt(ts+vat)}</span></div></div>
+    <div class="cs-group"><div class="cs-group-title">Sell</div>${disc>0?`<div class="cs-row"><label>Subtotal</label><span class="cs-val">${fmt(tsG)}</span></div><div class="cs-row"><label>${qDiscLabel(q)}</label><span class="cs-val tv-red">−${fmt(disc)}</span></div>`:''}<div class="cs-row"><label>Sell excl. VAT</label><span class="cs-val tv-green">${fmt(ts)}</span></div><div class="cs-row"><label>VAT (${q.vat||15}%)</label><span class="cs-val tv-amber">${fmt(vat)}</span></div><div class="cs-row"><label>Incl. VAT</label><span class="cs-val tv-green" style="font-size:15px">${fmt(ts+vat)}</span></div></div>
     <div class="cs-group"><div class="cs-group-title">Profit</div><div class="cs-row"><label>Gross Profit</label><span class="cs-val tv-green">${fmt(gp)}</span></div><div class="cs-row"><label>Margin % (on Sell)</label><span class="cs-val" style="color:${gmPct>20?'var(--green)':gmPct>10?'var(--amber)':'var(--red)'}">${gmPct.toFixed(1)}%</span></div><div class="cs-row"><label>Markup % (on Cost)</label><span class="cs-val">${tc?(gp/tc*100).toFixed(1)+'%':'—'}</span></div></div>`;
   const gmW=Math.min(100,Math.max(0,gmPct));
   const _cpp=document.getElementById('cs-profit-panel');if(_cpp)_cpp.innerHTML=`
@@ -7657,10 +7684,12 @@ function exportPricingExcel(){
     data.push([i+1,pn||'',(mi.desc||'')+(mi.optional?' (Optional)':''),mi.unit||'Lot',qty,r2(mainUnitPrice(mi)),r2(mainCostTotal(mi)),r2(su),r2(su*qty)]);
   });
   const nonOpt=q.items.filter(mi=>!mi.optional);
-  const tc=nonOpt.reduce((s,mi)=>s+mainCostTotal(mi),0), ts=nonOpt.reduce((s,mi)=>s+qSellUnit(mi,q)*(mi.qty||1),0);
+  const tc=nonOpt.reduce((s,mi)=>s+mainCostTotal(mi),0), tsG=nonOpt.reduce((s,mi)=>s+qSellUnit(mi,q)*(mi.qty||1),0);
+  const disc=qDiscountOf(q,tsG), ts=tsG-disc;
   const vatPct=q.vat||15, vat=ts*vatPct/100;
   data.push([]);
-  data.push(['','','Total (excl. optional)','','','',r2(tc),'',r2(ts)]);
+  data.push(['','','Total (excl. optional)','','','',r2(tc),'',r2(tsG)]);
+  if(disc>0){data.push(['','',qDiscLabel(q),'','','','','',-r2(disc)]);data.push(['','','Net Total (excl. VAT)','','','','','',r2(ts)]);}
   data.push(['','','VAT '+vatPct+'%','','','','','',r2(vat)]);
   data.push(['','','Grand Total','','','','','',r2(ts+vat)]);
   const fname=(q.num||'quotation').replace(/[^a-z0-9\-_]/gi,'_')+'_pricing.xlsx';
@@ -7736,7 +7765,8 @@ function exportPricingPDF(isArabic=false){
   
   // Calculate totals excluding optional items
   const nonOptionalItems=validItems.filter(mi=>!mi.optional);
-  const ts=nonOptionalItems.reduce((s,mi)=>{const cu=mainUnitPrice(mi);return s+(qSellUnit(mi,q)*(mi.qty||1))},0);
+  const tsG=nonOptionalItems.reduce((s,mi)=>{const cu=mainUnitPrice(mi);return s+(qSellUnit(mi,q)*(mi.qty||1))},0);
+  const disc=qDiscountOf(q,tsG), ts=tsG-disc;
   const vat=ts*(q.vat||15)/100,grand=ts+vat;
   
   // Build payment schedule section if user wants to show it
@@ -7816,8 +7846,16 @@ function exportPricingPDF(isArabic=false){
       <tbody>
         <tr>
           <td colspan="6" style="padding:8px 7px;font-weight:700;text-align:right;border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${isArabic?'المجموع':'Subtotal'}</td>
-          <td style="padding:8px 7px;font-weight:700;text-align:right;font-family:var(--mono);border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${showP?fmtN(ts):'—'}</td>
+          <td style="padding:8px 7px;font-weight:700;text-align:right;font-family:var(--mono);border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${showP?fmtN(tsG):'—'}</td>
         </tr>
+        ${disc>0?`<tr>
+          <td colspan="6" style="padding:8px 7px;font-weight:700;text-align:right;border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${isArabic?(q.discType==='val'?'الخصم':'الخصم ('+(+q.discVal)+'%)'):qDiscLabel(q)}</td>
+          <td style="padding:8px 7px;font-weight:700;text-align:right;font-family:var(--mono);border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12;color:#DC2626">${showP?'-'+fmtN(disc):'—'}</td>
+        </tr>
+        <tr>
+          <td colspan="6" style="padding:8px 7px;font-weight:700;text-align:right;border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${isArabic?'المجموع بعد الخصم':'Total after Discount'}</td>
+          <td style="padding:8px 7px;font-weight:700;text-align:right;font-family:var(--mono);border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${showP?fmtN(ts):'—'}</td>
+        </tr>`:''}
         <tr>
           <td colspan="6" style="padding:8px 7px;font-weight:700;text-align:right;border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${isArabic?'الضريبة':'VAT'} (${q.vat||15}%)</td>
           <td style="padding:8px 7px;font-weight:700;text-align:right;font-family:var(--mono);border:1px solid ${colors.tableHeader}20;background:${colors.tableHeader}12">${showP?fmtN(vat):'—'}</td>
@@ -8114,7 +8152,7 @@ function exportPaymentPDF(){
 function exportCostSellPDF(){
   const q=getQ();if(!q)return;
   const co=getCurrentCompany();
-  const tc=qCostTotal(q),ts=qSellTotal(q),vat=ts*(q.vat||15)/100,gp=ts-tc,gmPct=ts?gp/ts*100:0;
+  const tc=qCostTotal(q),tsG=qSellTotal(q),disc=qDiscountOf(q,tsG),ts=tsG-disc,vat=ts*(q.vat||15)/100,gp=ts-tc,gmPct=ts?gp/ts*100:0;
   const byType={},byVendor={};
   q.items.forEach(mi=>mi.subItems.forEach(si=>{
     byType[si.type]=(byType[si.type]||0)+subTotal(si);
@@ -8226,7 +8264,7 @@ function exportCostSellPDF(){
         <table class="price-table">
           <thead><tr><th colspan="2">SELL</th></tr></thead>
           <tbody>
-            <tr><td class="desc-col">Total Sell (excl. VAT)</td><td class="total-col">${fmtN(ts)}</td></tr>
+            ${disc>0?`<tr><td class="desc-col">Subtotal (excl. VAT)</td><td class="total-col">${fmtN(tsG)}</td></tr><tr><td class="desc-col">${qDiscLabel(q)}</td><td class="total-col">-${fmtN(disc)}</td></tr>`:''}<tr><td class="desc-col">Total Sell (excl. VAT)</td><td class="total-col">${fmtN(ts)}</td></tr>
             <tr><td class="desc-col">VAT (${q.vat}%)</td><td class="total-col">${fmtN(vat)}</td></tr>
             <tr><td class="desc-col">Grand Total (incl. VAT)</td><td class="total-col">${fmtN(ts+vat)}</td></tr>
           </tbody>
