@@ -824,8 +824,7 @@ textarea{resize:vertical;min-height:68px}
       <option value="">All Statuses</option>
       <option value="In Progress">In Progress</option>
       <option value="Completed">Completed</option>
-      <option value="On Hold">On Hold</option>
-      <option value="Pending">Pending</option>
+      <option value="Hold">Hold</option>
       <option value="Canceled">Canceled</option>
     </select>
     <select id="dash-client-filter" onchange="refreshDash()" style="padding:6px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:13px;background:var(--surface);color:var(--text);font-family:var(--font);font-weight:600;cursor:pointer"><option value="">All Clients</option></select>
@@ -2220,7 +2219,7 @@ textarea{resize:vertical;min-height:68px}
   <div style="display:flex;justify-content:space-between;align-items:center" class="mb12">
     <div class="card-title">Line Items</div>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('po-excel-input').click()">📥 Import Excel</button>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('po-excel-input').click()">📥 Import Excel</button><button class="btn btn-ghost btn-sm" onclick="downloadPOTemplate()" title="Excel template for Import Excel">⬇ Template</button>
       <input type="file" id="po-excel-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="handlePOLinesExcelFile(event)">
       <button class="btn btn-secondary btn-sm" onclick="addPOLine()">+ Add Line</button>
     </div>
@@ -3659,6 +3658,14 @@ function pagesRole(pages){
 }
 // Legacy compat: if user has role but no pages, derive pages from role
 function getUserAccessPages(user){
+  var _pg=_getUserAccessPagesBase(user);
+  if(user&&typeof pmIsProjectManagerUser==='function'&&pmIsProjectManagerUser(user)){
+    _pg=_pg.slice();
+    ['projects','daily','delivery-notes'].forEach(function(k){if(_pg.indexOf(k)===-1)_pg.push(k);});
+  }
+  return _pg;
+}
+function _getUserAccessPagesBase(user){
   if(!user) return ROLE_PAGES['Viewer'];
   // superadmin (from portal) gets everything
   if(user.role==='superadmin'||user.superAdmin) return ROLE_PAGES['Admin'].slice();
@@ -5098,6 +5105,14 @@ function updateDocPreview(){
 
 // ── DASHBOARD ──
 var bColors=['#1a4fa0','#1a9e72','#2176c7','#a06800','#9b5de5','#d94040'];
+function pmNormStatus(s){
+  var k=String(s||'').trim().toLowerCase();
+  if(!k||k==='in progress'||k==='in process'||k==='active'||k==='ongoing') return 'In Progress';
+  if(k==='completed'||k==='complete'||k==='done'||k==='closed') return 'Completed';
+  if(k==='hold'||k==='on hold'||k==='holded'||k==='onhold') return 'Hold';
+  if(k==='canceled'||k==='cancelled') return 'Canceled';
+  return s;
+}
 function refreshDash(){
   // Populate year selector
   var ysel=document.getElementById('dash-year-filter');
@@ -5113,7 +5128,7 @@ function refreshDash(){
   var _dashClientF=clientFilter||'';
   var ps=(DB.projects||[]).filter(function(p){
     if(filterYear&&String(p.year)!==String(filterYear)) return false;
-    if(_dashStatusF&&p.status!==_dashStatusF) return false;
+    if(_dashStatusF&&pmNormStatus(p.status)!==_dashStatusF) return false;
     if(_dashClientF&&p.client!==_dashClientF) return false;
     return canSeeProject(p);
   });
@@ -5124,7 +5139,7 @@ function refreshDash(){
   var totalRev=ps.reduce(function(a,p){var boqT=DB.boqs.filter(function(b){return b.projId==p.id;}).reduce(function(x,b){return x+(parseFloat(b.subtotal||0)||Math.round(parseFloat(b.total||0)/1.15*100)/100);},0);return a+(boqT||parseFloat(p.amount)||0);},0);
   var totalCost=ps.reduce(function(a,p){return a+getProjectCost(p.ref);},0);
   var totalNet=ps.reduce(function(a,p){var boqT=DB.boqs.filter(function(b){return b.projId==p.id;}).reduce(function(x,b){return x+(parseFloat(b.subtotal||0)||Math.round(parseFloat(b.total||0)/1.15*100)/100);},0);var cAmt=boqT||parseFloat(p.amount)||0;return a+(cAmt-getProjectCost(p.ref));},0);
-  var inProcess=ps.filter(function(p){return p.status==='In Progress'||p.status==='In Process';}).length;
+  var inProcess=ps.filter(function(p){return pmNormStatus(p.status)==='In Progress';}).length;
   var totalPO=filteredPOs.reduce(function(a,p){return a+p.amount;},0);
   var yearLabel=filterYear?String(filterYear):'All Years';
   document.getElementById('kpi-row').innerHTML=
@@ -5142,7 +5157,7 @@ function refreshDash(){
   document.getElementById('client-chart').innerHTML=cc;
 
   var sc={'In Progress':0,Completed:0,Hold:0,Canceled:0};
-  ps.forEach(function(p){var st=(p.status==='In Progress'||p.status==='In Process'?'In Progress':p.status);sc[st]=(sc[st]||0)+1;});
+  ps.forEach(function(p){var st=pmNormStatus(p.status);sc[st]=(sc[st]||0)+1;});
   var scC={'In Progress':'#a06800',Completed:'#2176c7',Hold:'#e67e22',Canceled:'#d94040'};
   var sl='';
   Object.keys(sc).forEach(function(s){sl+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="width:10px;height:10px;border-radius:3px;background:'+scC[s]+';flex-shrink:0"></div><div style="font-size:12.5px">'+s+'</div><div style="font-size:13px;font-weight:700;margin-left:auto;color:'+scC[s]+'">'+sc[s]+'</div></div>';});
@@ -5160,7 +5175,7 @@ function buildForecast(ps){
   if(!forecastEl) return;
   var nMonths=parseInt((document.getElementById('forecast-months')||{}).value||6);
   var now=new Date();
-  var active=ps.filter(function(p){return p.status==='In Progress'||p.status==='In Process';});
+  var active=ps.filter(function(p){return pmNormStatus(p.status)==='In Progress';});
   var pendingCollection=DB.invoices.filter(function(i){return i.approvalStatus==='Approved'&&i.paymentStatus==='Pending Collection';}).reduce(function(a,i){return a+(i.total||0);},0);
   var pendingInvoice=(function(){var t=0;active.forEach(function(p){var c=DB.boqs.filter(function(b){return b.projId===p.id;}).reduce(function(a,b){return a+(b.total||0);},0)||(p.amount*1.15)||0;var iv=DB.invoices.filter(function(i){return i.proj===p.ref&&i.approvalStatus!=='Rejected';}).reduce(function(a,i){return a+(i.total||0);},0);t+=Math.max(c-iv,0);});return t;}());
   // ── Due Payments summary ──────────────────────────────────────────
@@ -5252,7 +5267,7 @@ function renderProjects(){
   } else {
     h='<div id="proj-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));grid-auto-rows:1fr;gap:14px">';
     rows.forEach(function(p){
-      var impl=getProjectImplementation(p.id, p.ref, p.budget);
+      var impl=Math.min(100,Math.round(((getProjectImplementation(p.id, p.ref, p.budget)||{}).overall||0)*100));
       var assignedNames=(p.assignedUserIds||[]).map(function(uid){var u=DB.users.find(function(x){return x.id===uid;});return u?u.name:'?';}).join(', ')||p.assigned||'—';
       var boqAmt=DB.boqs.filter(function(b){return b.projId==p.id;}).reduce(function(a,b){return a+(parseFloat(b.subtotal||0)||Math.round(parseFloat(b.total||0)/1.15*100)/100);},0);
       var pAmt=boqAmt||parseFloat(p.amount)||0;
@@ -5292,7 +5307,7 @@ function renderProjects(){
         h+='<div style="font-size:15px;color:var(--muted);margin-bottom:10px">👤 '+esc(assignedNames)+'</div>';
       }
       h+='<div style="margin-bottom:10px">';
-      h+='<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:5px"><span>Implementation</span><span style="font-weight:700">'+impl+'%</span></div>';
+      h+='<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:5px"><span>Progress</span><span style="font-weight:700">'+impl+'%</span></div>';
       h+='<div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+impl+'%;background:'+(impl>=80?'#1a9e72':impl>=40?'#2176c7':'#e67e22')+';border-radius:3px"></div></div>';
       h+='</div>';
       h+='</div>';
@@ -5405,15 +5420,14 @@ function openProjModal(p){
   var assignedSel=document.getElementById('p-assigned');
   if(assignedSel){
     assignedSel.innerHTML='<option value="">— Select user —</option>'+
-      DB.users.map(function(u){return '<option value="'+u.id+'"'+(p&&(p.assignedUserIds||[]).indexOf(u.id)!==-1?' selected':'')+'>'+u.name+' ('+u.role+')</option>';}).join('');
-    // Legacy: if assignedUserIds has multiple, pick first
-    if(p&&p.assignedUserIds&&p.assignedUserIds.length) assignedSel.value=p.assignedUserIds[0];
+      (pmFixUserIds(),DB.users).map(function(u){return '<option value="'+esc(String(u.id))+'">'+esc(u.name||u.email||'User')+' ('+esc(u.role||'')+')</option>';}).join('');
   }
   // Populate implementation weights
   var w=p&&p.implWeights?p.implWeights:DEFAULT_IMPL_WEIGHTS;
   var wMap={po:'pw-po',Cabling:'pw-Cabling',Delivery:'pw-Delivery',Installation:'pw-Installation',Configuration:'pw-Configuration','Handing Over':'pw-Handing_Over'};
   Object.keys(wMap).forEach(function(k){var el=document.getElementById(wMap[k]);if(el)el.value=w[k]||0;});
-  document.getElementById('p-assigned').value=p?p.assigned:'';
+  /* v23: select the assigned PM by user id (legacy projects: match the saved name) */
+  (function(){var sel=document.getElementById('p-assigned');if(!sel)return;var u=p?pmAssignedUser(p):null;sel.value=u?String(u.id):'';})();
   document.getElementById('p-remarks').value=p?p.remarks:'';
   var siteType=p?p.siteType||'Single Site':'Single Site';
   document.getElementById('p-site-type').value=siteType;
@@ -5462,9 +5476,9 @@ function saveProject(){
     status:document.getElementById('p-status').value,
     duration:document.getElementById('p-duration').value,
     implStart:document.getElementById('p-impl-start').value,
-    assigned:(function(){var u=DB.users.find(function(x){return x.id===parseInt(document.getElementById('p-assigned').value);});return u?u.name:'';})(),
+    assigned:(function(){var u=pmUserById(document.getElementById('p-assigned').value);return u?u.name:'';})(),
     team:getProjTeam(),
-    assignedUserIds:(function(){var v=parseInt(document.getElementById('p-assigned').value);return v?[v]:[];}()),
+    assignedUserIds:(function(){var u=pmUserById(document.getElementById('p-assigned').value);return u?[u.id]:[];}()),
     implWeights:{po:parseInt(document.getElementById('pw-po').value)||0,Cabling:parseInt(document.getElementById('pw-Cabling').value)||0,Delivery:parseInt(document.getElementById('pw-Delivery').value)||0,Installation:parseInt(document.getElementById('pw-Installation').value)||0,Configuration:parseInt(document.getElementById('pw-Configuration').value)||0,'Handing Over':parseInt(document.getElementById('pw-Handing_Over').value)||0},
     remarks:document.getElementById('p-remarks').value,
     siteType:document.getElementById('p-site-type').value||'Single Site',
@@ -5634,6 +5648,15 @@ function viewProject(id){
       '<div class="kpi" style="background:#faf5ff;border:1.5px solid #9333ea;border-top:4px solid #9333ea"><div class="kpi-label" style="color:#7e22ce">NET PROFIT</div><div class="kpi-value" style="font-size:17px;color:#9333ea">'+SAR(computedNet)+'</div><div class="kpi-sub">Margin '+(p.amount>0?pct(computedNet/p.amount):'—')+'</div></div>'+
       '<div class="kpi" style="background:#fff5f5;border:1.5px solid #ef4444;border-top:4px solid #ef4444;cursor:pointer" onclick="openCostDetailModal()" title="View cost breakdown"><div class="kpi-label" style="color:#991b1b">COST EXCL. VAT</div><div class="kpi-value" style="font-size:17px;color:#ef4444">'+SAR(computedCost)+'</div><div class="kpi-sub">Manual: '+SAR(p.cost)+' · click to view</div></div>'
     :
+      (function(){
+        var impl=getProjectImplementation(p.id,p.ref,p.budget);
+        var pct2=Math.min(100,Math.round((impl.overall||0)*100));
+        var clr=pct2>=80?'var(--green)':pct2>=50?'var(--accent)':'var(--accent3)';
+        return '<div class="kpi" style="background:#eff6ff;border:1.5px solid #3b82f6;border-top:4px solid #3b82f6;cursor:pointer" onclick="openProjProgressModal()">'+
+          '<div class="kpi-label" style="color:#1d4ed8">PROJECT PROGRESS</div>'+
+          '<div class="kpi-value" style="font-size:22px;color:'+clr+'">'+pct2+'%</div>'+
+          '<div class="kpi-sub">'+impl.detail+'</div></div>';
+      }())+
       '<div class="kpi blue"><div class="kpi-label">Project</div><div class="kpi-value" style="font-size:16px">'+p.ref+'</div><div class="kpi-sub">'+p.client+'</div></div>'+
       '<div class="kpi" style="background:var(--panel)"><div class="kpi-label">Status</div><div class="kpi-value" style="font-size:16px">'+p.status+'</div><div class="kpi-sub">'+fmtProjDuration(p.duration)+'</div></div>'
     )+
@@ -9012,13 +9035,53 @@ function setupColorPickers(){
 // Cost = sum of approved POs + sum of approved Petty Cash for this project
 // ── PROJECT ACCESS CONTROL ──
 // Returns true if the current user can see this project
+/* ── v23: project manager assignment helpers ── */
+// Every user must have a unique id, otherwise the PM dropdown / access checks pick the wrong person
+// (users created from the portal used DB.nextUser, which could restart at 1 after a cloud load).
+function pmFixUserIds(){
+  var users=DB.users||[],seen={},max=0,changed=false;
+  users.forEach(function(u){var n=Number(u.id);if(isFinite(n)&&n>max&&n<1e12)max=n;});
+  users.forEach(function(u){
+    var k=String(u.id);
+    if(u.id==null||u.id===''||k==='NaN'||seen[k]){
+      var old=u.id;u.id=++max;changed=true;
+      if(currentUser&&currentUser===u)currentUser.id=u.id;
+      console.warn('PM app: user "'+(u.name||u.email)+'" had duplicate/empty id '+old+' → '+u.id);
+    }
+    seen[String(u.id)]=1;
+  });
+  if(!(Number(DB.nextUser)>max))DB.nextUser=max+1;
+  return changed;
+}
+function pmUserById(id){
+  if(id==null||id==='')return null;
+  return (DB.users||[]).find(function(u){return String(u.id)===String(id);})||null;
+}
+// The project's assigned PM: by id first, then (legacy) by the saved name
+function pmAssignedUser(p){
+  if(!p)return null;
+  var ids=p.assignedUserIds||[];
+  for(var i=0;i<ids.length;i++){var u=pmUserById(ids[i]);if(u)return u;}
+  var nm=String(p.assigned||'').trim().toLowerCase();
+  if(nm)return (DB.users||[]).find(function(u){return String(u.name||'').trim().toLowerCase()===nm;})||null;
+  return null;
+}
+function pmIsAssigned(p,user){
+  if(!p||!user)return false;
+  if((p.assignedUserIds||[]).some(function(id){return String(id)===String(user.id);}))return true;
+  var nm=String(p.assigned||'').trim().toLowerCase();
+  return !!nm&&!(p.assignedUserIds||[]).length&&(nm===String(user.name||'').trim().toLowerCase()||nm===String(user.email||'').trim().toLowerCase());
+}
+function pmIsProjectManagerUser(user){
+  return !!user&&(DB.projects||[]).some(function(p){return pmIsAssigned(p,user);});
+}
 function canSeeProject(p){
   if(!currentUser) return true; // show all if not yet logged in
   var pages=getUserAccessPages(currentUser);
   if(pages.indexOf('settings')!==-1||pages.indexOf('users')!==-1) return true;
   if(currentUser.role==='Finance'||currentUser.role==='Admin'||currentUser.role==='superadmin') return true;
-  if(!p.assignedUserIds||p.assignedUserIds.length===0) return true;
-  return p.assignedUserIds.indexOf(currentUser.id)!==-1;
+  if(pmIsAssigned(p,currentUser)) return true;
+  return !(p.assignedUserIds&&p.assignedUserIds.length)&&!String(p.assigned||'').trim();
 }
 // Returns 'full' for admin/finance or 'limited' for project manager (no financial data)
 function projectDetailLevel(){
@@ -12112,6 +12175,7 @@ async function _applyPortalBridge(bridge){
 // ── Pending flag (set at top of script before all fns defined) ───
 // Resolved at bottom after all fns are defined
 function _initApp(){
+  try{ if(pmFixUserIds()) saveToCloud(); }catch(e){ console.warn('pmFixUserIds',e); }
   refreshDash(); renderProjects(); renderDailyTable(); renderPOTable(); renderPettyTable();
   renderInvoiceTable(); renderClientsTable(); renderSuppliersTable(); renderUsersTable(); renderDeliveryNotes();
   populateClientDropdowns(); populateSupplierDropdowns();
@@ -14649,6 +14713,149 @@ function pmPDFWindow(inner,css,o){
     var inner='<div style="'+getDocStyle()+'">'+getDocHeader()+'<div style="background:rgba(255,255,255,0.9)">'+titleBar+'<div style="padding:16px 24px;background:#fff">'+el.innerHTML+'</div></div></div>';
     pmPDFWindow(inner,css,{name:'Project-Report_'+title.replace(/\s+/g,'_').slice(0,40),width:960,breaks:'tr,table,.card,.kpi,h3,h4'});
   };
+})();
+</script>
+<script id="pm22-js">
+/* PM 22: tolerant PO line import (any sheet, header anywhere in the first 40 rows, English/Arabic
+   column names, numbers with commas/currency, total rows skipped) + downloadable template. */
+var PO_IMP_KEYS={
+  partNum:{x:['partno','partnumber','part','pn','partnum','itemcode','code','model','modelno','sku','catalogno','productcode','mfrpartno','رقمالقطعة','رقمالصنف','الموديل','الكود'],
+           c:['partno','partnum','partnumber','itemcode','model','sku','catalog','رقمالقطعة','الموديل']},
+  desc:{x:['description','desc','item','itemdescription','product','material','materials','name','itemname','details','specification','الوصف','البند','الصنف','المادة'],
+        c:['description','desc','itemname','product','material','الوصف','البيان']},
+  vendor:{x:['vendor','supplier','brand','manufacturer','make','المورد','الشركة'],c:['vendor','supplier','المورد']},
+  qty:{x:['qty','quantity','qnty','qtty','quan','الكمية','العدد'],c:['qty','quantity','الكمية']},
+  unitPrice:{x:['unitprice','price','rate','unitcost','cost','up','unitrate','priceunit','sellingprice','سعرالوحدة','السعر','الافرادي','سعرالافرادي'],c:['unitprice','unitcost','unitrate','سعرالوحدة','افرادي']},
+  total:{x:['total','totalprice','extprice','extendedprice','amount','linetotal','value','الإجمالي','الاجمالي','المجموع','القيمة'],c:['totalprice','extprice','extended','linetotal','amount','إجمالي','اجمالي']}
+};
+function poImpNorm(s){return String(s==null?'':s).toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[^a-z0-9\u0600-\u06FF]/g,'');}
+function poImpNum(v){if(typeof v==='number')return v;var s=String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/,/g,'').replace(/[^0-9.\-]/g,'');var n=parseFloat(s);return isFinite(n)?n:0;}
+function poImpHeader(row){
+  var map={},score=0,used={};
+  ['qty','unitPrice','total','partNum','desc','vendor'].forEach(function(k){
+    var best=-1,bq=0;
+    row.forEach(function(cell,ci){
+      if(used[ci])return;var c=poImpNorm(cell);if(!c||c.length>40)return;
+      var q=PO_IMP_KEYS[k].x.indexOf(c)!==-1?3:(PO_IMP_KEYS[k].c.some(function(w){return c.indexOf(w)!==-1;})?2:0);
+      if(k==='qty'&&/price|cost|rate|سعر/.test(c))q=0;
+      if(k==='unitPrice'&&/total|ext|amount|إجمالي|اجمالي/.test(c))q=0;
+      if(q>bq){bq=q;best=ci;}
+    });
+    if(best>=0){map[k]=best;used[best]=1;score+=bq;}
+  });
+  var ok=(map.desc!=null||map.partNum!=null)&&(map.qty!=null||map.unitPrice!=null||map.total!=null);
+  return ok?{map:map,score:score}:null;
+}
+function poImpRows(rowsBySheet){
+  /* pick the sheet + header row with the best match */
+  var best=null;
+  rowsBySheet.forEach(function(sh){
+    for(var i=0;i<Math.min(sh.rows.length,40);i++){
+      var h=poImpHeader(sh.rows[i]||[]);
+      if(h&&(!best||h.score>best.score)){best={sheet:sh.name,row:i,map:h.map,score:h.score,rows:sh.rows};}
+    }
+  });
+  if(!best){
+    var sh=rowsBySheet[0]||{rows:[]};
+    best={sheet:sh.name,row:-1,map:{partNum:0,desc:1,qty:2,unitPrice:3},rows:sh.rows,guess:true};
+  }
+  var m=best.map,out=[],skip=0;
+  best.rows.slice(best.row+1).forEach(function(r){
+    if(!r||r.every(function(c){return String(c==null?'':c).trim()==='';}))return;
+    var g=function(k){return m[k]!=null?r[m[k]]:'';};
+    var desc=String(g('desc')||'').trim(),part=String(g('partNum')||'').trim();
+    if(!desc&&!part)return;
+    var lead=poImpNorm(desc||part);
+    if(/^(subtotal|total|grandtotal|vat|tax|discount|netotal|nettotal|الإجمالي|الاجمالي|المجموع|ضريبة|الخصم)/.test(lead)){skip++;return;}
+    var qty=poImpNum(g('qty')),up=poImpNum(g('unitPrice')),tot=poImpNum(g('total'));
+    if(!up&&tot&&qty)up=tot/qty;
+    if(!qty&&!up&&!tot){skip++;return;}
+    if(!qty&&m.qty==null)qty=1;
+    out.push({partNum:part,desc:desc||part,vendor:String(g('vendor')||'').trim(),qty:qty,unitPrice:Math.round(up*100)/100});
+  });
+  return {lines:out,sheet:best.sheet,row:best.row,guess:!!best.guess,skipped:skip,map:m};
+}
+function poImpApply(res){
+  if(!res.lines.length){
+    showToast('⚠ No PO lines found. Use columns: Part Number, Description, Vendor, Qty, Unit Price (⬇ Template).');setTimeout(hideToast,6000);return;
+  }
+  /* drop empty starter lines first */
+  [].slice.call(document.querySelectorAll('#po-lines tr')).forEach(function(tr){
+    var v=function(c){var e=tr.querySelector(c);return e?String(e.value||'').trim():'';};
+    if(!v('.po-part')&&!v('.po-desc')&&!v('.po-qty')&&!v('.po-uprice'))tr.remove();
+  });
+  res.lines.forEach(function(l){addPOLine(l);});
+  calcPO();
+  showToast('✅ Imported '+res.lines.length+' line(s)'+(res.sheet?' from "'+res.sheet+'"':'')+(res.guess?' (no header found: read as Part, Description, Qty, Unit Price)':'')+(res.skipped?' · '+res.skipped+' total/heading row(s) skipped':''));
+  setTimeout(hideToast,5000);
+}
+function handlePOLinesExcelFile(e){
+  var file=e.target.files[0];if(!file)return;e.target.value='';
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var buf=ev.target.result;
+    try{
+      if(typeof XLSX!=='undefined'){
+        var wb=XLSX.read(buf,{type:'array',cellDates:false});
+        var sheets=wb.SheetNames.map(function(n){return {name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true})};});
+        poImpApply(poImpRows(sheets));
+      }else if(window.parent&&window.parent!==window){
+        /* Excel library not loaded in the app: let the portal parse the first sheet */
+        var done=false,h=function(m){if(m.data&&m.data.__zeina_excel_parsed){done=true;window.removeEventListener('message',h);poImpApply(poImpRows([{name:'',rows:m.data.rows||[]}]));}};
+        window.addEventListener('message',h);
+        window.parent.postMessage({__zeina_excel_parse:true,buf:buf},'*');
+        setTimeout(function(){if(!done){window.removeEventListener('message',h);showToast('⚠ Could not read the Excel file (Excel library not loaded). Check the internet connection and try again.');setTimeout(hideToast,5000);}},6000);
+      }else{showToast('⚠ Excel library not loaded. Check the internet connection and try again.');setTimeout(hideToast,5000);}
+    }catch(err){console.error('PO Excel import error:',err);showToast('⚠ Could not read file: '+err.message);setTimeout(hideToast,5000);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+function downloadPOTemplate(){
+  var rows=[['Part Number','Description','Vendor','Qty','Unit Price'],
+    ['C9200L-24P-4G-A','Access Switch - 24-Port PoE','Cisco',30,4500],
+    ['AP-615','Wi-Fi 6E Access Point','HPE Aruba',150,1250.5]];
+  if(typeof XLSX!=='undefined'){
+    var ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:20},{wch:42},{wch:18},{wch:8},{wch:12}];
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'PO Lines');
+    var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    pmSaveBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'PO_Import_Template.xlsx');
+  }else{
+    var csv=rows.map(function(r){return r.map(function(c){c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\n');
+    pmSaveBlob(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'PO_Import_Template.csv');
+  }
+}
+</script>
+<script id="pm23-js">
+/* v23: Project progress = the same number as the Project Progress Report
+   (average installed % of the Tender/PO BOM items, from the daily reports).
+   Falls back to the old weighted-task value when a project has no BOM yet. */
+(function(){
+  if(typeof getProjectImplementation!=='function')return;
+  var base=getProjectImplementation,busy=false;
+  window._pmBaseImplementation=base;
+  getProjectImplementation=function(projId,projRef,budget){
+    var r=base.apply(this,arguments);
+    if(busy)return r;
+    var p=(DB.projects||[]).find(function(x){return String(x.id)===String(projId);});
+    if(!p||typeof pxMainLines!=='function'||typeof pxInstalled!=='function'||typeof pxReports!=='function')return r;
+    busy=true;
+    try{
+      var lines=pxMainLines(p)||[];
+      if(lines.length){
+        var reps=pxReports(p),sum=0,done=0;
+        lines.forEach(function(x){
+          var l=x.l||x,q=pxNum(l.qty),inst=pxInstalled(p,l,reps)||0;
+          var f=q>0?Math.min(1,inst/q):0;sum+=f;if(f>=1)done++;
+        });
+        r.overall=sum/lines.length;
+        r.detail='Avg installed of '+lines.length+' BOM item'+(lines.length!==1?'s':'')+' · '+done+' completed';
+        r.source='bom';
+      }
+    }catch(e){console.warn('progress calc',e);}
+    finally{busy=false;}
+    return r;
+  };
+  try{ if(DB&&DB.projects&&DB.projects.length){ refreshDash(); renderProjects(); } }catch(e){}
 })();
 </script>
 <script>
