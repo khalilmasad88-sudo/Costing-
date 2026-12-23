@@ -1752,6 +1752,8 @@ function init(){
   });
   migratePipelineQuotationIds();
 
+  try{purgeDoneTasks();}catch(e){console.warn('Task clean-up',e);}
+
   // Don't auto-open quotations on startup
 }
 
@@ -1980,8 +1982,25 @@ function _snapObj(obj,prefix,depth,out){
 }
 function _fieldMerge(l,r,b){
   var out=Object.assign({},r);
-  Object.keys(l).forEach(function(k){if(_j(l[k])!==_j(b[k]))out[k]=l[k];});
+  Object.keys(l).forEach(function(k){
+    if(_j(l[k])===_j(b[k]))return;
+    out[k]=(k==='tasks'&&_isIdArr(l[k])&&_isIdArr(r[k]))?_mergeTasks(l[k],r[k],_isIdArr(b[k])?b[k]:[]):l[k];
+  });
   Object.keys(b).forEach(function(k){if(!(k in l)&&_j(r[k])===_j(b[k]))delete out[k];});
+  return out;
+}
+// Quotation tasks are merged task by task, so two people changing different tasks both keep their work
+function _mergeTasks(l,r,b){
+  var find=function(arr,id){return arr.find(function(x){return String(x.id)===String(id);});};
+  var out=[];
+  l.forEach(function(t){
+    var rt=find(r,t.id),bj=_j(find(b,t.id)),changed=_j(t)!==bj;
+    if(rt)out.push(changed?t:rt);
+    else if(changed)out.push(t);              // new or edited here; otherwise deleted remotely
+  });
+  r.forEach(function(t){
+    if(!find(l,t.id)&&_j(t)!==_j(find(b,t.id)))out.push(t); // new or edited remotely; otherwise deleted here
+  });
   return out;
 }
 function _threeWay(localArr,remoteArr,p){
@@ -2212,6 +2231,7 @@ async function restoreLatestFromSupabase(){
     }
   }catch(err){console.error('Restore error:',err);}
   finally{_syncBusy=false;}
+  try{purgeDoneTasks();}catch(e){console.warn('Task clean-up',e);}
 }
 // Poll every 20s (and when the tab becomes visible) so users see each other's work
 setInterval(function(){ if(document.visibilityState==='visible'&&sbReady()&&_syncBase&&!backupTimeoutPending())restoreLatestFromSupabase(); },20000);
@@ -3475,13 +3495,47 @@ function renderTasksPage(id){
      <td style="white-space:nowrap;${od?'color:var(--red);font-weight:700':''}">${esc(t.due||'—')}</td>
      <td style="color:${pc[t.priority]||'inherit'};font-weight:600">${esc(t.priority||'')}</td>
      <td><select onchange="setTaskFromPage(${q.id},${t.id},this.value,'${id}')">${['To Do','In Progress','Done'].map(x=>`<option ${t.status===x?'selected':''}>${x}</option>`).join('')}</select></td>
-     <td>${_taskAckCell(q,t,!team&&_isMyTask(t)||team&&_isMyTask(t))}</td><td class="muted" style="font-size:11px">${esc(t.doneAt||'')}</td></tr>`;}).join('')+'</tbody></table></div>';
+     <td>${_taskAckCell(q,t,!team&&_isMyTask(t)||team&&_isMyTask(t))}</td><td class="muted" style="font-size:11px">${_taskDoneCell(t)}</td></tr>`;}).join('')+'</tbody></table></div>';
 }
 function setTaskFromPage(qid,tid,status,page){
   const q=(S.quotations||[]).find(x=>x.id==qid);if(!q)return;const t=(q.tasks||[]).find(x=>x.id==tid);if(!t)return;
   t.status=status;t.doneAt=status==='Done'?new Date().toISOString().slice(0,10):'';
   save();renderTasksPage(page);
 }
+
+// ── Auto-delete completed tasks ──
+// A task marked Done is kept for TASK_KEEP_DAYS full days after its completion date, then deleted.
+// Done tasks without a valid completion date start their week the first time they are seen here.
+const TASK_KEEP_DAYS=7;
+function _taskDeleteAfter(t){
+  const ms=t.status==='Done'&&/^\d{4}-\d{2}-\d{2}$/.test(t.doneAt||'')?Date.parse(t.doneAt):NaN;
+  return isNaN(ms)?'':new Date(ms+TASK_KEEP_DAYS*864e5).toISOString().slice(0,10);
+}
+function _taskDoneCell(t){
+  const d=_taskDeleteAfter(t);
+  return esc(t.doneAt||'')+(d?'<div style="font-size:10px;opacity:.8;white-space:nowrap">auto-deletes after '+d+'</div>':'');
+}
+function purgeDoneTasks(){
+  if(sbReady()&&!_syncBase)return; // wait until the shared data has been loaded
+  const today=new Date().toISOString().slice(0,10);let changed=false;
+  (S.quotations||[]).forEach(q=>{
+    if(!Array.isArray(q.tasks)||!q.tasks.length)return;
+    q.tasks.forEach(t=>{if(t.status==='Done'&&!_taskDeleteAfter(t)){t.doneAt=today;changed=true;}});
+    const keep=q.tasks.filter(t=>t.status!=='Done'||today<=_taskDeleteAfter(t));
+    if(keep.length!==q.tasks.length){q.tasks=keep;changed=true;}
+  });
+  if(!changed)return;
+  save();
+  const typing=el=>el&&el.contains(document.activeElement)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName);
+  ['mytasks','teamtasks'].forEach(id=>{
+    const pg=document.getElementById('page-'+id);
+    if(pg&&pg.classList.contains('active')&&!typing(pg))renderTasksPage(id);
+  });
+  const ql=document.getElementById('qt-list');
+  if(ql&&getQ()&&!typing(ql))renderQTasks();
+  try{renderDashTeamKPI();}catch(e){}
+}
+setInterval(purgeDoneTasks,3600000); // for pages left open for days
 
 // ── Quotation Tasks ──
 function renderQTasks(){
@@ -3510,7 +3564,7 @@ function renderQTasks(){
         <td style="color:${pc[t.priority]||'inherit'};font-weight:600">${esc(t.priority||'')}</td>
         <td><select ${locked?'disabled':''} onchange="setQTask(${t.id},'status',this.value)">${['To Do','In Progress','Done'].map(x=>`<option ${t.status===x?'selected':''}>${x}</option>`).join('')}</select></td>
         <td>${_taskAckCell(q,t,_isMyTask(t))}</td>
-        <td class="muted" style="font-size:11px;white-space:nowrap">${esc(t.doneAt||'')}</td>
+        <td class="muted" style="font-size:11px;white-space:nowrap">${_taskDoneCell(t)}</td>
         <td><button class="del-btn" ${locked?'disabled':''} onclick="deleteQTask(${t.id})">✕</button></td></tr>`;
     }).join('')+'</tbody></table>';
 }
@@ -6654,6 +6708,7 @@ function renderCostingTab(){
   }).join('');
   const totalCost=qCostTotal(q);
   document.getElementById('costing-totals').innerHTML=`<div class="total-item"><div class="total-label">Total Cost (excl. VAT)</div><div class="total-value tv-red">${fmt(totalCost)}</div></div><div class="total-item"><div class="total-label">Items</div><div class="total-value" style="color:var(--muted)">${q.items.length}</div></div>`;
+  restoreExpandedSubItems(); // every re-render keeps the items the user expanded open
 }
 
 // Pricing Tab
