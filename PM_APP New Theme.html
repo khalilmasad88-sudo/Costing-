@@ -13443,7 +13443,7 @@ function pxBOMHTML(p,q){
     var total=0;
     var rows=lines.map(function(l,i){
       var ext=parseFloat(l.extPrice)||pxNum(l.qty)*pxNum(l.unitPrice)||0;total+=ext;
-      var qty=pxNum(l.qty),info=pmStageInfo(p,l,reps),done=info.Installation?info.Installation.qty:0,poi=info.po?info.po.qty:0;
+      var qty=pxNum(l.qty),info=pmStageInfo(p,l,reps),done=pmInstalledQty(p,l,reps),poi=info.po?info.po.qty:0;
       var ir=inv.rows.find(function(r){return pxMatch(r,l);});var rec=ir?ir.received:0;
       var pct=pmItemPct(p,l,reps,info),rp=qty>0?Math.min(1,rec/qty):0;
       var st=done>qty&&qty>0?'Check Qty':pct>=1?'Completed':(rec>0||done>0||pct>0)?'In Progress':'Not Started';
@@ -13463,13 +13463,13 @@ function pxBOMHTML(p,q){
       '<button class="btn btn-danger btn-sm" onclick="projBOMDelete('+b.id+')">🗑 Delete</button></div></div>';
     if(!vis.length){h+='<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px">'+(lines.length?'No items match the filter.':'No items')+'</div></div>';return h;}
     h+='<table class="px-t"><thead><tr><th class="c">#</th><th>Part No.</th><th>Description</th><th class="c">Unit</th><th class="n">Qty</th><th class="n">Unit Price</th><th class="n">Total</th>'+
-      '<th class="n">PO issued</th><th class="n">Received</th><th class="n">Installed</th><th class="n">Balance</th><th title="Weighted by the project\'s Implementation % Weights">Installed %</th><th>Status</th></tr></thead><tbody>';
+      '<th class="n">PO issued</th><th class="n">Received</th><th class="n" title="Daily-report tasks marked Done (Installation / Configuration / Handing Over) or Handing Over">Installed / Delivered</th><th class="n">Balance</th><th title="Weighted by the project\'s Implementation % Weights">Installed %</th><th>Status</th></tr></thead><tbody>';
     vis.forEach(function(r){
       h+='<tr><td class="c" style="color:var(--muted)">'+(r.i+1)+'</td><td class="mono">'+pxE(r.l.partNum||'—')+'</td><td class="d">'+pxE(r.l.desc||'—')+'</td>'+
         '<td class="c">'+pxE(r.l.unit||'—')+'</td><td class="n k">'+pxQ(r.qty)+'</td><td class="n">'+fmt(r.l.unitPrice||0)+'</td><td class="n k">'+fmt(r.ext)+'</td>'+
         '<td class="n '+(r.poi>0?'px-pos':'px-zero')+'" title="PO Issue tasks in daily reports">'+pxQ(r.poi)+'</td>'+
         '<td class="n '+(r.rec>0?'px-pos':'px-zero')+'" title="From delivered POs (Inventory)">'+pxQ(r.rec)+'</td>'+
-        '<td class="n k '+(r.done>0?'px-pos':'px-zero')+'" title="From daily reports">'+pxQ(r.done)+'</td>'+
+        '<td class="n k '+(r.done>0?'px-pos':'px-zero')+'" title="Daily-report tasks marked Done or Handing Over">'+pxQ(r.done)+'</td>'+
         '<td class="n k '+(r.bal<0?'px-neg':r.bal>0?'px-warn':'px-pos')+'">'+pxQ(r.bal)+'</td>'+
         '<td title="'+pxE(r.tip)+'">'+pxBar(r.pct)+'</td><td><span class="px-pill '+pxStatusCls(r.st)+'">'+r.st+'</span></td></tr>';
     });
@@ -13792,13 +13792,13 @@ function exportBOMPDF(){
     var total=0,rows='';
     (b.lines||[]).filter(function(l){return l&&(l.desc||l.partNum);}).forEach(function(l,i){
       var ext=parseFloat(l.extPrice)||pxNum(l.qty)*pxNum(l.unitPrice)||0;total+=ext;
-      var qty=pxNum(l.qty),info=pmStageInfo(p,l,reps),done=info.Installation?info.Installation.qty:0,poi=info.po?info.po.qty:0,ir=inv.rows.find(function(r){return pxMatch(r,l);}),rec=ir?ir.received:0;
+      var qty=pxNum(l.qty),info=pmStageInfo(p,l,reps),done=pmInstalledQty(p,l,reps),poi=info.po?info.po.qty:0,ir=inv.rows.find(function(r){return pxMatch(r,l);}),rec=ir?ir.received:0;
       var pct=pmItemPct(p,l,reps,info),st=done>qty&&qty>0?'Check Qty':pct>=1?'Completed':(rec>0||done>0||pct>0)?'In Progress':'Not Started';
       rows+='<tr><td class="c">'+(i+1)+'</td><td style="font-family:Consolas,monospace;font-size:10px">'+pxE(l.partNum||'—')+'</td><td class="it">'+pxE(l.desc||'—')+'</td><td class="c">'+pxE(l.unit||'—')+'</td>'+
         '<td class="n">'+pxQ(qty)+'</td><td class="n">'+fmt(l.unitPrice||0)+'</td><td class="n">'+fmt(ext)+'</td><td class="n">'+pxQ(poi)+'</td><td class="n">'+pxQ(rec)+'</td><td class="n">'+pxQ(done)+'</td><td class="n">'+pxQ(qty-done)+'</td><td>'+pprDB(pct)+'</td><td>'+pprPill(st)+'</td></tr>';
     });
     inner+='<div class="ppr-sec" style="margin-top:6px">'+pxE(b.num||'BOQ')+(b.rev?' '+pxE(b.rev):'')+' <small>'+pxE(b.scope||b.title||'')+' · '+SAR(total)+'</small></div>'+
-      '<table class="ppr-tbl" style="margin-bottom:16px"><thead><tr><th class="c">#</th><th>Part No.</th><th>Description</th><th class="c">Unit</th><th class="n">Qty</th><th class="n">Unit Price</th><th class="n">Total</th><th class="n">PO issued</th><th class="n">Received</th><th class="n">Installed</th><th class="n">Balance</th><th>Installed %</th><th>Status</th></tr></thead><tbody>'+rows+
+      '<table class="ppr-tbl" style="margin-bottom:16px"><thead><tr><th class="c">#</th><th>Part No.</th><th>Description</th><th class="c">Unit</th><th class="n">Qty</th><th class="n">Unit Price</th><th class="n">Total</th><th class="n">PO issued</th><th class="n">Received</th><th class="n">Installed / Delivered</th><th class="n">Balance</th><th>Installed %</th><th>Status</th></tr></thead><tbody>'+rows+
       '</tbody><tfoot><tr><td colspan="6">TOTAL</td><td class="n">'+fmt(total)+'</td><td colspan="6"></td></tr></tfoot></table>';
   });
   pxPDF(pxDocShell('TENDER/PO BILL OF MATERIAL',pxE((p.ref||'')+' — '+(p.name||'')),inner),('Tender-PO-BOM_'+(p.ref||'Project')).replace(/[^\w.-]+/g,'_'));
@@ -15001,6 +15001,27 @@ openCreateDN=(function(old){return function(boqId){
   var btn=document.querySelector('#modal-create-dn .modal-footer .btn-primary');if(btn&&btn.textContent.indexOf('Save Changes')!==-1)btn.textContent='💾 Save';
   return r;
 };})(openCreateDN);
+</script>
+<script id="pm25-js">
+/* PM 25: "Installed / Delivered" qty = daily-report tasks of the item that are marked Done
+   (Installation, Configuration or Handing Over stage, or no stage) or are Handing Over tasks.
+   Each stage is summed on its own and the item takes the largest stage total, so the same units
+   reported again at a later stage are not counted twice. A Done task with no qty counts the full item qty.
+   Done on PO Issue / Delivery / Cabling does not count as installed (those feed PO issued, Received
+   and the weighted Installed %). */
+function pmInstalledQty(p,l,reps){
+  var key=pxKey(l.desc);if(!key)return 0;
+  var q=pxNum(l.qty),tot={Installation:0,Configuration:0,'Handing Over':0};
+  (reps||pxReports(p)).forEach(function(r){(r.tasks||[]).forEach(function(t){
+    if(pxKey(t.sowItem)!==key)return;
+    var k=pmStageOf(t);if(!(k in tot))return;
+    if(!(t.done||k==='Handing Over'))return;
+    var n=pxNum(t.qty);if(!(n>0)&&t.done)n=q;
+    tot[k]+=n;
+  });});
+  return Math.max(tot.Installation,tot.Configuration,tot['Handing Over']);
+}
+function pxInstalled(p,l,reps){return pmInstalledQty(p,l,reps);}
 </script>
 <script>
 /* Command Center theme: Day/Night toggle (remembers choice, follows device by default) */
