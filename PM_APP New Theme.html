@@ -2531,6 +2531,7 @@ textarea{resize:vertical;min-height:68px}
   <div id="dn-view-content"></div>
   <div class="modal-footer">
     <button class="btn btn-secondary" onclick="closeModal('modal-dn-view')">Close</button>
+    <button class="btn btn-secondary" onclick="dnEditFromView()">✏ Edit</button>
     <button class="btn btn-secondary" onclick="printDoc('dn-view-content')">🖨 Print</button>
     <button class="btn btn-pdf" onclick="exportPDF('dn-view-content')">⬇ Download PDF</button>
   </div>
@@ -12393,6 +12394,7 @@ function renderDeliveryNotes(){
       '<td>'+(dn.receivedBy||'—')+'</td>'+
       '<td style="white-space:nowrap;display:flex;gap:4px">'+
         '<button class="btn btn-secondary btn-sm" onclick="viewDN('+dn.id+')">View</button>'+
+        '<button class="btn btn-secondary btn-sm" onclick="openEditDN('+dn.id+')">✏ Edit</button>'+
         '<button class="btn btn-danger btn-sm" onclick="deleteDN('+dn.id+')">✕</button>'+
       '</td></tr>';
   });
@@ -12860,6 +12862,7 @@ function dnLoadFromBOQ(){
     var deliveredQty=0;
     DB.deliveryNotes&&DB.deliveryNotes.forEach(function(d){
       if(d.projRef!==(document.getElementById('dn-create-proj').value||'')) return;
+      if(_dnEditId!=null&&String(d.id)===String(_dnEditId)) return;
       (d.items||[]).forEach(function(it){
         if((it.partNum||it.desc)===(l.partNum||l.desc)) deliveredQty+=parseFloat(it.qty||0);
       });
@@ -13013,6 +13016,23 @@ function saveDN(){
   if(!items.length){showToast('⚠ Enter quantity for at least one item');return;}
   if(!DB.deliveryNotes) DB.deliveryNotes=[];
   var p=DB.projects.find(function(x){return x.ref===projRef;});
+  var _bs=document.getElementById('dn-create-boq'),_boqId=_bs&&_bs.value?parseInt(_bs.value):null;
+  if(_dnEditId!=null){
+    var ed=DB.deliveryNotes.find(function(x){return String(x.id)===String(_dnEditId);});
+    if(ed){
+      ed.projRef=projRef;ed.projName=p?p.name:ed.projName;ed.client=p?p.client:ed.client;
+      ed.date=document.getElementById('dn-create-date').value;
+      ed.deliveredBy=document.getElementById('dn-create-delivered-by').value;
+      ed.receivedBy=document.getElementById('dn-create-received-by').value;
+      ed.location=document.getElementById('dn-create-location').value;
+      ed.vehicle=document.getElementById('dn-create-vehicle').value;
+      ed.notes=document.getElementById('dn-create-notes').value;
+      ed.items=items;if(_boqId)ed.boqId=_boqId;ed.editedAt=today();ed.editedBy=getSubmittedBy();
+      _dnEditId=null;saveToGitHub();closeModal('modal-create-dn');renderDeliveryNotes();
+      showToast('✓ Delivery Note '+ed.num+' updated.');setTimeout(hideToast,2500);return;
+    }
+    _dnEditId=null;
+  }
   var seqMax=DB.deliveryNotes.reduce(function(a,d){return Math.max(a,d.seqNum||0);},0)+1;
   var cfg=getNumCfg('dn');
   var dnNum=cfg.prefix+cfg.sep+String(seqMax).padStart(cfg.pad,'0');
@@ -13025,7 +13045,7 @@ function saveDN(){
     location:document.getElementById('dn-create-location').value,
     vehicle:document.getElementById('dn-create-vehicle').value,
     notes:document.getElementById('dn-create-notes').value,
-    items:items
+    items:items,boqId:_boqId
   });
   saveToGitHub();
   closeModal('modal-create-dn');
@@ -13423,11 +13443,11 @@ function pxBOMHTML(p,q){
     var total=0;
     var rows=lines.map(function(l,i){
       var ext=parseFloat(l.extPrice)||pxNum(l.qty)*pxNum(l.unitPrice)||0;total+=ext;
-      var qty=pxNum(l.qty),done=pxInstalled(p,l,reps);
+      var qty=pxNum(l.qty),info=pmStageInfo(p,l,reps),done=info.Installation?info.Installation.qty:0,poi=info.po?info.po.qty:0;
       var ir=inv.rows.find(function(r){return pxMatch(r,l);});var rec=ir?ir.received:0;
-      var pct=qty>0?Math.min(1,done/qty):0,rp=qty>0?Math.min(1,rec/qty):0;
-      var st=done>qty&&qty>0?'Check Qty':pct>=1?'Completed':(rec>0||done>0)?'In Progress':'Not Started';
-      return {i:i,l:l,ext:ext,qty:qty,done:done,rec:rec,pct:pct,rp:rp,st:st,bal:qty-done};
+      var pct=pmItemPct(p,l,reps,info),rp=qty>0?Math.min(1,rec/qty):0;
+      var st=done>qty&&qty>0?'Check Qty':pct>=1?'Completed':(rec>0||done>0||pct>0)?'In Progress':'Not Started';
+      return {i:i,l:l,ext:ext,qty:qty,done:done,poi:poi,rec:rec,pct:pct,rp:rp,st:st,bal:qty-done,tip:pmStageTitle(p,l,info)};
     });
     if((!b.boqType||b.boqType==='Main')&&!b.siteId||boqs.length===1){
       rows.forEach(function(r){stat[r.st]=(stat[r.st]||0)+1;doneSum+=r.pct;recSum+=r.rp;cnt++;});grand+=total;
@@ -13443,23 +13463,24 @@ function pxBOMHTML(p,q){
       '<button class="btn btn-danger btn-sm" onclick="projBOMDelete('+b.id+')">🗑 Delete</button></div></div>';
     if(!vis.length){h+='<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px">'+(lines.length?'No items match the filter.':'No items')+'</div></div>';return h;}
     h+='<table class="px-t"><thead><tr><th class="c">#</th><th>Part No.</th><th>Description</th><th class="c">Unit</th><th class="n">Qty</th><th class="n">Unit Price</th><th class="n">Total</th>'+
-      '<th class="n">Received</th><th class="n">Installed</th><th class="n">Balance</th><th>Installed %</th><th>Status</th></tr></thead><tbody>';
+      '<th class="n">PO issued</th><th class="n">Received</th><th class="n">Installed</th><th class="n">Balance</th><th title="Weighted by the project\'s Implementation % Weights">Installed %</th><th>Status</th></tr></thead><tbody>';
     vis.forEach(function(r){
       h+='<tr><td class="c" style="color:var(--muted)">'+(r.i+1)+'</td><td class="mono">'+pxE(r.l.partNum||'—')+'</td><td class="d">'+pxE(r.l.desc||'—')+'</td>'+
         '<td class="c">'+pxE(r.l.unit||'—')+'</td><td class="n k">'+pxQ(r.qty)+'</td><td class="n">'+fmt(r.l.unitPrice||0)+'</td><td class="n k">'+fmt(r.ext)+'</td>'+
+        '<td class="n '+(r.poi>0?'px-pos':'px-zero')+'" title="PO Issue tasks in daily reports">'+pxQ(r.poi)+'</td>'+
         '<td class="n '+(r.rec>0?'px-pos':'px-zero')+'" title="From delivered POs (Inventory)">'+pxQ(r.rec)+'</td>'+
         '<td class="n k '+(r.done>0?'px-pos':'px-zero')+'" title="From daily reports">'+pxQ(r.done)+'</td>'+
         '<td class="n k '+(r.bal<0?'px-neg':r.bal>0?'px-warn':'px-pos')+'">'+pxQ(r.bal)+'</td>'+
-        '<td>'+pxBar(r.pct)+'</td><td><span class="px-pill '+pxStatusCls(r.st)+'">'+r.st+'</span></td></tr>';
+        '<td title="'+pxE(r.tip)+'">'+pxBar(r.pct)+'</td><td><span class="px-pill '+pxStatusCls(r.st)+'">'+r.st+'</span></td></tr>';
     });
-    h+='</tbody><tfoot><tr><td colspan="6">Total</td><td class="n" style="color:var(--accent)">'+fmt(total)+'</td><td colspan="5"></td></tr></tfoot></table></div>';
+    h+='</tbody><tfoot><tr><td colspan="6">Total</td><td class="n" style="color:var(--accent)">'+fmt(total)+'</td><td colspan="6"></td></tr></tfoot></table></div>';
     return h;
   }).join('');
   pxChips([['all','All',cnt],['Completed','Completed',stat.Completed||0],['In Progress','In progress',stat['In Progress']||0],['Not Started','Not started',stat['Not Started']||0],['Check Qty','Check qty',stat['Check Qty']||0]]);
   var k='<div class="px-kpis">'+
     pxKpi('BOM value',SAR(grand),boqs.length+' BOQ'+(boqs.length!==1?'s':'')+' · '+cnt+' main items','var(--accent)')+
     pxKpi('Material received',pxP(cnt?recSum/cnt:0),'From delivered POs','#0e9aa7',cnt?recSum/cnt:0)+
-    pxKpi('Installed progress',pxP(cnt?doneSum/cnt:0),'Average of '+cnt+' items','#10b981',cnt?doneSum/cnt:0)+
+    pxKpi('Installed progress',pxP(cnt?doneSum/cnt:0),'Weighted avg of '+cnt+' items','#10b981',cnt?doneSum/cnt:0)+
     pxKpi('Items completed',(stat.Completed||0)+' / '+cnt,(stat['In Progress']||0)+' in progress','#2e9e5b',cnt?(stat.Completed||0)/cnt:0)+
     pxKpi('Not started',stat['Not Started']||0,(stat['Check Qty']?stat['Check Qty']+' need qty check':'No qty issues'),'#94a3b8')+
   '</div>';
@@ -13644,8 +13665,8 @@ function pprHTML(m){
   var br=pprBrand(),items=m.items||[];
   var n=0,sp=0,sr=0,cC=0,cP=0;
   items.forEach(function(it){
-    it.pct=it.qty>0?Math.min(1,it.done/it.qty):0;it.rp=it.qty>0?Math.min(1,it.received/it.qty):0;it.bal=it.qty-it.done;
-    it.st=it.done>it.qty&&it.qty>0?'Check Qty':it.pct>=1?'Completed':(it.done>0||it.received>0)?'In Progress':'Not Started';
+    it.pct=it.wpct!=null?it.wpct:(it.qty>0?Math.min(1,it.done/it.qty):0);it.rp=it.qty>0?Math.min(1,it.received/it.qty):0;it.bal=it.qty-it.done;
+    it.st=it.done>it.qty&&it.qty>0?'Check Qty':it.pct>=1?'Completed':(it.done>0||it.received>0||it.pct>0)?'In Progress':'Not Started';
     n++;sp+=it.pct;sr+=it.rp;if(it.st==='Completed')cC++;if(it.st==='In Progress')cP++;
   });
   var overall=n?sp/n:(m.fallback||0),recv=n?sr/n:0;
@@ -13771,14 +13792,14 @@ function exportBOMPDF(){
     var total=0,rows='';
     (b.lines||[]).filter(function(l){return l&&(l.desc||l.partNum);}).forEach(function(l,i){
       var ext=parseFloat(l.extPrice)||pxNum(l.qty)*pxNum(l.unitPrice)||0;total+=ext;
-      var qty=pxNum(l.qty),done=pxInstalled(p,l,reps),ir=inv.rows.find(function(r){return pxMatch(r,l);}),rec=ir?ir.received:0;
-      var pct=qty>0?Math.min(1,done/qty):0,st=done>qty&&qty>0?'Check Qty':pct>=1?'Completed':(rec>0||done>0)?'In Progress':'Not Started';
+      var qty=pxNum(l.qty),info=pmStageInfo(p,l,reps),done=info.Installation?info.Installation.qty:0,poi=info.po?info.po.qty:0,ir=inv.rows.find(function(r){return pxMatch(r,l);}),rec=ir?ir.received:0;
+      var pct=pmItemPct(p,l,reps,info),st=done>qty&&qty>0?'Check Qty':pct>=1?'Completed':(rec>0||done>0||pct>0)?'In Progress':'Not Started';
       rows+='<tr><td class="c">'+(i+1)+'</td><td style="font-family:Consolas,monospace;font-size:10px">'+pxE(l.partNum||'—')+'</td><td class="it">'+pxE(l.desc||'—')+'</td><td class="c">'+pxE(l.unit||'—')+'</td>'+
-        '<td class="n">'+pxQ(qty)+'</td><td class="n">'+fmt(l.unitPrice||0)+'</td><td class="n">'+fmt(ext)+'</td><td class="n">'+pxQ(rec)+'</td><td class="n">'+pxQ(done)+'</td><td class="n">'+pxQ(qty-done)+'</td><td>'+pprDB(pct)+'</td><td>'+pprPill(st)+'</td></tr>';
+        '<td class="n">'+pxQ(qty)+'</td><td class="n">'+fmt(l.unitPrice||0)+'</td><td class="n">'+fmt(ext)+'</td><td class="n">'+pxQ(poi)+'</td><td class="n">'+pxQ(rec)+'</td><td class="n">'+pxQ(done)+'</td><td class="n">'+pxQ(qty-done)+'</td><td>'+pprDB(pct)+'</td><td>'+pprPill(st)+'</td></tr>';
     });
     inner+='<div class="ppr-sec" style="margin-top:6px">'+pxE(b.num||'BOQ')+(b.rev?' '+pxE(b.rev):'')+' <small>'+pxE(b.scope||b.title||'')+' · '+SAR(total)+'</small></div>'+
-      '<table class="ppr-tbl" style="margin-bottom:16px"><thead><tr><th class="c">#</th><th>Part No.</th><th>Description</th><th class="c">Unit</th><th class="n">Qty</th><th class="n">Unit Price</th><th class="n">Total</th><th class="n">Received</th><th class="n">Installed</th><th class="n">Balance</th><th>Installed %</th><th>Status</th></tr></thead><tbody>'+rows+
-      '</tbody><tfoot><tr><td colspan="6">TOTAL</td><td class="n">'+fmt(total)+'</td><td colspan="5"></td></tr></tfoot></table>';
+      '<table class="ppr-tbl" style="margin-bottom:16px"><thead><tr><th class="c">#</th><th>Part No.</th><th>Description</th><th class="c">Unit</th><th class="n">Qty</th><th class="n">Unit Price</th><th class="n">Total</th><th class="n">PO issued</th><th class="n">Received</th><th class="n">Installed</th><th class="n">Balance</th><th>Installed %</th><th>Status</th></tr></thead><tbody>'+rows+
+      '</tbody><tfoot><tr><td colspan="6">TOTAL</td><td class="n">'+fmt(total)+'</td><td colspan="6"></td></tr></tfoot></table>';
   });
   pxPDF(pxDocShell('TENDER/PO BILL OF MATERIAL',pxE((p.ref||'')+' — '+(p.name||'')),inner),('Tender-PO-BOM_'+(p.ref||'Project')).replace(/[^\w.-]+/g,'_'));
 }
@@ -13930,8 +13951,8 @@ function pprHTML(m){
   var br=pprBrand(),items=m.items||[];
   var n=0,sp=0,sr=0,cC=0,cP=0,cN=0;
   items.forEach(function(it){
-    it.pct=it.qty>0?Math.min(1,it.done/it.qty):0;it.rp=it.qty>0?Math.min(1,it.received/it.qty):0;it.bal=it.qty-it.done;
-    it.st=it.done>it.qty&&it.qty>0?'Check Qty':it.pct>=1?'Completed':(it.done>0||it.received>0)?'In Progress':'Not Started';
+    it.pct=it.wpct!=null?it.wpct:(it.qty>0?Math.min(1,it.done/it.qty):0);it.rp=it.qty>0?Math.min(1,it.received/it.qty):0;it.bal=it.qty-it.done;
+    it.st=it.done>it.qty&&it.qty>0?'Check Qty':it.pct>=1?'Completed':(it.done>0||it.received>0||it.pct>0)?'In Progress':'Not Started';
     n++;sp+=it.pct;sr+=it.rp;if(it.st==='Completed')cC++;else if(it.st==='In Progress')cP++;else if(it.st==='Not Started')cN++;
   });
   var overall=n?sp/n:(m.fallback||0),recv=n?sr/n:0;
@@ -14857,6 +14878,129 @@ function downloadPOTemplate(){
   };
   try{ if(DB&&DB.projects&&DB.projects.length){ refreshDash(); renderProjects(); } }catch(e){}
 })();
+</script>
+<script id="pm24-js">
+/* PM 24
+   1) Delivery notes can be edited.
+   2) Tender/PO BOM: "PO issued" column = qty of daily-report tasks of type "PO Issue" for the item.
+   3) Item "Installed %" = weighted progress by the project's Implementation % Weights:
+      for each stage (PO Issue, Delivery, Cabling, Installation, Configuration, Handing Over)
+      stage share = min(1, stage qty reported / item qty) (a task ticked Done = stage complete),
+      item % = Σ weight × share / Σ weights. Overall (dashboard, cards, report) = average of items. */
+var PM_STAGE_TYPES={po:['po issue','po','poissue'],Delivery:['delivery'],Cabling:['cabling'],Installation:['installation',''],Configuration:['configuration'],'Handing Over':['handing over','handover','handingover']};
+function pmStageOf(t){
+  var d=String(t.desc||'').toLowerCase().trim();
+  for(var k in PM_STAGE_TYPES)if(PM_STAGE_TYPES[k].indexOf(d)!==-1)return k;
+  return null;
+}
+function pmStageInfo(p,l,reps){
+  var key=pxKey(l.desc),out={};if(!key)return out;
+  (reps||pxReports(p)).forEach(function(r){(r.tasks||[]).forEach(function(t){
+    if(pxKey(t.sowItem)!==key)return;
+    var k=pmStageOf(t);if(!k)return;
+    var o=out[k]||(out[k]={qty:0,done:false});o.qty+=pxNum(t.qty);if(t.done)o.done=true;
+  });});
+  /* Delivery stage also counts delivery notes of this project (the larger of the two, never both) */
+  var dq=0;(DB.deliveryNotes||[]).forEach(function(d){if(d.projRef!==p.ref||(typeof pxSameCo==='function'&&!pxSameCo(d,p)))return;
+    (d.items||[]).forEach(function(it){if(pxKey(it.desc)===key||(l.partNum&&it.partNum===l.partNum))dq+=pxNum(it.qty);});});
+  if(dq>0){var o=out.Delivery||(out.Delivery={qty:0,done:false});o.qty=Math.max(o.qty,dq);}
+  return out;
+}
+/* Installed qty = Installation tasks (and tasks with no type) only */
+function pxInstalled(p,l,reps){var s=pmStageInfo(p,l,reps).Installation;return s?s.qty:0;}
+function pmPOIssued(p,l,reps){var s=pmStageInfo(p,l,reps).po;return s?s.qty:0;}
+function pmItemPct(p,l,reps,info){
+  var w=(typeof getImplWeights==='function'?getImplWeights(p):null)||{po:20,Cabling:20,Delivery:20,Installation:20,Configuration:10,'Handing Over':10};
+  var q=pxNum(l.qty),s=info||pmStageInfo(p,l,reps),tw=0,sum=0;
+  Object.keys(w).forEach(function(k){
+    var wt=parseFloat(w[k])||0;if(wt<=0||!PM_STAGE_TYPES[k])return;tw+=wt;
+    var st=s[k];if(!st)return;
+    var f=st.done?1:(q>0?Math.min(1,st.qty/q):0);sum+=wt*f;
+  });
+  return tw>0?Math.min(1,sum/tw):0;
+}
+function pmStageTitle(p,l,info){
+  var w=getImplWeights(p),q=pxNum(l.qty),names={po:'PO Issue'};
+  return Object.keys(w).filter(function(k){return (parseFloat(w[k])||0)>0&&PM_STAGE_TYPES[k];}).map(function(k){
+    var st=info[k],f=st?(st.done?1:(q>0?Math.min(1,st.qty/q):0)):0;
+    return (names[k]||k)+' '+w[k]+'%: '+Math.round(f*100)+'%';}).join(' · ');
+}
+/* report model carries the weighted % per item */
+pprModel=(function(old){return function(p){
+  var m=old(p);
+  try{
+    var lines=pxMainLines(p),reps=pxReports(p);
+    (m.items||[]).forEach(function(it,i){var x=lines[i];if(x&&x.l){it.wpct=pmItemPct(p,x.l,reps);it.poi=pmPOIssued(p,x.l,reps);}});
+  }catch(e){console.warn(e);}
+  return m;
+};})(pprModel);
+/* overall progress everywhere = average weighted item % */
+(function(){
+  var cur=getProjectImplementation;
+  getProjectImplementation=function(projId,projRef,budget){
+    var r=cur.apply(this,arguments);
+    if(r&&r.source==='bom'){
+      try{
+        var p=(DB.projects||[]).find(function(x){return String(x.id)===String(projId);});
+        var lines=pxMainLines(p),reps=pxReports(p),sum=0,done=0;
+        lines.forEach(function(x){var f=pmItemPct(p,x.l,reps);sum+=f;if(f>=1)done++;});
+        if(lines.length){r.overall=sum/lines.length;r.detail='Avg weighted progress of '+lines.length+' BOM item'+(lines.length!==1?'s':'')+' · '+done+' completed';}
+      }catch(e){console.warn(e);}
+    }
+    return r;
+  };
+})();
+
+/* ── Delivery note edit ── */
+var _dnEditId=null;
+function openEditDN(id){
+  var dn=(DB.deliveryNotes||[]).find(function(x){return String(x.id)===String(id);});
+  if(!dn)return;
+  openCreateDN();
+  _dnEditId=dn.id;
+  var t=document.querySelector('#modal-create-dn .modal-title');if(t)t.textContent='✏ Edit Delivery Note '+(dn.num||'');
+  var set=function(i,v){var e=document.getElementById(i);if(e)e.value=v==null?'':v;};
+  set('dn-create-num',dn.num);set('dn-create-date',dn.date);set('dn-create-delivered-by',dn.deliveredBy);set('dn-create-received-by',dn.receivedBy);
+  set('dn-create-location',dn.location);set('dn-create-vehicle',dn.vehicle);set('dn-create-notes',dn.notes);
+  var sel=document.getElementById('dn-create-proj');
+  if(sel&&![].some.call(sel.options,function(o){return o.value===dn.projRef;})){var o=document.createElement('option');o.value=dn.projRef;o.textContent=dn.projRef+' – '+(dn.projName||'');sel.appendChild(o);}
+  if(sel)sel.value=dn.projRef;
+  dnAutoFillProject();
+  /* pick the BOQ the note came from (stored, else the BOQ holding most of its items) */
+  var boqSel=document.getElementById('dn-create-boq'),boqId=dn.boqId;
+  if(!boqId&&boqSel){
+    var best=0;[].slice.call(boqSel.options).forEach(function(o){
+      var b=o.value&&DB.boqs.find(function(x){return String(x.id)===o.value;});if(!b)return;
+      var hit=(dn.items||[]).filter(function(it){return (b.lines||[]).some(function(l){return (l.partNum||l.desc)===(it.partNum||it.desc);});}).length;
+      if(hit>best){best=hit;boqId=b.id;}
+    });
+  }
+  if(boqSel&&boqId){boqSel.value=String(boqId);dnLoadFromBOQ();}
+  /* fill this note's quantities; items not in the BOQ get their own rows */
+  var inputs=[].slice.call(document.querySelectorAll('.dn-qty-input'));
+  inputs.forEach(function(inp){inp.value=0;});
+  var tbody=document.querySelector('#dn-create-table tbody');
+  if(tbody&&!inputs.length)tbody.innerHTML='';
+  (dn.items||[]).forEach(function(it){
+    var inp=inputs.find(function(x){return (x.dataset.part||x.dataset.desc)===(it.partNum||it.desc);});
+    if(inp){inp.value=it.qty;return;}
+    if(!tbody)return;
+    var tr=document.createElement('tr');tr.style.borderBottom='1px solid #e2e6ef';
+    tr.innerHTML='<td style="padding:6px 10px;font-family:monospace;font-size:11px;color:#888">'+esc(it.partNum||'—')+'</td><td style="padding:6px 10px">'+esc(it.desc||'')+'</td>'+
+      '<td style="padding:6px 10px;text-align:right;color:var(--muted)">—</td><td style="padding:6px 10px;text-align:right">—</td><td style="padding:6px 10px;text-align:right">—</td>'+
+      '<td style="padding:6px 10px;text-align:right"><input type="number" min="0" step="0.01" value="'+pxNum(it.qty)+'" style="width:85px;padding:4px 6px;border-radius:5px;border:1.5px solid var(--border);text-align:right;font-size:12px;background:var(--surface)" class="dn-qty-input" data-desc="'+esc(it.desc||'')+'" data-part="'+esc(it.partNum||'')+'" data-unit="'+esc(it.unit||'')+'"></td>';
+    tbody.appendChild(tr);
+  });
+  var btn=document.querySelector('#modal-create-dn .modal-footer .btn-primary');if(btn)btn.textContent='💾 Save Changes';
+}
+function dnEditFromView(){var id=window.__dnViewId;closeModal('modal-dn-view');if(id!=null)openEditDN(id);}
+viewDN=(function(old){return function(id){window.__dnViewId=id;return old(id);};})(viewDN);
+openCreateDN=(function(old){return function(boqId){
+  var r=old(boqId);_dnEditId=null;
+  var t=document.querySelector('#modal-create-dn .modal-title');if(t)t.textContent='🚚 New Delivery Note';
+  var btn=document.querySelector('#modal-create-dn .modal-footer .btn-primary');if(btn&&btn.textContent.indexOf('Save Changes')!==-1)btn.textContent='💾 Save';
+  return r;
+};})(openCreateDN);
 </script>
 <script>
 /* Command Center theme: Day/Night toggle (remembers choice, follows device by default) */
