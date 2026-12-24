@@ -195,6 +195,7 @@ td.muted{color:var(--muted);font-size:12px}
 .badge-submitted{background:rgba(59,130,246,.12);color:var(--accent);border:1px solid rgba(59,130,246,.3)}
 .badge-out{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
 .badge-pricing{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+.badge-quoted{background:rgba(132,204,22,.12);color:#84cc16;border:1px solid rgba(132,204,22,.3)}
 .badge-canceled{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.25)}.badge-ve{background:rgba(139,92,246,.15);color:#7c3aed;font-weight:700}
 .badge-draft{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.3)}
 .badge-locked{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.3)}
@@ -452,8 +453,26 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
 :root[data-theme] .mobile-menu-btn{background:var(--surface);border:1px solid var(--border2);border-radius:10px}
 }
 
+.qs-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:2px}
+.qs-btn{display:inline-flex;align-items:center;gap:7px;padding:5px 6px 5px 12px;border-radius:20px;border:1.5px solid var(--sc);background:var(--sb);color:var(--st);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:transform .15s}
+.qs-btn:hover{transform:translateY(-1px)}
+.qs-btn .qs-n{min-width:22px;padding:1px 6px;border-radius:12px;background:var(--st);color:var(--surface);font-size:11px;text-align:center}
+.qs-btn.zero:not(.on){opacity:.55}
+.qs-btn.on{background:var(--st);color:var(--surface);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--sc)}
+.qs-btn.on .qs-n{background:var(--surface);color:var(--st)}
+:root[data-theme="dark"] .qs-btn{background:color-mix(in srgb,var(--sc) 18%,transparent);color:color-mix(in srgb,var(--sc) 55%,#fff)}
+:root[data-theme="dark"] .qs-btn .qs-n{background:var(--sc);color:#0b1220}
+:root[data-theme="dark"] .qs-btn.on{background:var(--sc);color:#0b1220}
+:root[data-theme="dark"] .qs-btn.on .qs-n{background:#0b1220;color:#fff}
+.pl-star{background:none;border:none;padding:0 2px;font-size:22px;line-height:1;cursor:pointer;color:#94a3b8;transition:transform .15s,color .15s}
+.pl-star:hover{color:#f5a300;transform:scale(1.15)}
+.pl-star.on{color:#f5a300}
 /* ── v37: night-mode highlight polish ── */
 @media screen{
+:root[data-theme="dark"] body [style*="background:#d9f99d"]:not(input[type=color]), :root[data-theme="dark"] body [style*="background: #d9f99d"]:not(input[type=color]){background:rgba(132,204,22,.18)!important}
+:root[data-theme="dark"] body [style*="background:#f7fee7"]:not(input[type=color]), :root[data-theme="dark"] body [style*="background: #f7fee7"]:not(input[type=color]){background:rgba(132,204,22,.16)!important}
+:root[data-theme="dark"] body [style*="background:#3f621222"]:not(input[type=color]), :root[data-theme="dark"] body [style*="background: #3f621222"]:not(input[type=color]){background:rgba(190,242,100,.16)!important}
+:root[data-theme="dark"] body [style*="color:#3f6212"]:not(input[type=color]), :root[data-theme="dark"] body [style*="color: #3f6212"]:not(input[type=color]){color:#bef264!important}
 :root[data-theme="dark"] body [style*="background:#cffafe"]:not(input[type=color]), :root[data-theme="dark"] body [style*="background: #cffafe"]:not(input[type=color]){background:rgba(30,231,250,.16)!important}
 :root[data-theme="dark"] body [style*="background:#d1fae5"]:not(input[type=color]), :root[data-theme="dark"] body [style*="background: #d1fae5"]:not(input[type=color]){background:rgba(48,232,138,.16)!important}
 :root[data-theme="dark"] body [style*="background:#dbeafe"]:not(input[type=color]), :root[data-theme="dark"] body [style*="background: #dbeafe"]:not(input[type=color]){background:rgba(31,124,248,.16)!important}
@@ -568,10 +587,6 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
     <div class="nav-group" style="--sec-color:#9c8fc4">
       <div class="nav-section">Value Engineering</div>
       <div class="nav-item" onclick="showPage('ve')" data-page="ve"><span class="icon">🏗️</span> Value Engineering</div>
-    </div>
-    <div class="nav-group" style="--sec-color:#d68c4a">
-      <div class="nav-section">Business Development</div>
-      <div class="nav-item" onclick="showPage('bizdev')" data-page="bizdev"><span class="icon">📈</span> Business Development</div>
     </div>
     <div class="nav-group" style="--sec-color:#7c8896">
       <div class="nav-section">System</div>
@@ -713,6 +728,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
         <option value="Draft">Draft</option>
         <option value="Lead">Lead</option>
         <option value="in pricing">in pricing</option>
+        <option value="Quoted">Quoted</option>
         <option value="Submitted">Submitted</option>
         <option value="Evaluation">Evaluation</option>
         <option value="Approved">Won</option>
@@ -752,14 +768,12 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
                 <select id="ql-project-filter" style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-size:12px;color:var(--text)" onchange="renderQList()">
                   <option value="">All Projects</option>
                 </select>
-                <select id="ql-status-filter" style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-size:12px;color:var(--text)" onchange="renderQList()">
-                  <option value="">All Status</option>
-                  <option>Lead</option><option>Draft</option><option>Submitted</option><option>Evaluation</option><option>In Pricing</option><option>Won</option><option>Value Engineering</option><option>Lost</option><option>Canceled</option>
-                </select>
                 <select id="ql-by-filter" style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-size:12px;color:var(--text)" onchange="renderQList()">
                   <option value="">All Quoted By</option>
                 </select>
               </div>
+              <input type="hidden" id="ql-status-filter" value="">
+              <div id="ql-status-btns" class="qs-btns no-print" role="group" aria-label="Filter by status"></div>
             </div>
             <div id="q-list"></div>
           </div>
@@ -960,31 +974,6 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
   <!-- DESIGN DOCUMENTS SUB-TAB -->
   <div id="design-sub-docs" style="padding:16px 24px;display:none">
     <div id="design-docs-list"></div>
-  </div>
-</div>
-
-<!-- ══════════════ BUSINESS DEVELOPMENT PAGE ══════════════ -->
-<div class="page" id="page-bizdev">
-  <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px 0">
-    <div>
-      <div class="page-title">📈 Business Development</div>
-    </div>
-  </div>
-
-  <!-- Business Development content cleared (section kept, ready to be configured) -->
-  <div id="bizdev-empty" style="padding:16px 24px 24px">
-    <div class="tabs" id="bizdev-tabs" style="margin-bottom:14px">
-      <div class="tab active" onclick="switchBizTab(this,'bizdev-solutions')">💡 Solutions</div>
-      <div class="tab" onclick="switchBizTab(this,'bizdev-leads')">🎯 Leads</div>
-    </div>
-    <div class="card" id="bizdev-leads" style="display:none">
-      <div class="card-header"><div class="card-title">🎯 Leads</div></div>
-      <div class="card-body" id="bizdev-leads-body" style="min-height:280px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px">To be configured</div>
-    </div>
-    <div class="card" id="bizdev-solutions">
-      <div class="card-header"><div class="card-title">💡 Solutions</div><button class="btn btn-primary btn-sm" onclick="openSolutionModal()">+ Add Solution</button></div>
-      <div class="card-body" id="bizdev-solutions-body" style="min-height:280px;padding:16px"></div>
-    </div>
   </div>
 </div>
 
@@ -1313,7 +1302,7 @@ hr{border:none;border-top:1px solid var(--border);margin:14px 0}
         <div class="field"><label>Quoted By</label><select id="pm-by"></select></div>
         <div class="field"><label>Sales Person</label><select id="pm-salesperson"></select></div>
 
-        <div class="field"><label>Status</label><select id="pm-status"><option value="Lead">Lead</option><option value="Submitted">Submitted</option><option value="Approved">Won</option><option value="in pricing">in pricing</option><option value="out">Lost</option><option value="Canceled">Canceled</option><option value="Evaluation">Evaluation</option></select></div>
+        <div class="field"><label>Status</label><select id="pm-status"><option value="Lead">Lead</option><option value="Submitted">Submitted</option><option value="Approved">Won</option><option value="in pricing">in pricing</option><option value="Quoted">Quoted</option><option value="out">Lost</option><option value="Canceled">Canceled</option><option value="Evaluation">Evaluation</option></select></div>
         <div class="field field-full"><label>Link to Quotation <span style="color:var(--muted);font-size:10px">ربط بعرض سعر</span></label>
           <select id="pm-qtn-link" style="width:100%" onchange="onPmQtnLink()">
             <option value="">— None —</option>
@@ -1411,7 +1400,7 @@ const S = {
       rackSparePct: 20
     }
   },
-  bizDev: { lines: [], systems: [] },
+  bizDev: { lines: [], systems: [] }, // section removed in v43; saved data is kept untouched
   settings: {
     supabase: {url:'',key:'',tableShared:'',tableBackups:''},
     numbering: {
@@ -1445,7 +1434,7 @@ const fmtN = n => (+n||0).toLocaleString('en-SA',{minimumFractionDigits:2,maximu
 const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 
 function blankCompany(o={}){return{id:Date.now()+Math.random(),name:'New Company',tag:'Description',color:'#3b82f6',logo:'',users:['Admin'],...o};}
-function blankUser(o={}){return{id:Date.now()+Math.random(),name:'',email:'',password:'',role:'Pre-sales',companies:[],permissions:{dashboard:true,pipeline:true,quotation:true,boq:true,design:true,ve:true,bizdev:true,users:false,settings:false},assignedProjects:[],...o};}
+function blankUser(o={}){return{id:Date.now()+Math.random(),name:'',email:'',password:'',role:'Pre-sales',companies:[],permissions:{dashboard:true,pipeline:true,quotation:true,boq:true,design:true,ve:true,users:false,settings:false},assignedProjects:[],...o};}
 const DEFAULT_SPACER_TITLES=['العرض المالي','خطاب العرض المالي','جدول الأسعار','العرض الفني','خطاب العرض الفني','نطاق العمل','جدول الكميات','جدول المطابقة','الية تنفيذ الأعمال','الجدول الزمني','الفريق الفني','جدول المشاريع السابقة','النشرات الفنية','كراسة الشروط والمواصفات','التعاميد السابقة','سجلات الشركة','الملف التعريفي للشركة'];
 function defaultSpacers(){ return DEFAULT_SPACER_TITLES.map(t=>({id:Date.now()+Math.random(),title:t,subtitle:''})); }
 function blankQ(o={}){return{id:Date.now()+Math.random(),num:'',date:new Date().toISOString().slice(0,10),project:'',client:'',addr:'',system:'CCTV',tenderref:'',duration:'',by:'',salesPerson:'',vat:15,status:'Draft',version:'v1',validity:'90 days',paymentTerms:'To Be Agreed On',scope:'',delivery:'270 days from site handover',impl:'30 days from site handover',notes:'',profitPct:25,showPricing:true,items:[],payments:[],documents:[],techEval:[],locked:false,teStatus:'Under Evaluation',teFailReason:'',feStatus:'Under Evaluation',feWinnerValue:'',feWinnerCompany:'',projectType:'Tender',contractStatus:'Pending Signature',contractNumber:'',contractDate:'',contractNotes:'',cover:{title:'',subtitle:'',image:''},spacers:defaultSpacers(),extraInfo:[],...o};}
@@ -1459,6 +1448,7 @@ function qStatusStyle(s){
     'Submitted':  {bg:'#dbeafe',border:'#3b82f6',text:'#1d4ed8'},
     'Evaluation': {bg:'#e5e7eb',border:'#9ca3af',text:'#6b7280'},
     'In Pricing': {bg:'#fef3c7',border:'#f59e0b',text:'#92400e'},
+    'Quoted':     {bg:'#d9f99d',border:'#84cc16',text:'#3f6212'},
     'Won':        {bg:'#d1fae5',border:'#10b981',text:'#065f46'},
     'Value Engineering': {bg:'#cffafe',border:'#06b6d4',text:'#0e7490'},
     'Lost':       {bg:'#fee2e2',border:'#ef4444',text:'#991b1b'},
@@ -1481,6 +1471,7 @@ function syncPipelineStatusFromQuotation(q){
   var map={
     'Draft':'in pricing',
     'In Pricing':'in pricing',
+    'Quoted':'Quoted',
     'Submitted':'Submitted',
     'Evaluation':'Evaluation',
     'Won':'Approved',
@@ -1642,7 +1633,7 @@ function getTeamRole(){
 
 function canEdit(){const q=getQ();if(!q)return true;if(!q.locked)return true;if(q.status==='Value Engineering')return true;if(canUnlock())return true;const u=getCurrentUser();if(getTeamRole()==='Pre-sales')return true;return false;}
 
-function statusBadge(s){const m={Lead:'draft',Draft:'draft',Submitted:'submitted',Evaluation:'out','In Pricing':'pricing',Won:'approved','Value Engineering':'pricing',Lost:'canceled',Canceled:'out'};return`<span class="badge badge-${m[s]||'out'}">${s||'—'}</span>`;}
+function statusBadge(s){const m={Lead:'draft',Draft:'draft',Submitted:'submitted',Evaluation:'out','In Pricing':'pricing',Quoted:'quoted',Won:'approved','Value Engineering':'pricing',Lost:'canceled',Canceled:'out'};return`<span class="badge badge-${m[s]||'out'}">${s||'—'}</span>`;}
 function openModal(id){document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 
@@ -1776,7 +1767,6 @@ function refreshAllViewsAfterRestore(){
   migratePipelineQuotationIds();
   if(typeof renderDesignPriceList==='function') renderDesignPriceList();
   if(typeof renderDesignDocsList==='function') renderDesignDocsList();
-  if(typeof renderBizSystems==='function') renderBizSystems();
   if(typeof renderUsersList==='function') renderUsersList();
   if(typeof renderQuotationEditors==='function') renderQuotationEditors();
   // Re-show whichever page is currently active so its content reflects the restored data
@@ -2648,13 +2638,12 @@ const ALL_PAGES=[
   {id:'boq',label:'BOQ',icon:'📐'},
   {id:'design',label:'Price List',icon:'📐'},
   {id:'ve',label:'Value Engineering',icon:'🏗️'},
-  {id:'bizdev',label:'Business Development',icon:'📈'},
   {id:'users',label:'Users',icon:'👤'},
   {id:'settings',label:'Settings',icon:'⚙️'}
 ];
 const ACCESS_PRESETS={
   admin:    ALL_PAGES.map(p=>p.id),
-  manager:  ['dashboard','cashflow','pipeline','quotation','boq','design','ve','bizdev'],
+  manager:  ['dashboard','cashflow','pipeline','quotation','boq','design','ve'],
   presales: ['dashboard','pipeline','quotation','boq','design','ve'],
   sales:    ['dashboard','pipeline','quotation'],
   finance:  ['dashboard','quotation'],
@@ -2714,7 +2703,7 @@ function renderUsersList(){
     <td>${esc(u.email)}</td>
     <td><span class="badge badge-draft">${esc(u.role)}</span></td>
     <td style="font-size:11px">${(u.companies||[]).map(cid=>S.companies.find(c=>c.id===cid)?.name).filter(Boolean).join(', ')||'All'}</td>
-    <td style="font-size:11px">${Object.entries(u.permissions||{}).filter(([k,v])=>v).map(([k])=>k).join(', ')||'None'}</td>
+    <td style="font-size:11px">${Object.entries(u.permissions||{}).filter(([k,v])=>v&&k!=='bizdev').map(([k])=>k).join(', ')||'None'}</td>
     <td style="font-size:11px">${(u.assignedProjects||[]).length?u.assignedProjects.join(', '):'All'}</td>
     <td class="no-print">
       <button class="btn btn-ghost btn-xs" onclick="editUser(${u.id})">✏️</button>
@@ -2846,7 +2835,7 @@ function changeMyPassword(){
 }
 
 // Navigation & Pages
-const PAGE_TITLES={cashflow:'Cash<span>flow</span>',mytasks:'My <span>Tasks</span>',teamtasks:'Team <span>Tasks</span>',dashboard:'Dashboard <span>Overview</span>',pipeline:'Pipeline <span>2026</span>',quotation:'Quotations <span>per Project</span>',boq:'Bill of <span>Quantity</span>',design:'Price <span>List</span>',ve:'Value Engineering <span>Won Projects</span>',bizdev:'Business Development <span>Business Lines</span>',settings:'Settings <span>& Config</span>'};
+const PAGE_TITLES={cashflow:'Cash<span>flow</span>',mytasks:'My <span>Tasks</span>',teamtasks:'Team <span>Tasks</span>',dashboard:'Dashboard <span>Overview</span>',pipeline:'Pipeline <span>2026</span>',quotation:'Quotations <span>per Project</span>',boq:'Bill of <span>Quantity</span>',design:'Price <span>List</span>',ve:'Value Engineering <span>Won Projects</span>',settings:'Settings <span>& Config</span>'};
 
 // ══════════════════════════════════════════════════════════
 // VALUE ENGINEERING
@@ -3000,7 +2989,7 @@ function renderVE(){
         '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0" onclick="event.stopPropagation()">'+
           '<span style="font-size:20px;font-weight:900;font-family:var(--mono);color:var(--green)">'+fmtN(qSellWithVAT(q))+'</span>'+
           '<select style="font-size:12px;padding:5px 8px;border-radius:6px;border:1.5px solid '+qStatusStyle(q.status).border+';background:'+qStatusStyle(q.status).bg+';color:'+qStatusStyle(q.status).text+';font-weight:600;cursor:pointer" onchange="updateQStatus('+q.id+',this.value)">'+
-            ['Lead','Draft','Submitted','Evaluation','In Pricing','Won','Value Engineering','Lost','Canceled'].map(function(x){return '<option value="'+x+'"'+(q.status===x?' selected':'')+'>'+x+'</option>';}).join('')+
+            ['Lead','Draft','Submitted','Evaluation','In Pricing','Quoted','Won','Value Engineering','Lost','Canceled'].map(function(x){return '<option value="'+x+'"'+(q.status===x?' selected':'')+'>'+x+'</option>';}).join('')+
           '</select>'+
         '</div>'+
       '</div></div>';
@@ -3103,7 +3092,7 @@ function openVEDetail(pid){
     var qRows = quotations.length ? quotations.map(function(q){
     var qtot = typeof qSellWithVAT==='function' ? qSellWithVAT(q) : 0;
     var isLatest = quotations[0]&&q.id===quotations[0].id;
-    var statusColor={'Submitted':'#1a9e72','Evaluation':'#6b7280','Draft':'#888','Won':'#1a4fa0','Value Engineering':'#0e7490','In Pricing':'#a06800','Lost':'#d94040','Canceled':'#6b7280'}[q.status]||'#888';
+    var statusColor={'Submitted':'#1a9e72','Evaluation':'#6b7280','Draft':'#888','Won':'#1a4fa0','Value Engineering':'#0e7490','In Pricing':'#a06800','Quoted':'#3f6212','Lost':'#d94040','Canceled':'#6b7280'}[q.status]||'#888';
     return '<tr style="'+(isLatest?'background:rgba(59,130,246,.06)':'')+'">' +
       '<td style="padding:7px 10px;font-weight:700;color:var(--accent)">'+esc((q.num||'').replace(/ v\d+$/i,''))+' <span style="color:var(--muted);font-weight:400">'+esc(q.version||'v1')+'</span>'+(isLatest?' <span style="font-size:10px;background:var(--accent);color:#fff;padding:1px 6px;border-radius:8px;margin-left:4px">latest</span>':'')+' </td>'+
       '<td style="padding:7px 10px"><span style="background:'+statusColor+'22;color:'+statusColor+';padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">'+esc(q.status||'Draft')+'</span></td>'+
@@ -3280,7 +3269,6 @@ function showPage(id){
   if(id==='mytasks'||id==='teamtasks') renderTasksPage(id);
   if(id==='cashflow') renderCashflowPage();
   if(id==='design'){ renderDesignPriceList(); renderDesignDocsList(); }
-  if(id==='bizdev'){ renderBizSystems(); try{renderBizSolutions();}catch(e){} }
   if(id==='settings'){ renderUsersList(); }
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
@@ -4102,7 +4090,7 @@ function updateDashboard(){
   // ── Pipeline by Status list ───────────────────────────────────
   const byStatus={};
   pl.forEach(r=>{byStatus[r.status]=(byStatus[r.status]||0)+getPipelineAmount(r);});
-  const statusColors={Approved:'var(--green)',Submitted:'var(--accent)','in pricing':'var(--amber)',out:'var(--muted)',Canceled:'var(--red)',Lead:'#a855f7',Draft:'var(--text2)',Evaluation:'#f97316','Value Engineering':'#06b6d4'};
+  const statusColors={Approved:'var(--green)',Submitted:'var(--accent)','in pricing':'var(--amber)',Quoted:'#84cc16',out:'var(--muted)',Canceled:'var(--red)',Lead:'#a855f7',Draft:'var(--text2)',Evaluation:'#f97316','Value Engineering':'#06b6d4'};
   (document.getElementById('dash-by-status')||{}).innerHTML=Object.entries(byStatus)
     .sort((a,b)=>b[1]-a[1])
     .map(([st,v])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
@@ -4117,7 +4105,7 @@ function updateDashboard(){
     if(_dashStatusChart){_dashStatusChart.destroy();}
     const labels=Object.keys(byStatus);
     const vals=labels.map(k=>byStatus[k]);
-    const bgColors=labels.map(k=>({Approved:'#22c55e',Submitted:'#3b82f6','in pricing':'#f59e0b',out:'#64748b',Canceled:'#ef4444',Lead:'#a855f7',Draft:'#94a3b8',Evaluation:'#f97316','Value Engineering':'#06b6d4'}[k]||'#6366f1'));
+    const bgColors=labels.map(k=>({Approved:'#22c55e',Submitted:'#3b82f6','in pricing':'#f59e0b',Quoted:'#84cc16',out:'#64748b',Canceled:'#ef4444',Lead:'#a855f7',Draft:'#94a3b8',Evaluation:'#f97316','Value Engineering':'#06b6d4'}[k]||'#6366f1'));
     const displayLabels=labels.map(pipelineStatusLabel);
     _dashStatusChart=new Chart(chartEl,{
       type:'bar',
@@ -4163,7 +4151,7 @@ function updateDashboard(){
   const maxAmt=topProjects[0]?getPipelineAmount(topProjects[0])||1:1;
   (document.getElementById('dash-top-projects')||{}).innerHTML=topProjects.length?topProjects.map((r,i)=>{
     const pct=Math.round(getPipelineAmount(r)/maxAmt*100);
-    const sc=({Approved:'var(--green)',Submitted:'var(--accent)','in pricing':'var(--amber)',out:'var(--muted)',Canceled:'var(--red)'}[r.status]||'var(--purple)');
+    const sc=({Approved:'var(--green)',Submitted:'var(--accent)','in pricing':'var(--amber)',Quoted:'#84cc16',out:'var(--muted)',Canceled:'var(--red)'}[r.status]||'var(--purple)');
     return`<div style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;margin-bottom:3px">
         <span style="font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px">${i+1}. ${esc(r.name||r.qtn||'—')}</span>
@@ -4360,8 +4348,9 @@ function renderPipeline(data){
     return `<span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:${color};text-align:center;line-height:20px;font-size:10px" title="${daysUntil} days">${icon}</span>`;
   }
   
-  // Sort: no date first (top), then newest date first
+  // Sort: starred first, then no date, then newest date first
   rows=rows.slice().sort(function(a,b){
+    if(!!a.starred!==!!b.starred) return a.starred?-1:1;
     var da=getPipelineDate(a)||'';
     var db=getPipelineDate(b)||'';
     if(!da&&!db) return 0;
@@ -4385,6 +4374,7 @@ function renderPipeline(data){
       'Lead':       {bg:'#f3e8ff',c:'#7e22ce',border:'#a855f7'},
       'Submitted':  {bg:'#dbeafe',c:'#1d4ed8',border:'#3b82f6'},
       'in pricing': {bg:'#fef3c7',c:'#92400e',border:'#f59e0b'},
+      'Quoted':     {bg:'#d9f99d',c:'#3f6212',border:'#84cc16'},
       'out':        {bg:'#fee2e2',c:'#991b1b',border:'#ef4444'},
       'Canceled':   {bg:'#e5e7eb',c:'#6b7280',border:'#9ca3af'},
     };
@@ -4395,7 +4385,10 @@ function renderPipeline(data){
           '<div style="font-family:var(--mono);font-size:12px;font-weight:700;color:'+sc.c+'">'+esc((linkedQ?(linkedQ.num||'').replace(/ v\d+$/i,''):(r.printRef||r.qtn||'—')))+'</div>'+
           (linkedQ?'<div style="font-size:10px;color:'+sc.c+';opacity:.8">🔗 '+esc(linkedQ.version||'v1')+' · '+esc(linkedQ.status||'')+'</div>':'')+
         '</div>'+
-        '<span style="background:'+sc.c+'22;color:'+sc.c+';padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">'+(linkedQ?esc(linkedQ.status||'—'):pipelineStatusLabel(r.status||'—'))+'</span>'+
+        '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">'+
+          '<span style="background:'+sc.c+'22;color:'+sc.c+';padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">'+(linkedQ?esc(linkedQ.status||'—'):pipelineStatusLabel(r.status||'—'))+'</span>'+
+          '<button type="button" class="pl-star'+(r.starred?' on':'')+'" onclick="event.stopPropagation();togglePipelineStar('+r.id+')" aria-pressed="'+(r.starred?'true':'false')+'" aria-label="Star project" title="'+(r.starred?'Remove star':'Star: keep at the top')+'">'+(r.starred?'★':'☆')+'</button>'+
+        '</div>'+
       '</div>'+
       '<div style="padding:12px 14px">'+
         '<div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.4">'+esc(r.name||'—')+'</div>'+
@@ -4432,8 +4425,7 @@ function renderPipeline(data){
                 '<span style="font-size:13px;font-weight:700">'+(r.teResult.pass?'✓ PASS':'✗ FAIL')+'</span>'+
               '</div>'
             :'')+
-            ''+
-            +(r.techEval&&r.techEval.length?'<button class="btn btn-secondary btn-xs" onclick="event.stopPropagation();openPipelineTEModal('+r.id+')" title="TE">🔬 TE</button>':'')+
+            (r.techEval&&r.techEval.length&&!r.teResult?'<button class="btn btn-secondary btn-xs" onclick="event.stopPropagation();openPipelineTEModal('+r.id+')" title="TE">🔬 TE</button>':'')+
             '<button class="btn btn-secondary btn-xs" onclick="event.stopPropagation();editPipelineItem('+r.id+')" title="Edit">✏️</button>'+
             '<button class="del-btn" onclick="event.stopPropagation();deletePipeline('+r.id+')">✕</button>'+
           '</div>'+
@@ -4443,11 +4435,21 @@ function renderPipeline(data){
   }).join('');
 }
 
+// Star a project card so it stays at the top of the Pipeline (keeps the active filters)
+function togglePipelineStar(id){
+  var r=S.pipeline.find(function(p){return p.id===id;});
+  if(!r) return;
+  r.starred=!r.starred;
+  save();
+  filterPipeline();
+}
+
 function pipelineStatusBadge(s){
   var m={
     'Approved':   {bg:'#d1fae5',c:'#065f46',dot:'#10b981'},
     'Submitted':  {bg:'#dbeafe',c:'#1d4ed8',dot:'#3b82f6'},
     'in pricing': {bg:'#fef3c7',c:'#92400e',dot:'#f59e0b'},
+    'Quoted':     {bg:'#d9f99d',c:'#3f6212',dot:'#84cc16'},
     'out':        {bg:'#fee2e2',c:'#991b1b',dot:'#ef4444'},
     'Canceled':   {bg:'#e5e7eb',c:'#6b7280',dot:'#9ca3af'},
   };
@@ -4694,7 +4696,7 @@ function savePipelineItem(){
     const qs=S.quotations.filter(q=>(!q.companyId||q.companyId===co.id)&&((q.num||'').replace(/ v\d+$/i,'').trim()===baseQtn2));
     if(qs.length){
       // Always link to latest Submitted version
-      const submitted=qs.filter(q=>q.status==='Submitted'||q.status==='Evaluation');
+      const submitted=qs.filter(q=>q.status==='Quoted'||q.status==='Submitted'||q.status==='Evaluation');
       const draft=qs.filter(q=>q.status==='Draft'||q.status==='In Pricing');
       const pool=submitted.length?submitted:draft.length?draft:qs;
       const best=pool.reduce((a,b)=>a.id>b.id?a:b);
@@ -4776,8 +4778,8 @@ function getLatestSubmittedQ(row){
   // Priority 1: in pricing (latest)
   var inPricing=qs.filter(function(q){return q.status==='In Pricing';});
   if(inPricing.length) return inPricing.reduce(function(a,b){return a.id>b.id?a:b;});
-  // Priority 2: Submitted (latest)
-  var submitted=qs.filter(function(q){return q.status==='Submitted'||q.status==='Evaluation';});
+  // Priority 2: Quoted / Submitted (latest)
+  var submitted=qs.filter(function(q){return q.status==='Quoted'||q.status==='Submitted'||q.status==='Evaluation';});
   if(submitted.length) return submitted.reduce(function(a,b){return a.id>b.id?a:b;});
   // Priority 3: Won / Lost — keep showing the amount after the quotation is decided
   var decided=qs.filter(function(q){return q.status==='Won'||q.status==='Lost';});
@@ -4820,7 +4822,7 @@ function migratePipelineQuotationIds(){
     const qs=S.quotations.filter(q=>q.num===row.qtn&&(!q.companyId||q.companyId===row.companyId));
     if(!qs.length) return;
     // Pick active version: Draft/in pricing preferred, else latest
-    const submitted=qs.filter(q=>q.status==='Submitted'||q.status==='Evaluation');
+    const submitted=qs.filter(q=>q.status==='Quoted'||q.status==='Submitted'||q.status==='Evaluation');
     const draft=qs.filter(q=>q.status==='Draft'||q.status==='In Pricing');
     const pool=submitted.length?submitted:draft.length?draft:qs;
     const best=pool.reduce((a,b)=>a.id>b.id?a:b);
@@ -4871,7 +4873,7 @@ function onPmQtnChange(){
   }
 
   // Always use latest Submitted version; fallback to Draft/in pricing; fallback to latest
-  const submitted=qs.filter(q=>q.status==='Submitted'||q.status==='Evaluation');
+  const submitted=qs.filter(q=>q.status==='Quoted'||q.status==='Submitted'||q.status==='Evaluation');
   const draft=qs.filter(q=>q.status==='Draft'||q.status==='In Pricing');
   const pool=submitted.length?submitted:draft.length?draft:qs;
   const best=pool.reduce((a,b)=>a.id>b.id?a:b);
@@ -5135,6 +5137,24 @@ function autofillFromPipeline(){
   save();renderQList();document.getElementById('qf-title').textContent=((q.num||'').replace(/ v\d+$/i,'').trim())||'Untitled';
 }
 
+// Status filter buttons above the quotation list: one per status, in its own color, with its count
+const Q_LIST_STATUSES=['Lead','Draft','In Pricing','Quoted','Submitted','Evaluation','Won','Lost','Canceled'];
+function renderQStatusButtons(list,active){
+  const box=document.getElementById('ql-status-btns');
+  if(!box) return;
+  const count={};
+  list.forEach(q=>{count[q.status]=(count[q.status]||0)+1;});
+  const btn=(val,label,n,st)=>`<button type="button" class="qs-btn${val===active?' on':''}${n?'':' zero'}" style="--sb:${st.bg};--sc:${st.border};--st:${st.text}" aria-pressed="${val===active}" onclick="setQStatusFilter('${val}')">${label}<span class="qs-n">${n}</span></button>`;
+  box.innerHTML=btn('','All',list.length,{bg:'var(--surface2)',border:'var(--muted)',text:'var(--text)'})+
+    Q_LIST_STATUSES.map(s=>btn(s,s,count[s]||0,qStatusStyle(s))).join('');
+}
+function setQStatusFilter(val){
+  const el=document.getElementById('ql-status-filter');
+  if(!el) return;
+  el.value=(el.value===val)?'':val; // clicking the active status again shows all
+  renderQList();
+}
+
 // Quotation List
 function renderQList(){
   const user=getCurrentUser();
@@ -5170,16 +5190,17 @@ function renderQList(){
   const statusFilter=(document.getElementById('ql-status-filter')||{}).value||'';
   const byFilter=(document.getElementById('ql-by-filter')||{}).value||'';
   if(projFilter) list=list.filter(q=>(q.project||q.client||'')===projFilter);
-  if(statusFilter) list=list.filter(q=>q.status===statusFilter);
   if(byFilter) list=list.filter(q=>(q.by||'')===byFilter);
   if(search) list=list.filter(q=>(q.num+q.project+q.client+(q.tenderref||'')).toLowerCase().includes(search.toLowerCase()));
+  renderQStatusButtons(list,statusFilter); // counts follow the search, project and quoted-by filters
+  if(statusFilter) list=list.filter(q=>q.status===statusFilter);
 
   // Sort: active project first, then by date desc
   // Always sort newest first (by id descending)
   list.sort((a,b)=>b.id-a.id);
 
   document.getElementById('q-list').innerHTML=list.length?list.map(q=>`
-    <div class="q-list-item ${q.id===S.activeQId?'active':''}" style="${(function(){var sc={'Won':'border-left:4px solid #10b981;background:#f0fdf4','Submitted':'border-left:4px solid #3b82f6;background:#eff6ff','Evaluation':'border-left:4px solid #9ca3af;background:#f9fafb','In Pricing':'border-left:4px solid #f59e0b;background:#fffbeb','Lost':'border-left:4px solid #ef4444;background:#fef2f2','Canceled':'border-left:4px solid #6b7280;background:#e5e7eb','Value Engineering':'border-left:4px solid #06b6d4;background:#cffafe','Lead':'border-left:4px solid #a855f7;background:#f3e8ff','Draft':'border-left:4px solid #d1d5db;background:var(--surface)'};return sc[q.status]||'border-left:4px solid var(--border)';})()}">
+    <div class="q-list-item ${q.id===S.activeQId?'active':''}" style="${(function(){var sc={'Won':'border-left:4px solid #10b981;background:#f0fdf4','Submitted':'border-left:4px solid #3b82f6;background:#eff6ff','Evaluation':'border-left:4px solid #9ca3af;background:#f9fafb','In Pricing':'border-left:4px solid #f59e0b;background:#fffbeb','Quoted':'border-left:4px solid #84cc16;background:#f7fee7','Lost':'border-left:4px solid #ef4444;background:#fef2f2','Canceled':'border-left:4px solid #6b7280;background:#e5e7eb','Value Engineering':'border-left:4px solid #06b6d4;background:#cffafe','Lead':'border-left:4px solid #a855f7;background:#f3e8ff','Draft':'border-left:4px solid #d1d5db;background:var(--surface)'};return sc[q.status]||'border-left:4px solid var(--border)';})()}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
@@ -5203,7 +5224,7 @@ function renderQList(){
             <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
               <span style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)">Quote Status</span>
               <select style="font-size:12px;padding:5px 8px;border-radius:6px;border:1.5px solid ${qStatusStyle(q.status).border};background:${qStatusStyle(q.status).bg};color:${qStatusStyle(q.status).text};font-weight:600;cursor:pointer" onchange="updateQStatus(${q.id},this.value)" onclick="event.stopPropagation()">
-                ${['Lead','Draft','Submitted','Evaluation','In Pricing','Won','Value Engineering','Lost','Canceled'].map(function(s){return '<option value="'+s+'"'+(q.status===s?' selected':'')+'>'+s+'</option>';}).join('')}
+                ${['Lead','Draft','Submitted','Evaluation','In Pricing','Quoted','Won','Value Engineering','Lost','Canceled'].map(function(s){return '<option value="'+s+'"'+(q.status===s?' selected':'')+'>'+s+'</option>';}).join('')}
               </select>
             </div>
             ${(q.status==='Submitted'||q.status==='Won'||q.status==='Lost')?`
@@ -5832,6 +5853,7 @@ function statusColors(){
     'Submitted':  {bg:'#dbeafe',c:'#1d4ed8'},
     'Evaluation': {bg:'#e5e7eb',c:'#6b7280'},
     'In Pricing': {bg:'#fef3c7',c:'#92400e'},
+    'Quoted':     {bg:'#d9f99d',c:'#3f6212'},
     'Lost':       {bg:'#fee2e2',c:'#991b1b'},
     'Canceled':   {bg:'#e5e7eb',c:'#6b7280'},
     'Draft':      {bg:'#f3f4f6',c:'#6b7280'},
@@ -7149,8 +7171,10 @@ function exportVendorExcel(vendorName){
   const TOTAL_ROW  = DATA.length-1;
   const COLS       = ['A','B','C','D','E','F','G'];
 
-  const safe=s=>(s||'').replace(/[^a-z0-9\-_]/gi,'_').substring(0,30);
-  const filename='Vendor_'+safe(vendorName)+'_'+safe(q.num||'QTN')+'.xlsx';
+  // File name: Tender Ref-Vendor-Client (quotation number if there is no tender ref); Arabic is kept
+  const safe=s=>String(s||'').replace(/\s*[\\/:|]+\s*/g,'_').replace(/[*?"<>\u0000-\u001F]+/g,' ').replace(/\s+/g,' ').trim().substring(0,60).replace(/[. ]+$/,'');
+  const ref=safe(q.tenderref)||safe((q.num||'').replace(/ v\d+$/i,''));
+  const filename=[ref,safe(vendorName),safe(q.client)].filter(Boolean).join('-')+'.xlsx';
   _downloadExcel(filename, DATA);
 }
 
@@ -7518,6 +7542,114 @@ function __printViaBlob(htmlContent) {
   } catch(e) { console.error('Print failed:', e); }
 }
 
+// ── Direct PDF download (no print dialog) ──
+// Draws the same document the Print button uses onto A4 pages and saves the .pdf straight away.
+// Everything runs in the page itself (SVG -> canvas -> PDF), because the portal's sandboxed frame
+// blocks both downloads and helper iframes; there the finished file is handed to the portal to save.
+const PDF_PAGE={w:794,h:1123,side:38,top:38,bottom:46,scale:2.5}; // A4 at 96dpi, px
+
+async function __downloadPDF(docHtml,fileName){
+  fileName=fileName.replace(/[\\/:*?"<>|\s]+/g,'_').replace(/\.pdf$/i,'')+'.pdf';
+  let host=null;
+  try{
+    showNotification('⏳ Creating PDF…');
+    const P=PDF_PAGE, W=P.w-2*P.side, pageH=P.h-P.top-P.bottom;
+    const src=new DOMParser().parseFromString(docHtml,'text/html');
+    const css=[...src.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/\bbody\b(?=\s*\{)/g,'.pdfbody')+
+      `\n.pdfbody{width:${W}px!important;margin:0!important;padding:0!important;--mono:'Calibri','Carlito',Arial,sans-serif}`;
+    // Off-screen copy, isolated from the app's own styles
+    host=document.createElement('div');
+    host.style.cssText='all:initial;position:fixed;left:-20000px;top:0;width:'+W+'px;pointer-events:none';
+    const root=host.attachShadow({mode:'open'});
+    const box=document.createElement('div');
+    const st=document.createElement('style'); st.textContent=css; box.appendChild(st);
+    const body=document.createElement('div'); body.className='pdfbody'; body.innerHTML=src.body.innerHTML; box.appendChild(body);
+    root.appendChild(box); document.body.appendChild(host);
+    await Promise.all([...body.querySelectorAll('img')].map(im=>im.decode().catch(()=>im.remove())));
+
+    const top=body.getBoundingClientRect().top, H=Math.ceil(body.getBoundingClientRect().height)+2;
+    const box2=el=>{const r=el.getBoundingClientRect();return {a:r.top-top,b:r.bottom-top};};
+    // Blocks that must not be cut by a page break
+    const keep=[];
+    const add=(a,b)=>{ if(b>a&&b-a<=pageH*.9) keep.push({a,b}); };
+    body.querySelectorAll('tr,.header,.quotation-details,.section-title,.terms,.terms>div,.section>div>div,[style*="page-break-inside:avoid"]').forEach(el=>{const r=box2(el);add(r.a,r.b);});
+    body.querySelectorAll('.section').forEach(sec=>{ // a title stays with what follows it
+      const t=sec.querySelector('.section-title'), n=t&&t.nextElementSibling; if(!n) return;
+      const row=n.matches('table')?n.querySelector('tbody tr'):null;
+      const whole=box2(sec); if(!row&&whole.b-whole.a<=pageH*.9) add(whole.a,whole.b);
+      add(box2(t).a, row?box2(row).b:box2(n.firstElementChild||n).b);
+    });
+    const table=body.querySelector('.price-table'), head=table&&table.tHead?box2(table.tHead):null;
+    const rows=table?[...table.tBodies[0].rows].map(box2):[];
+    const totals=body.querySelector('[style*="page-break-inside:avoid"]');
+    if(rows.length&&totals) add(rows[rows.length-1].a,box2(totals).b); // totals never stand alone
+    const cuts=[...new Set(keep.flatMap(k=>[k.a,k.b]))].filter(y=>!keep.some(k=>y>k.a+.5&&y<k.b-.5)).sort((x,y)=>x-y);
+
+    const pages=[]; let y=0;
+    while(y<H-4){
+      const rep=head&&rows.length&&y>rows[0].a+1&&y<rows[rows.length-1].b-1; // page starts inside the price table
+      const room=pageH-(rep?head.b-head.a:0);
+      let end=H;
+      if(y+room<H){ const c=cuts.filter(v=>v>y+20&&v<=y+room); end=c.length?c[c.length-1]:y+room; }
+      pages.push({y,end,rep}); y=end;
+    }
+
+    // The whole document as one vector image, drawn page by page
+    const xml=new XMLSerializer().serializeToString(box).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
+    const img=new Image();
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    await img.decode();
+    const jpgs=pages.map((p,i)=>{
+      const c=document.createElement('canvas'); c.width=Math.round(P.w*P.scale); c.height=Math.round(P.h*P.scale);
+      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.scale(P.scale,P.scale);
+      let at=P.top;
+      const put=(a,b)=>{ x.save(); x.beginPath(); x.rect(0,at-.5,P.w,b-a+1); x.clip(); x.drawImage(img,P.side,at-a,W,H); x.restore(); at+=b-a; };
+      if(p.rep) put(head.a,head.b);
+      put(p.y,p.end);
+      if(pages.length>1){ x.fillStyle='#777'; x.font="11px Calibri,Carlito,Arial,sans-serif"; x.textAlign='center'; x.fillText((i+1)+' / '+pages.length,P.w/2,P.h-20); }
+      return {w:c.width,h:c.height,data:Uint8Array.from(atob(c.toDataURL('image/jpeg',.93).split(',')[1]),ch=>ch.charCodeAt(0))};
+    });
+    __saveFile(__buildPDF(jpgs),fileName);
+    showNotification('✓ PDF downloaded');
+  }catch(e){
+    console.error('PDF download failed:',e);
+    showNotification('PDF could not be created here, opening print instead');
+    __printViaBlob(docHtml);
+  }finally{ if(host) host.remove(); }
+}
+
+// Minimal PDF writer: one full-page JPEG per A4 page
+function __buildPDF(jpgs){
+  const enc=new TextEncoder(), parts=[], off=[]; let len=0;
+  const put=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length;};
+  const obj=(n,fn)=>{off[n]=len;put(n+' 0 obj\n');fn();put('\nendobj\n');};
+  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+  obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2,()=>put('<</Type/Pages/Count '+jpgs.length+'/Kids['+jpgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
+  jpgs.forEach((j,i)=>{
+    const n=3+i*3, draw='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    obj(n,()=>put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>'));
+    obj(n+1,()=>put('<</Length '+draw.length+'>>stream\n'+draw+'\nendstream'));
+    obj(n+2,()=>{put('<</Type/XObject/Subtype/Image/Width '+j.w+'/Height '+j.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.data.length+'>>stream\n');put(j.data);put('\nendstream');});
+  });
+  const xref=len, count=off.length;
+  put('xref\n0 '+count+'\n0000000000 65535 f \n'+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<</Size '+count+'/Root 1 0 R>>\nstartxref\n'+xref+'\n%%EOF');
+  const out=new Uint8Array(len); let at=0; parts.forEach(p=>{out.set(p,at);at+=p.length;});
+  return out;
+}
+
+function __saveFile(bytes,fileName){
+  if(window.parent&&window.parent!==window){ // inside the portal: it saves the file for us
+    window.parent.postMessage({__zeina_excel_binary:true,filename:fileName,buffer:bytes.buffer},'*');
+    return;
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  a.download=fileName; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+
 // PDF Exports with Letterhead
 function makePDF(title,bodyHTML,isArabic=false){
   const co=getCurrentCompany();
@@ -7751,7 +7883,8 @@ function exportPricingExcel(){
   _downloadExcel(fname, data);
 }
 
-function exportPricingPDF(isArabic=false){
+// download=true saves the PDF file directly; otherwise the print window opens (🖨 Print button)
+function exportPricingPDF(isArabic=false,download=false){
   const q=getQ();if(!q)return;
   const showP=confirm(isArabic?'تضمين الأسعار؟':'Include prices?');
   const showSubItems=confirm(isArabic?'إظهار البنود الفرعية مع أسعار البيع؟':'Show sub-items with sell prices?');
@@ -8086,6 +8219,11 @@ function exportPricingPDF(isArabic=false){
     .price-table tfoot{display:table-footer-group}
   }
   </style></head><body>${html}</body></html>`;
+  if(download){
+    const num=(q.num||'').replace(/ v\d+$/i,'').trim()||'Draft';
+    __downloadPDF(__html,'Quotation_'+num+'_'+(q.version||'v1')+(isArabic?'_AR':''));
+    return;
+  }
   __printViaBlob(__html);
 }
 
@@ -9436,549 +9574,6 @@ function exportDesignExcel(){
 }
 
 // ══════════════════════════════════════════════════════════════
-// BUSINESS DEVELOPMENT — colored Business Line cards
-// ══════════════════════════════════════════════════════════════
-const BIZ_LINE_COLORS=['#3b82f6','#22c55e','#f59e0b','#ef4444','#a78bfa','#06b6d4','#ec4899','#84cc16','#f97316','#14b8a6'];
-
-function blankBizLine(o={}){ return Object.assign({id:Date.now()+Math.random(),name:'',notes:'',color:BIZ_LINE_COLORS[0]},o); }
-
-function renderBizDevLines(){
-  const grid=document.getElementById('bizdev-lines-grid');
-  if(!grid) return;
-  const lines=S.bizDev.lines||[];
-  if(!lines.length){
-    grid.innerHTML='<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--muted)">No business lines yet. Click "+ Add Business Line" to create one.</div>';
-    return;
-  }
-  grid.innerHTML=lines.map(l=>`
-    <div class="card" style="border-top:4px solid ${l.color};position:relative">
-      <div class="card-body">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-          <div style="font-weight:700;color:${l.color};font-size:15px">${esc(l.name)}</div>
-          <div style="display:flex;gap:4px">
-            <button class="btn btn-ghost btn-xs" onclick="editBizLine(${l.id})">✏️</button>
-            <button class="del-btn" onclick="deleteBizLine(${l.id})">✕</button>
-          </div>
-        </div>
-        ${l.notes?`<div style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5">${esc(l.notes)}</div>`:''}
-      </div>
-    </div>
-  `).join('');
-}
-
-function addBizLine(){ openBizLineModal(null); }
-function editBizLine(id){ openBizLineModal(id); }
-
-function openBizLineModal(id){
-  const line=id?(S.bizDev.lines||[]).find(l=>l.id==id):blankBizLine();
-  if(!line) return;
-  document.getElementById('bl-id').value=id||'';
-  document.getElementById('bl-name').value=line.name||'';
-  document.getElementById('bl-notes').value=line.notes||'';
-  document.getElementById('bl-color').value=line.color||BIZ_LINE_COLORS[0];
-  document.getElementById('bl-color-swatches').innerHTML=BIZ_LINE_COLORS.map(c=>`<div onclick="selectBizLineColor('${c}')" data-swatch="${c}" style="width:26px;height:26px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${c===line.color?'var(--text)':'transparent'};box-shadow:0 0 0 1px var(--border)"></div>`).join('');
-  document.getElementById('modal-bizline-title').textContent=id?'Edit Business Line':'Add Business Line';
-  openModal('modal-bizline');
-}
-
-function selectBizLineColor(color){
-  document.getElementById('bl-color').value=color;
-  document.querySelectorAll('#bl-color-swatches [data-swatch]').forEach(el=>{
-    el.style.border=el.dataset.swatch===color?'3px solid var(--text)':'3px solid transparent';
-  });
-}
-
-function saveBizLine(){
-  const id=document.getElementById('bl-id').value;
-  const name=document.getElementById('bl-name').value.trim();
-  if(!name){ alert('Enter a name for the business line.'); return; }
-  S.bizDev.lines=S.bizDev.lines||[];
-  let line=id?S.bizDev.lines.find(l=>l.id==id):blankBizLine();
-  line.name=name;
-  line.notes=document.getElementById('bl-notes').value.trim();
-  line.color=document.getElementById('bl-color').value||BIZ_LINE_COLORS[0];
-  if(!id) S.bizDev.lines.push(line);
-  save(); closeModal('modal-bizline'); renderBizDevLines();
-}
-
-function deleteBizLine(id){
-  if(!confirm('Delete this business line?')) return;
-  S.bizDev.lines=(S.bizDev.lines||[]).filter(l=>l.id!=id);
-  save(); renderBizDevLines();
-}
-
-// ── Business Development ▸ Systems list + detail panel (detail content configured later) ──
-let _bizSystemActiveId=null;
-
-// ── Business Development ▸ Solutions (name + image cards) ──
-var _solEditId=null,_solImg='';
-function renderBizSolutions(){
-  var wrap=document.getElementById('bizdev-solutions-body'); if(!wrap)return;
-  var list=(S.bizDev&&S.bizDev.solutions)||[];
-  if(!list.length){wrap.innerHTML='<div style="padding:60px 0;text-align:center;color:var(--muted);font-size:13px">No solutions yet. Click "+ Add Solution".</div>';return;}
-  wrap.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">'+list.map(function(x){
-    return '<div style="position:relative;background:var(--surface);border:1px solid var(--border2);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer" onclick="openSolutionDetail('+x.id+')">'+
-      '<div style="height:150px;background:var(--surface3);display:flex;align-items:center;justify-content:center;overflow:hidden">'+(x.image?'<img src="'+x.image+'" style="width:100%;height:100%;object-fit:cover">':'<span style="font-size:42px;opacity:.4">💡</span>')+'</div>'+
-      '<div style="padding:14px 14px;font-size:20px;font-weight:800;color:var(--text);text-align:center">'+esc(x.name)+'</div>'+
-      '<span style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.9);border-radius:12px;padding:2px 9px;font-size:11px;font-weight:700;color:#334155">'+((x.systems||[]).length)+' systems</span>'+
-      '<button class="del-btn" title="Delete" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.9);border-radius:50%;width:26px;height:26px" onclick="event.stopPropagation();deleteSolution('+x.id+')">✕</button></div>';
-  }).join('')+'</div>';
-}
-function openSolutionModal(id){
-  var cur=id!=null?((S.bizDev.solutions||[]).find(function(x){return x.id==id;})):null;
-  _solEditId=cur?cur.id:null; _solImg=cur?(cur.image||''):'';
-  var ov=document.getElementById('modal-solution');
-  if(!ov){
-    ov=document.createElement('div');ov.className='modal-overlay';ov.id='modal-solution';
-    ov.onclick=function(e){if(e.target===ov)closeModal('modal-solution');};
-    ov.innerHTML='<div class="modal" style="max-width:460px"><div class="modal-header"><div class="modal-title" id="sol-title"></div><button class="modal-close" onclick="closeModal(\'modal-solution\')">&#x2715;</button></div>'+
-      '<div style="padding:16px 20px"><div class="field"><label>Solution name</label><input id="sol-name" placeholder="e.g. Smart Parking"></div>'+
-      '<div class="field"><label>Image</label><input type="file" id="sol-file" accept="image/*" onchange="solPickImage(this)"></div>'+
-      '<div id="sol-preview" style="height:160px;border:1px dashed var(--border2);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:12px;margin-bottom:14px"></div>'+
-      '<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-ghost" onclick="closeModal(\'modal-solution\')">Cancel</button><button class="btn btn-primary" onclick="saveSolution()">Save</button></div></div></div>';
-    document.body.appendChild(ov);
-  }
-  document.getElementById('sol-title').textContent=cur?'Edit Solution':'Add Solution';
-  document.getElementById('sol-name').value=cur?cur.name:'';
-  document.getElementById('sol-file').value='';
-  _solPreview(); openModal('modal-solution');
-  setTimeout(function(){document.getElementById('sol-name').focus();},50);
-}
-function _solPreview(){
-  var pv=document.getElementById('sol-preview'); if(!pv)return;
-  pv.innerHTML=_solImg?'<img src="'+_solImg+'" style="width:100%;height:100%;object-fit:cover">':'No image selected';
-}
-function solPickImage(inp){
-  var f=inp.files&&inp.files[0]; if(!f)return;
-  var rd=new FileReader();
-  rd.onload=function(){
-    var im=new Image();
-    im.onload=function(){ // shrink so the shared data stays small
-      var MAX=700,r=Math.min(1,MAX/Math.max(im.width,im.height)),c=document.createElement('canvas');
-      c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
-      var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
-      _solImg=c.toDataURL('image/jpeg',0.82);_solPreview();
-    };
-    im.onerror=function(){alert('Could not read this image.');};
-    im.src=rd.result;
-  };
-  rd.readAsDataURL(f);
-}
-function saveSolution(){
-  var name=(document.getElementById('sol-name').value||'').trim();
-  if(!name){alert('Enter the solution name');document.getElementById('sol-name').focus();return;}
-  if(!S.bizDev)S.bizDev={}; if(!S.bizDev.solutions)S.bizDev.solutions=[];
-  if(_solEditId!=null){var x=S.bizDev.solutions.find(function(v){return v.id==_solEditId;});if(x){x.name=name;x.image=_solImg;}}
-  else S.bizDev.solutions.push({id:Date.now()+Math.random(),name:name,image:_solImg});
-  save(); closeModal('modal-solution'); renderBizSolutions();
-}
-function deleteSolution(id){
-  if(!confirm('Delete this solution?'))return;
-  S.bizDev.solutions=(S.bizDev.solutions||[]).filter(function(x){return x.id!=id;});
-  save(); renderBizSolutions();
-}
-
-
-// ── Solutions ▸ detail window: Systems cards (Tree or Cards view) ──
-var _solDetailId=null,_solView='tree',_sysEditId=null,_sysImg='';
-try{_solView=sessionStorage.getItem('sol_view')||'tree';}catch(e){}
-function _getSol(){return ((S.bizDev&&S.bizDev.solutions)||[]).find(function(x){return x.id==_solDetailId;});}
-function _resizeImg(file,cb){
-  var rd=new FileReader();
-  rd.onload=function(){var im=new Image();
-    im.onload=function(){var MAX=700,r=Math.min(1,MAX/Math.max(im.width,im.height)),c=document.createElement('canvas');
-      c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
-      var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
-      cb(c.toDataURL('image/jpeg',0.82));};
-    im.onerror=function(){alert('Could not read this image.');};im.src=rd.result;};
-  rd.readAsDataURL(file);
-}
-function openSolutionDetail(id){
-  _solDetailId=id;
-  var ov=document.getElementById('modal-solution-detail');
-  if(!ov){
-    ov=document.createElement('div');ov.className='modal-overlay';ov.id='modal-solution-detail';
-    ov.onclick=function(e){if(e.target===ov)closeSolutionDetail();};
-    ov.innerHTML='<div class="modal" style="max-width:1000px;width:94%;max-height:92vh;overflow:auto"><div class="modal-header"><div class="modal-title" id="sold-title"></div><button class="modal-close" onclick="closeSolutionDetail()">&#x2715;</button></div>'+
-      '<div style="padding:14px 20px 22px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px">'+
-      '<button class="btn btn-primary btn-sm" onclick="openSystemModal()">+ Add System</button>'+
-      '<button class="btn btn-ghost btn-sm" onclick="closeSolutionDetail();openSolutionModal(_solDetailId)">✏ Edit Solution</button>'+
-      '<span style="flex:1"></span><div class="tabs" id="sold-view" style="margin:0"><div class="tab" data-v="tree" onclick="setSolView(\'tree\')">🌳 Tree</div><div class="tab" data-v="cards" onclick="setSolView(\'cards\')">▦ Cards</div></div></div>'+
-      '<div id="sold-body"></div></div></div>';
-    document.body.appendChild(ov);
-  }
-  openModal('modal-solution-detail'); renderSolutionDetail();
-}
-function closeSolutionDetail(){closeModal('modal-solution-detail');renderBizSolutions();}
-function setSolView(v){_solView=v;try{sessionStorage.setItem('sol_view',v);}catch(e){}renderSolutionDetail();}
-function _sysCard(x,compact){
-  var thumb=x.image?'<img src="'+x.image+'" style="width:'+(compact?'56px;height:56px':'100%;height:130px')+';object-fit:cover;border-radius:'+(compact?'8px':'0')+'">':'<div style="width:'+(compact?'56px;height:56px':'100%;height:130px')+';background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:'+(compact?'24':'38')+'px;opacity:.6;border-radius:'+(compact?'8px':'0')+'">🖧</div>';
-  var btns='<button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openSystemModal('+x.id+')">✏</button><button class="del-btn" onclick="event.stopPropagation();deleteSystemCard('+x.id+')">✕</button>';
-  if(compact) return '<div style="display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:8px 10px;box-shadow:var(--shadow);cursor:pointer" onclick="openSystemDetail('+x.id+')">'+thumb+'<div style="flex:1;font-size:16px;font-weight:700;color:var(--text)">'+esc(x.name)+'</div>'+btns+'</div>';
-  return '<div style="background:var(--surface);border:1px solid var(--border2);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer" onclick="openSystemDetail('+x.id+')">'+thumb+(x.vendors&&x.vendors.length?'':'')+'<div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;font-size:17px;font-weight:800;color:var(--text);text-align:center"><span style="flex:1">'+esc(x.name)+'</span>'+'<button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openSystemModal('+x.id+')">✏</button><button class="del-btn" onclick="event.stopPropagation();deleteSystemCard('+x.id+')">✕</button></div></div>';
-}
-function _sysTree(list,parent){
-  var kids=list.filter(function(x){return (x.parentId||null)==(parent||null);});
-  if(!kids.length)return '';
-  return kids.map(function(x){
-    var sub=_sysTree(list,x.id);
-    return '<div style="margin:8px 0">'+_sysCard(x,true)+(sub?'<div style="margin-left:26px;padding-left:16px;border-left:2px dashed var(--border2)">'+sub+'</div>':'')+'</div>';
-  }).join('');
-}
-function renderSolutionDetail(){
-  var sol=_getSol(); if(!sol)return;
-  if(!sol.systems)sol.systems=[];
-  document.getElementById('sold-title').textContent='💡 '+sol.name;
-  document.querySelectorAll('#sold-view .tab').forEach(function(t){t.classList.toggle('active',t.dataset.v===_solView);});
-  var body=document.getElementById('sold-body'),list=sol.systems;
-  if(!list.length){body.innerHTML='<div style="padding:50px 0;text-align:center;color:var(--muted);font-size:13px">No systems yet. Click "+ Add System".</div>';return;}
-  if(_solView==='tree'){
-    // orphans (parent missing) are shown at the root
-    var ids=list.map(function(x){return x.id;});
-    list.forEach(function(x){if(x.parentId&&ids.indexOf(x.parentId)<0)x.parentId=null;});
-    body.innerHTML=_sysTree(list,null);
-  } else body.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px">'+list.map(function(x){return _sysCard(x,false);}).join('')+'</div>';
-}
-function _sysDescendants(list,id){var out=[id],ch=list.filter(function(x){return x.parentId==id;});ch.forEach(function(c){out=out.concat(_sysDescendants(list,c.id));});return out;}
-function openSystemModal(id){
-  var sol=_getSol(); if(!sol)return; if(!sol.systems)sol.systems=[];
-  var cur=id!=null?sol.systems.find(function(x){return x.id==id;}):null;
-  _sysEditId=cur?cur.id:null;_sysImg=cur?(cur.image||''):'';
-  var ov=document.getElementById('modal-sol-sys');
-  if(!ov){
-    ov=document.createElement('div');ov.className='modal-overlay';ov.id='modal-sol-sys';ov.style.zIndex='600';
-    ov.onclick=function(e){if(e.target===ov)closeModal('modal-sol-sys');};
-    ov.innerHTML='<div class="modal" style="max-width:440px"><div class="modal-header"><div class="modal-title" id="sys-title"></div><button class="modal-close" onclick="closeModal(\'modal-sol-sys\')">&#x2715;</button></div>'+
-      '<div style="padding:16px 20px"><div class="field"><label>System name</label><input id="sys-name"></div>'+
-      '<div class="field"><label>Under (parent) — leave empty for a separate card</label><select id="sys-parent"></select></div>'+
-      '<div class="field"><label>Image (optional)</label><input type="file" id="sys-file" accept="image/*" onchange="sysPickImage(this)"></div>'+
-      '<div id="sys-preview" style="height:120px;border:1px dashed var(--border2);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:12px;margin-bottom:14px"></div>'+
-      '<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-ghost" onclick="closeModal(\'modal-sol-sys\')">Cancel</button><button class="btn btn-primary" onclick="saveSystemCard()">Save</button></div></div></div>';
-    document.body.appendChild(ov);
-  }
-  document.getElementById('sys-title').textContent=cur?'Edit System':'Add System';
-  document.getElementById('sys-name').value=cur?cur.name:'';
-  document.getElementById('sys-file').value='';
-  var banned=cur?_sysDescendants(sol.systems,cur.id):[];
-  document.getElementById('sys-parent').innerHTML='<option value="">— None (separate) —</option>'+sol.systems.filter(function(x){return banned.indexOf(x.id)<0;}).map(function(x){return '<option value="'+x.id+'"'+(cur&&cur.parentId==x.id?' selected':'')+'>'+esc(x.name)+'</option>';}).join('');
-  _sysPrev();openModal('modal-sol-sys');
-  setTimeout(function(){document.getElementById('sys-name').focus();},50);
-}
-function _sysPrev(){var pv=document.getElementById('sys-preview');if(pv)pv.innerHTML=_sysImg?'<img src="'+_sysImg+'" style="width:100%;height:100%;object-fit:cover">':'No image selected';}
-function sysPickImage(inp){var f=inp.files&&inp.files[0];if(!f)return;_resizeImg(f,function(d){_sysImg=d;_sysPrev();});}
-function saveSystemCard(){
-  var sol=_getSol();if(!sol)return;
-  var name=(document.getElementById('sys-name').value||'').trim();
-  if(!name){alert('Enter the system name');document.getElementById('sys-name').focus();return;}
-  var pv=document.getElementById('sys-parent').value; var parent=pv?(sol.systems.find(function(x){return String(x.id)===pv;})||{}).id||null:null;
-  if(_sysEditId!=null){var x=sol.systems.find(function(v){return v.id==_sysEditId;});if(x){x.name=name;x.image=_sysImg;x.parentId=parent;}}
-  else sol.systems.push({id:Date.now()+Math.random(),name:name,image:_sysImg,parentId:parent});
-  save();closeModal('modal-sol-sys');renderSolutionDetail();
-}
-function deleteSystemCard(id){
-  var sol=_getSol();if(!sol)return; if(!confirm('Delete this system?'))return;
-  var x=sol.systems.find(function(v){return v.id==id;}); var up=x?x.parentId||null:null;
-  sol.systems.forEach(function(c){if(c.parentId==id)c.parentId=up;}); // children move up one level
-  sol.systems=sol.systems.filter(function(v){return v.id!=id;});
-  save();renderSolutionDetail();
-}
-
-
-// ── Solutions ▸ System window: Vendor cards (a default "General Marketing" card is always present) ──
-var _sysDetailId=null,_venEditId=null,_venImg='',_sysView='list',_planVenId=null;
-function _getPO(){var sys=_getSys();return sys?(sys.vendors||[]).find(function(v){return String(v.id)===String(_planVenId)&&!v.isDefault;}):null;}
-function openVenPlan(id){_planVenId=id;_sysView='plan';renderSystemDetail();}
-function openSysSummary(){_sysView='summary';renderSystemDetail();}
-function backToVendors(){_sysView='list';renderSystemDetail();}
-function _getSys(){var sol=_getSol();return sol?(sol.systems||[]).find(function(x){return x.id==_sysDetailId;}):null;}
-var VENDOR_STAGES=['Contact','Presentation','Proposal','Negotiation','Agreement'];
-function _vStages(v){
-  if(!v.stages||!v.stages.length)v.stages=VENDOR_STAGES.map(function(n){return {name:n,done:false};});
-  return v.stages;
-}
-function _vPct(v){var st=_vStages(v);return Math.round(st.filter(function(x){return x.done;}).length/st.length*100);}
-function toggleVendorStage(vid,i){
-  var sys=_getSys();if(!sys)return;
-  var v=sys.vendors.find(function(x){return String(x.id)===String(vid);});if(!v)return;
-  var st=_vStages(v); st[i].done=!st[i].done; save(); renderSystemDetail();
-}
-function _vTrack(v){
-  var st=_vStages(v),n=st.length,pct=_vPct(v),col=pct===100?'var(--green)':pct>=50?'var(--accent)':'var(--amber)';
-  var h='<div style="padding:4px 12px 12px" onclick="event.stopPropagation()">'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:11px;font-weight:600;color:var(--text2)">Progress</span><span style="font-size:14px;font-weight:800;color:'+col+'">'+pct+'%</span></div>'+
-    '<div style="height:6px;background:var(--surface3);border-radius:4px;overflow:hidden;margin-bottom:12px"><div style="height:100%;width:'+pct+'%;background:'+col+';transition:width .3s"></div></div>'+
-    '<div style="display:flex;align-items:flex-start">';
-  st.forEach(function(x,i){
-    var prevDone=i>0&&st[i-1].done;
-    if(i>0)h+='<div style="flex:1;height:3px;margin-top:11px;background:'+(x.done||prevDone&&x.done?'var(--green)':(st[i-1].done?'var(--green)':'var(--border2)'))+'"></div>';
-    h+='<div style="display:flex;flex-direction:column;align-items:center;width:56px;flex-shrink:0;cursor:pointer" title="'+esc(x.name)+'" onclick="event.stopPropagation();toggleVendorStage(\''+v.id+'\','+i+')">'+
-      '<div style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;box-sizing:border-box;'+(x.done?'background:var(--green);color:#fff;border:2px solid var(--green)':'background:var(--surface);color:var(--muted);border:2px solid var(--border2)')+'">'+(x.done?'✓':(i+1))+'</div>'+
-      '<div style="font-size:9px;line-height:1.15;margin-top:4px;text-align:center;font-weight:'+(x.done?'700':'500')+';color:'+(x.done?'var(--green)':'var(--text2)')+';word-break:normal;overflow-wrap:anywhere">'+esc(x.name)+'</div></div>';
-  });
-  return h+'</div></div>';
-}
-function _ensureGM(sys){
-  if(!sys.vendors)sys.vendors=[];
-  if(!sys.vendors.some(function(v){return v.isDefault;}))sys.vendors.unshift({id:'gm-'+sys.id,name:'General Marketing',image:'',isDefault:true});
-}
-function openSystemDetail(id){
-  _sysDetailId=id; _sysView='list';
-  var ov=document.getElementById('modal-system-detail');
-  if(!ov){
-    ov=document.createElement('div');ov.className='modal-overlay';ov.id='modal-system-detail';ov.style.zIndex='600';
-    ov.onclick=function(e){if(e.target===ov)closeSystemDetail();};
-    ov.innerHTML='<div class="modal" style="max-width:1050px;width:94%;max-height:92vh;overflow:auto"><div class="modal-header"><div class="modal-title" id="sysd-title"></div><button class="modal-close" onclick="closeSystemDetail()">&#x2715;</button></div>'+
-      '<div style="padding:14px 20px 22px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><button class="btn btn-ghost btn-sm" id="sysd-back" onclick="backToVendors()" style="display:none">← Vendors</button><span style="flex:1"></span><button class="btn btn-primary btn-sm" id="sysd-addven" onclick="openVendorModal()">+ Add Vendor</button></div><div id="sysd-body"></div></div></div>';
-    document.body.appendChild(ov);
-  }
-  var sys=_getSys(); if(!sys)return; _ensureGM(sys); save();
-  openModal('modal-system-detail'); renderSystemDetail();
-}
-function closeSystemDetail(){closeModal('modal-system-detail');renderSolutionDetail();}
-function renderSystemDetail(){
-  var sys=_getSys(); if(!sys)return; _ensureGM(sys);
-  document.getElementById('sysd-title').textContent='🖧 '+sys.name;
-  var _bk=document.getElementById('sysd-back'); if(_bk)_bk.style.display=_sysView==='list'?'none':'inline-block';
-  var _ab=document.getElementById('sysd-addven'); if(_ab)_ab.style.display=_sysView==='list'?'inline-block':'none';
-  if(_sysView==='summary'){document.getElementById('sysd-title').textContent='🖧 '+sys.name+' — General Marketing (Summary)';renderSysSummary(sys);return;}
-  if(_sysView==='plan'){var _v=_getPO();if(_v){document.getElementById('sysd-title').textContent='🖧 '+sys.name+' › '+_v.name+' — Marketing & Sales Plan';renderSysPlan(_v);return;}_sysView='list';if(_bk)_bk.style.display='none';if(_ab)_ab.style.display='inline-block';}
-  document.getElementById('sysd-body').innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">'+sys.vendors.map(function(v){
-    var img=v.image?'<img src="'+v.image+'" style="width:100%;height:110px;object-fit:cover">':'<div style="height:110px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:34px;opacity:.6">'+(v.isDefault?'📣':'🏢')+'</div>';
-    return '<div style="position:relative;background:var(--surface);border:'+(v.isDefault?'2px solid var(--accent)':'1px solid var(--border2)')+';border-radius:12px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer" onclick="'+(v.isDefault?'openSysSummary()':'openVenPlan(\''+v.id+'\')')+'">'+img+
-      '<div style="padding:12px;font-size:16px;font-weight:800;text-align:center;color:var(--text)">'+esc(v.name)+'</div>'+(v.isDefault?_sumMini(sys):_vTrack(v)+_planMini(v))+
-      (v.isDefault?'<span style="position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;border-radius:10px;padding:1px 8px;font-size:10px;font-weight:700">SUMMARY</span><button class="btn btn-ghost btn-xs" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.9)" onclick="event.stopPropagation();openVendorModal(\''+v.id+'\')">✏</button>':'<button class="del-btn" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.9);border-radius:50%;width:26px;height:26px" onclick="event.stopPropagation();deleteVendorCard(\''+v.id+'\')">✕</button><button class="btn btn-ghost btn-xs" style="position:absolute;top:8px;right:40px;background:rgba(255,255,255,.9)" onclick="event.stopPropagation();openVendorModal(\''+v.id+'\')">✏</button>')+'</div>';
-  }).join('')+'</div>';
-}
-function openVendorModal(id){
-  var sys=_getSys(); if(!sys)return; _ensureGM(sys);
-  var cur=id!=null?sys.vendors.find(function(v){return String(v.id)===String(id);}):null;
-  _venEditId=cur?cur.id:null;_venImg=cur?(cur.image||''):'';
-  var ov=document.getElementById('modal-vendor-card');
-  if(!ov){
-    ov=document.createElement('div');ov.className='modal-overlay';ov.id='modal-vendor-card';ov.style.zIndex='700';
-    ov.onclick=function(e){if(e.target===ov)closeModal('modal-vendor-card');};
-    ov.innerHTML='<div class="modal" style="max-width:420px"><div class="modal-header"><div class="modal-title" id="ven-title"></div><button class="modal-close" onclick="closeModal(\'modal-vendor-card\')">&#x2715;</button></div>'+
-      '<div style="padding:16px 20px"><div class="field"><label>Vendor name</label><input id="ven-name"></div>'+
-      '<div class="field"><label>Tracking stages (one per line, in order)</label><textarea id="ven-stages" rows="5" style="width:100%"></textarea></div>'+
-      '<div class="field"><label>Logo / image (optional)</label><input type="file" id="ven-file" accept="image/*" onchange="venPickImage(this)"></div>'+
-      '<div id="ven-preview" style="height:110px;border:1px dashed var(--border2);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:12px;margin-bottom:14px"></div>'+
-      '<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-ghost" onclick="closeModal(\'modal-vendor-card\')">Cancel</button><button class="btn btn-primary" onclick="saveVendorCard()">Save</button></div></div></div>';
-    document.body.appendChild(ov);
-  }
-  document.getElementById('ven-title').textContent=cur?'Edit Vendor':'Add Vendor';
-  var nm=document.getElementById('ven-name');nm.value=cur?cur.name:'';nm.disabled=!!(cur&&cur.isDefault);
-  document.getElementById('ven-file').value='';document.getElementById('ven-stages').value=(cur?_vStages(cur):VENDOR_STAGES.map(function(n){return{name:n};})).map(function(x){return x.name;}).join('\n');_venPrev();openModal('modal-vendor-card');
-  if(!nm.disabled)setTimeout(function(){nm.focus();},50);
-}
-function _venPrev(){var pv=document.getElementById('ven-preview');if(pv)pv.innerHTML=_venImg?'<img src="'+_venImg+'" style="width:100%;height:100%;object-fit:cover">':'No image selected';}
-function venPickImage(inp){var f=inp.files&&inp.files[0];if(!f)return;_resizeImg(f,function(d){_venImg=d;_venPrev();});}
-function saveVendorCard(){
-  var sys=_getSys();if(!sys)return;
-  var name=(document.getElementById('ven-name').value||'').trim();
-  if(!name){alert('Enter the vendor name');return;}
-  var names=(document.getElementById('ven-stages').value||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);
-  if(!names.length)names=VENDOR_STAGES.slice();
-  function mk(old){var m={};(old||[]).forEach(function(o){m[o.name]=o.done;});return names.map(function(n){return {name:n,done:!!m[n]};});}
-  if(_venEditId!=null){var v=sys.vendors.find(function(x){return String(x.id)===String(_venEditId);});if(v){if(!v.isDefault)v.name=name;v.image=_venImg;v.stages=mk(v.stages);}}
-  else sys.vendors.push({id:Date.now()+Math.random(),name:name,image:_venImg,stages:mk(null)});
-  save();closeModal('modal-vendor-card');renderSystemDetail();
-}
-function deleteVendorCard(id){
-  var sys=_getSys();if(!sys)return; if(!confirm('Delete this vendor?'))return;
-  sys.vendors=sys.vendors.filter(function(v){return String(v.id)!==String(id)||v.isDefault;});
-  save();renderSystemDetail();
-}
-
-// ── System ▸ Marketing & Sales Plan (interactive) ──
-function _plan(sys){
-  if(!sys.plan)sys.plan={};
-  var p=sys.plan;
-  if(p.objective===undefined)p.objective='';
-  if(p.value===undefined)p.value='';
-  if(!p.segments)p.segments=[];
-  if(p.target===undefined)p.target=0; if(p.achieved===undefined)p.achieved=0;
-  if(!p.funnel)p.funnel={leads:0,qualified:0,proposals:0,won:0};
-  if(!p.actions)p.actions=[
-    {id:1,title:'Define target customers & market size',owner:'',due:'',channel:'Research',status:'To Do'},
-    {id:2,title:'Prepare presentation / product demo',owner:'',due:'',channel:'Meetings',status:'To Do'},
-    {id:3,title:'Run outreach campaign (email / visits / events)',owner:'',due:'',channel:'Campaign',status:'To Do'},
-    {id:4,title:'Submit proposals to qualified leads',owner:'',due:'',channel:'Sales',status:'To Do'}];
-  if(!p.budget)p.budget=[{id:1,item:'Events & exhibitions',planned:0,spent:0},{id:2,item:'Marketing materials',planned:0,spent:0},{id:3,item:'Travel & visits',planned:0,spent:0}];
-  return p;
-}
-var PLAN_CHANNELS=['Research','Campaign','Meetings','Events','Digital','Sales','Partners'];
-function _pn(v){return +v||0;}
-function _kpiBox(id,label,col){return '<div style="flex:1;min-width:150px;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)"><div style="font-size:11px;font-weight:600;color:var(--text2)">'+label+'</div><div id="'+id+'" style="font-size:24px;font-weight:800;color:'+col+'"></div><div id="'+id+'-bar" style="height:5px;background:var(--surface3);border-radius:4px;margin-top:6px;overflow:hidden"><div style="height:100%;width:0;background:'+col+'"></div></div></div>';}
-function _planCard(title,inner){return '<div class="card" style="margin:0"><div class="card-header" style="display:block"><div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:16px">'+title+'</div></div><div class="card-body">'+inner+'</div></div>';}
-var _IN='style="width:100%;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 8px;font-size:13px"';
-function renderSysPlan(sys){
-  var p=_plan(sys); // sys = the vendor whose plan is shown
-  var h='<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">'+_kpiBox('pl-k-act','Action plan progress','var(--accent)')+_kpiBox('pl-k-rev','Revenue vs target','var(--green)')+_kpiBox('pl-k-conv','Lead → Won conversion','var(--purple)')+_kpiBox('pl-k-bud','Budget used','var(--amber)')+'</div>';
-  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">';
-  // left: objective, value, segments, targets
-  h+=_planCard('🎯 Objective &amp; Positioning',
-    '<div class="field"><label>Objective</label><textarea rows="2" '+_IN+' placeholder="What do we want to achieve with this system?" onchange="planSet(\'objective\',this.value)">'+esc(p.objective)+'</textarea></div>'+
-    '<div class="field"><label>Value proposition</label><textarea rows="2" '+_IN+' placeholder="Why should customers choose us?" onchange="planSet(\'value\',this.value)">'+esc(p.value)+'</textarea></div>'+
-    '<div class="field" style="margin:0"><label>Target segments</label><div id="pl-segs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div><div style="display:flex;gap:6px"><input id="pl-seg-in" '+_IN+' placeholder="e.g. Government, Banks, Malls — press Enter" onkeydown="if(event.key===\'Enter\'){event.preventDefault();segAdd();}"><button class="btn btn-ghost btn-sm" onclick="segAdd()">+</button></div></div>')+
-   _planCard('💰 Revenue Target',
-    '<div style="display:flex;gap:10px"><div class="field" style="flex:1"><label>Target (SAR)</label><input type="number" min="0" '+_IN+' value="'+(p.target||'')+'" onchange="planNum(\'target\',this.value)"></div><div class="field" style="flex:1"><label>Achieved (SAR)</label><input type="number" min="0" '+_IN+' value="'+(p.achieved||'')+'" onchange="planNum(\'achieved\',this.value)"></div></div>'+
-    '<div id="pl-rev-txt" style="font-size:13px;color:var(--text2);margin-top:2px"></div>');
-  h+='</div>';
-  // funnel
-  h+='<div style="margin-bottom:16px">'+_planCard('🔻 Sales Funnel (enter the counts — conversion is calculated)',
-    '<div id="pl-funnel"></div><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">'+
-    [['leads','Leads'],['qualified','Qualified'],['proposals','Proposals'],['won','Won']].map(function(f){return '<div class="field" style="flex:1;min-width:110px;margin:0"><label>'+f[1]+'</label><input type="number" min="0" '+_IN+' value="'+(p.funnel[f[0]]||'')+'" onchange="funnelSet(\''+f[0]+'\',this.value)"></div>';}).join('')+'</div>')+'</div>';
-  // actions
-  h+='<div style="margin-bottom:16px">'+_planCard('✅ Action Plan <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="actionAdd()">+ Add Action</button>','<div id="pl-actions"></div>')+'</div>';
-  // budget
-  h+=_planCard('🧾 Marketing Budget <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="budgetAdd()">+ Add Item</button>','<div id="pl-budget"></div>');
-  document.getElementById('sysd-body').innerHTML=h;
-  renderPlanLists(); renderPlanDyn();
-}
-function renderPlanLists(){
-  var sys=_getPO();if(!sys)return;var p=_plan(sys);
-  document.getElementById('pl-segs').innerHTML=p.segments.map(function(t,i){return '<span style="background:var(--accent);color:#fff;border-radius:14px;padding:3px 6px 3px 12px;font-size:12px;font-weight:600">'+esc(t)+' <span style="cursor:pointer;margin-left:4px;opacity:.85" onclick="segDel('+i+')">✕</span></span>';}).join('')||'<span style="font-size:12px;color:var(--muted)">No segments yet</span>';
-  var stc={'To Do':'var(--muted)','In Progress':'var(--amber)','Done':'var(--green)'};
-  document.getElementById('pl-actions').innerHTML='<table style="width:100%"><thead><tr><th style="width:36px"></th><th>Activity</th><th style="width:130px">Owner</th><th style="width:130px">Channel</th><th style="width:130px">Due</th><th style="width:120px">Status</th><th style="width:34px"></th></tr></thead><tbody>'+
-    p.actions.map(function(a){var done=a.status==='Done';return '<tr style="'+(done?'background:rgba(16,185,129,.10)':'')+'"><td><input type="checkbox" '+(done?'checked':'')+' onchange="actionSet('+a.id+',\'status\',this.checked?\'Done\':\'To Do\');renderPlanLists()"></td>'+
-      '<td><input '+_IN+' value="'+esc(a.title)+'" style="'+(done?'text-decoration:line-through;opacity:.7;':'')+'width:100%" onchange="actionSet('+a.id+',\'title\',this.value)"></td>'+
-      '<td><input '+_IN+' value="'+esc(a.owner)+'" placeholder="Owner" onchange="actionSet('+a.id+',\'owner\',this.value)"></td>'+
-      '<td><select '+_IN+' onchange="actionSet('+a.id+',\'channel\',this.value)">'+PLAN_CHANNELS.map(function(c){return '<option'+(a.channel===c?' selected':'')+'>'+c+'</option>';}).join('')+'</select></td>'+
-      '<td><input type="date" '+_IN+' value="'+esc(a.due)+'" onchange="actionSet('+a.id+',\'due\',this.value)"></td>'+
-      '<td><select '+_IN+' style="font-weight:700;color:'+stc[a.status]+'" onchange="actionSet('+a.id+',\'status\',this.value);renderPlanLists()">'+['To Do','In Progress','Done'].map(function(x){return '<option'+(a.status===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td>'+
-      '<td><button class="del-btn" onclick="actionDel('+a.id+')">✕</button></td></tr>';}).join('')+'</tbody></table>'+(p.actions.length?'':'<div style="padding:16px;text-align:center;color:var(--muted);font-size:12px">No actions yet.</div>');
-  document.getElementById('pl-budget').innerHTML='<table style="width:100%"><thead><tr><th>Item</th><th style="width:150px">Planned (SAR)</th><th style="width:150px">Spent (SAR)</th><th style="width:110px">Used</th><th style="width:34px"></th></tr></thead><tbody>'+
-    p.budget.map(function(b){return '<tr><td><input '+_IN+' value="'+esc(b.item)+'" onchange="budgetSet('+b.id+',\'item\',this.value)"></td><td><input type="number" min="0" '+_IN+' value="'+(b.planned||'')+'" onchange="budgetSet('+b.id+',\'planned\',this.value)"></td><td><input type="number" min="0" '+_IN+' value="'+(b.spent||'')+'" onchange="budgetSet('+b.id+',\'spent\',this.value)"></td><td id="pl-bu-'+b.id+'" style="font-weight:700"></td><td><button class="del-btn" onclick="budgetDel('+b.id+')">✕</button></td></tr>';}).join('')+
-    '</tbody><tfoot><tr style="font-weight:800"><td>Total</td><td id="pl-bt-p"></td><td id="pl-bt-s"></td><td id="pl-bt-u"></td><td></td></tr></tfoot></table>';
-  renderPlanDyn();
-}
-function renderPlanDyn(){
-  var sys=_getPO();if(!sys||_sysView!=='plan')return;var p=_plan(sys);
-  function put(id,t,pct){var e=document.getElementById(id);if(e)e.textContent=t;var b=document.getElementById(id+'-bar');if(b&&b.firstChild)b.firstChild.style.width=Math.max(0,Math.min(100,pct||0))+'%';}
-  var done=p.actions.filter(function(a){return a.status==='Done';}).length,ap=p.actions.length?Math.round(done/p.actions.length*100):0;
-  put('pl-k-act',ap+'%',ap);
-  var rp=p.target>0?Math.round(p.achieved/p.target*100):0; put('pl-k-rev',rp+'%',rp);
-  var f=p.funnel,cv=f.leads>0?Math.round(f.won/f.leads*1000)/10:0; put('pl-k-conv',cv+'%',cv);
-  var tp=p.budget.reduce(function(a,b){return a+_pn(b.planned);},0),ts=p.budget.reduce(function(a,b){return a+_pn(b.spent);},0),bp=tp>0?Math.round(ts/tp*100):0; put('pl-k-bud',bp+'%',bp);
-  var rt=document.getElementById('pl-rev-txt'); if(rt)rt.innerHTML=p.target>0?'Remaining: <b>'+fmt(Math.max(0,p.target-p.achieved))+'</b>'+(p.achieved>=p.target?' &nbsp;✅ target reached':''):'Set a target to track progress.';
-  var fn=document.getElementById('pl-funnel');
-  if(fn){var steps=[['Leads',f.leads,'#3b82f6'],['Qualified',f.qualified,'#8b5cf6'],['Proposals',f.proposals,'#f59e0b'],['Won',f.won,'#22c55e']],mx=Math.max(1,f.leads,f.qualified,f.proposals,f.won);
-    fn.innerHTML=steps.map(function(st,i){var prev=i?steps[i-1][1]:null,rate=(prev>0)?Math.round(st[1]/prev*100)+'% of '+steps[i-1][0]:'';
-      return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><div style="width:80px;font-size:12px;font-weight:700;color:var(--text2)">'+st[0]+'</div><div style="flex:1;height:26px;background:var(--surface3);border-radius:6px;overflow:hidden"><div style="height:100%;width:'+Math.round((st[1]||0)/mx*100)+'%;background:'+st[2]+';display:flex;align-items:center;padding-left:'+(st[1]?'8':'0')+'px;color:#fff;font-weight:800;font-size:13px;min-width:'+(st[1]?'28':'0')+'px">'+(st[1]||'')+'</div></div><div style="width:120px;font-size:11px;color:var(--muted)">'+rate+'</div></div>';}).join('');}
-  p.budget.forEach(function(b){var e=document.getElementById('pl-bu-'+b.id);if(e){var u=_pn(b.planned)>0?Math.round(_pn(b.spent)/_pn(b.planned)*100):0;e.textContent=u+'%';e.style.color=u>100?'var(--red)':'var(--text)';}});
-  var e1=document.getElementById('pl-bt-p');if(e1)e1.textContent=fmt(tp);var e2=document.getElementById('pl-bt-s');if(e2)e2.textContent=fmt(ts);var e3=document.getElementById('pl-bt-u');if(e3){e3.textContent=bp+'%';e3.style.color=bp>100?'var(--red)':'var(--text)';}
-}
-function planSet(k,v){var s=_getPO();if(!s)return;_plan(s)[k]=v;save();}
-function planNum(k,v){var s=_getPO();if(!s)return;_plan(s)[k]=_pn(v);save();renderPlanDyn();}
-function funnelSet(k,v){var s=_getPO();if(!s)return;_plan(s).funnel[k]=_pn(v);save();renderPlanDyn();}
-function segAdd(){var s=_getPO();if(!s)return;var i=document.getElementById('pl-seg-in'),t=(i.value||'').trim();if(!t)return;var p=_plan(s);if(p.segments.indexOf(t)<0)p.segments.push(t);i.value='';save();renderPlanLists();}
-function segDel(i){var s=_getPO();if(!s)return;_plan(s).segments.splice(i,1);save();renderPlanLists();}
-function actionSet(id,k,v){var s=_getPO();if(!s)return;var a=_plan(s).actions.find(function(x){return x.id==id;});if(a){a[k]=v;save();renderPlanDyn();}}
-function actionAdd(){var s=_getPO();if(!s)return;_plan(s).actions.push({id:Date.now()+Math.random(),title:'',owner:'',due:'',channel:'Sales',status:'To Do'});save();renderPlanLists();}
-function actionDel(id){var s=_getPO();if(!s)return;var p=_plan(s);p.actions=p.actions.filter(function(x){return x.id!=id;});save();renderPlanLists();}
-function budgetSet(id,k,v){var s=_getPO();if(!s)return;var b=_plan(s).budget.find(function(x){return x.id==id;});if(b){b[k]=(k==='item')?v:_pn(v);save();renderPlanDyn();}}
-function budgetAdd(){var s=_getPO();if(!s)return;_plan(s).budget.push({id:Date.now()+Math.random(),item:'',planned:0,spent:0});save();renderPlanLists();}
-function budgetDel(id){var s=_getPO();if(!s)return;var p=_plan(s);p.budget=p.budget.filter(function(x){return x.id!=id;});save();renderPlanLists();}
-
-
-// ── General Marketing = summary of all vendor plans in the system ──
-function _venStats(v){
-  var p=_plan(v),acts=p.actions.length,done=p.actions.filter(function(a){return a.status==='Done';}).length;
-  var tp=p.budget.reduce(function(a,b){return a+_pn(b.planned);},0),ts=p.budget.reduce(function(a,b){return a+_pn(b.spent);},0);
-  return {v:v,acts:acts,done:done,stage:_vPct(v),target:_pn(p.target),achieved:_pn(p.achieved),f:p.funnel,tp:tp,ts:ts};
-}
-function _sysAgg(sys){
-  var vs=(sys.vendors||[]).filter(function(v){return !v.isDefault;}).map(_venStats);
-  var t={n:vs.length,rows:vs,acts:0,done:0,target:0,achieved:0,tp:0,ts:0,f:{leads:0,qualified:0,proposals:0,won:0},stage:0};
-  vs.forEach(function(r){t.acts+=r.acts;t.done+=r.done;t.target+=r.target;t.achieved+=r.achieved;t.tp+=r.tp;t.ts+=r.ts;t.stage+=r.stage;
-    ['leads','qualified','proposals','won'].forEach(function(k){t.f[k]+=_pn(r.f[k]);});});
-  t.stage=t.n?Math.round(t.stage/t.n):0;
-  t.actPct=t.acts?Math.round(t.done/t.acts*100):0; t.revPct=t.target>0?Math.round(t.achieved/t.target*100):0;
-  t.conv=t.f.leads>0?Math.round(t.f.won/t.f.leads*1000)/10:0; t.budPct=t.tp>0?Math.round(t.ts/t.tp*100):0;
-  return t;
-}
-function _pbar(pct,col){return '<div style="height:6px;background:var(--surface3);border-radius:4px;overflow:hidden"><div style="height:100%;width:'+Math.max(0,Math.min(100,pct))+'%;background:'+col+'"></div></div>';}
-function _sumMini(sys){
-  var t=_sysAgg(sys);
-  if(!t.n)return '<div style="padding:4px 12px 14px;text-align:center;font-size:12px;color:var(--muted)">Summary of all vendors<br>Add vendors to see progress</div>';
-  return '<div style="padding:4px 14px 14px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px"><span>Overall progress</span><span style="font-size:14px;font-weight:800;color:var(--accent)">'+t.actPct+'%</span></div>'+_pbar(t.actPct,'var(--accent)')+
-    '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-top:8px"><span>'+t.n+' vendors</span><span>Revenue '+t.revPct+'%</span></div></div>';
-}
-function _planMini(v){
-  var st=_venStats(v),pct=st.acts?Math.round(st.done/st.acts*100):0;
-  return '<div style="padding:0 14px 14px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px"><span>Sales plan actions</span><span style="font-weight:800;color:var(--accent)">'+st.done+'/'+st.acts+' · '+pct+'%</span></div>'+_pbar(pct,'var(--accent)')+'</div>';
-}
-function renderSysSummary(sys){
-  var t=_sysAgg(sys);
-  var h='<div style="font-size:13px;color:var(--text2);margin-bottom:14px">Combined Marketing &amp; Sales progress of all vendors in <b>'+esc(sys.name)+'</b>. Open a vendor to edit its plan.</div>';
-  if(!t.n){document.getElementById('sysd-body').innerHTML=h+'<div style="padding:50px 0;text-align:center;color:var(--muted);font-size:13px">No vendors yet. Go back and add vendors — each vendor has its own Marketing &amp; Sales Plan.</div>';return;}
-  function kpi(label,val,pct,col){return '<div style="flex:1;min-width:150px;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)"><div style="font-size:11px;font-weight:600;color:var(--text2)">'+label+'</div><div style="font-size:24px;font-weight:800;color:'+col+'">'+val+'</div><div style="margin-top:6px">'+_pbar(pct,col)+'</div></div>';}
-  h+='<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">'+kpi('Action plans done',t.actPct+'%',t.actPct,'var(--accent)')+kpi('Revenue vs target',t.revPct+'%',t.revPct,'var(--green)')+kpi('Lead → Won',t.conv+'%',t.conv,'var(--purple)')+kpi('Budget used',t.budPct+'%',t.budPct,'var(--amber)')+kpi('Avg. tracking stages',t.stage+'%',t.stage,'var(--accent)')+'</div>';
-  var f=t.f,steps=[['Leads',f.leads,'#3b82f6'],['Qualified',f.qualified,'#8b5cf6'],['Proposals',f.proposals,'#f59e0b'],['Won',f.won,'#22c55e']],mx=Math.max(1,f.leads,f.qualified,f.proposals,f.won);
-  h+=_planCard('🔻 Combined Sales Funnel',steps.map(function(st,i){var prev=i?steps[i-1][1]:0,rate=prev>0?Math.round(st[1]/prev*100)+'% of '+steps[i-1][0]:'';
-    return '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><div style="width:80px;font-size:12px;font-weight:700;color:var(--text2)">'+st[0]+'</div><div style="flex:1;height:26px;background:var(--surface3);border-radius:6px;overflow:hidden"><div style="height:100%;width:'+Math.round((st[1]||0)/mx*100)+'%;background:'+st[2]+';display:flex;align-items:center;padding-left:'+(st[1]?'8':'0')+'px;color:#fff;font-weight:800;font-size:13px;min-width:'+(st[1]?'28':'0')+'px">'+(st[1]||'')+'</div></div><div style="width:120px;font-size:11px;color:var(--muted)">'+rate+'</div></div>';}).join(''));
-  h+='<div style="height:16px"></div>'+_planCard('🏢 Progress by Vendor','<table style="width:100%"><thead><tr><th>Vendor</th><th style="width:150px">Actions</th><th style="width:110px">Stages</th><th style="width:300px">Revenue (achieved / target)</th><th style="width:90px">Lead→Won</th><th style="width:100px">Budget used</th></tr></thead><tbody>'+
-    t.rows.map(function(r){var ap=r.acts?Math.round(r.done/r.acts*100):0,rp=r.target>0?Math.round(r.achieved/r.target*100):0,cv=_pn(r.f.leads)>0?Math.round(_pn(r.f.won)/_pn(r.f.leads)*1000)/10:0,bp=r.tp>0?Math.round(r.ts/r.tp*100):0;
-      return '<tr style="cursor:pointer" onclick="openVenPlan(\''+r.v.id+'\')"><td style="font-weight:700">'+esc(r.v.name)+'</td><td><div style="font-size:11px;margin-bottom:3px">'+r.done+'/'+r.acts+' · <b>'+ap+'%</b></div>'+_pbar(ap,'var(--accent)')+'</td><td><b>'+r.stage+'%</b></td><td><div style="font-size:11px;margin-bottom:3px">'+fmt(r.achieved)+' / '+fmt(r.target)+' · <b>'+rp+'%</b></div>'+_pbar(rp,'var(--green)')+'</td><td><b>'+cv+'%</b></td><td style="font-weight:700;color:'+(bp>100?'var(--red)':'var(--text)')+'">'+bp+'%</td></tr>';}).join('')+
-    '<tr style="font-weight:800;background:var(--surface3)"><td>Total</td><td>'+t.done+'/'+t.acts+' · '+t.actPct+'%</td><td>'+t.stage+'%</td><td>'+fmt(t.achieved)+' / '+fmt(t.target)+'</td><td>'+t.conv+'%</td><td>'+t.budPct+'%</td></tr></tbody></table>');
-  document.getElementById('sysd-body').innerHTML=h;
-}
-
-function switchBizTab(el,id){
-  document.querySelectorAll('#bizdev-tabs .tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  ['bizdev-leads','bizdev-solutions'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display=(i===id)?'block':'none';});
-  try{sessionStorage.setItem('bizdev_tab',id);}catch(e){}
-}
-
-function renderBizSystems(){
-  const wrap=document.getElementById('bizdev-systems-list');
-  if(!wrap) return;
-  const systems=S.bizDev.systems||[];
-  if(!systems.length){
-    wrap.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px">No systems yet. Click "+ Add".</div>';
-    return;
-  }
-  wrap.innerHTML=systems.map(s=>`
-    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);${s.id===_bizSystemActiveId?'background:var(--surface2)':''}" onclick="selectBizSystem(${s.id})">
-      <div style="flex:1;font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name)}</div>
-      <button class="del-btn" onclick="event.stopPropagation();deleteBizSystem(${s.id})">✕</button>
-    </div>
-  `).join('');
-}
-
-function addBizSystem(){
-  const name=(prompt('System name:')||'').trim();
-  if(!name) return;
-  S.bizDev.systems=S.bizDev.systems||[];
-  S.bizDev.systems.push({id:Date.now()+Math.random(),name});
-  save();
-  renderBizSystems();
-}
-
-function deleteBizSystem(id){
-  if(!confirm('Delete this system?')) return;
-  S.bizDev.systems=(S.bizDev.systems||[]).filter(s=>s.id!=id);
-  if(_bizSystemActiveId==id){
-    _bizSystemActiveId=null;
-    document.getElementById('bizdev-system-detail-title').textContent='Systems';
-    document.getElementById('bizdev-system-detail-body').innerHTML='Select a system from the list to configure it here.';
-  }
-  save();
-  renderBizSystems();
-}
-
-function selectBizSystem(id){
-  const sys=(S.bizDev.systems||[]).find(s=>s.id==id);
-  if(!sys) return;
-  _bizSystemActiveId=id;
-  document.getElementById('bizdev-system-detail-title').textContent=sys.name;
-  document.getElementById('bizdev-system-detail-body').innerHTML='<div style="text-align:center;color:var(--muted);font-size:12px">To be configured</div>';
-  renderBizSystems();
-}
-
-
-// ══════════════════════════════════════════════════════════════
 // QUOTATION — Cover & Spacers tab
 // ══════════════════════════════════════════════════════════════
 function renderCoverSpacers(){
@@ -10290,7 +9885,7 @@ if(saved)try{
   // permission set existed), so nobody loses access they already had.
   (S.users||[]).forEach(u=>{
     if(!u.permissions) u.permissions={};
-    ['design','ve','bizdev'].forEach(k=>{ if(u.permissions[k]===undefined) u.permissions[k]=true; });
+    ['design','ve'].forEach(k=>{ if(u.permissions[k]===undefined) u.permissions[k]=true; });
     if(u.permissions.cashflow===undefined) u.permissions.cashflow=(u.role==='Admin'||u.role==='Manager');
   });
   // Backfill: make sure every already-Won quotation has its Value Engineering record created
@@ -10526,7 +10121,7 @@ if (_portalBridgePending) {
                     <div class="field">
                       <label>Status</label>
                       <select id="q-status" onchange="saveQ();applyVETabs(getQ())">
-                        <option>Lead</option><option>Draft</option><option>Submitted</option><option>Evaluation</option><option>In Pricing</option><option>Won</option><option>Value Engineering</option><option>Lost</option><option>Canceled</option>
+                        <option>Lead</option><option>Draft</option><option>Submitted</option><option>Evaluation</option><option>In Pricing</option><option>Quoted</option><option>Won</option><option>Value Engineering</option><option>Lost</option><option>Canceled</option>
                       </select>
                     </div>
                     <div class="field"><label>Quoted By</label><select id="q-by" onchange="saveQ()"></select></div>
@@ -10650,8 +10245,8 @@ if (_portalBridgePending) {
                   </div>
                   <div style="margin-left:auto;display:flex;gap:8px">
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingExcel()">📊 Excel</button>
-                    <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF()">⬇ PDF</button>
-                    <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF(true)">⬇ عربي</button>
+                    <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF(false,true)">⬇ PDF</button>
+                    <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF(true,true)">⬇ عربي</button>
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF()">🖨 Print</button>
                   </div>
                 </div>
@@ -10715,7 +10310,7 @@ if (_portalBridgePending) {
                     </div>
                   </div>
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 320px;gap:18px">
+                <div style="display:grid;grid-template-columns:1fr;gap:18px">
                   <div>
                     <div class="card">
                       <div class="card-header"><div class="card-title">Cost vs Sell Summary</div></div>
@@ -10810,7 +10405,7 @@ if (_portalBridgePending) {
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div class="field" style="margin:0"><label>Submission Date</label><input type="date" id="wiz-date" style="font-size:13px"></div>
-        <div class="field" style="margin:0"><label>Status</label><select id="wiz-status" style="font-size:13px"><option>Lead</option><option>Draft</option><option>Submitted</option><option>Evaluation</option><option>In Pricing</option><option>Won</option><option>Value Engineering</option><option>Lost</option><option>Canceled</option></select></div>
+        <div class="field" style="margin:0"><label>Status</label><select id="wiz-status" style="font-size:13px"><option>Lead</option><option>Draft</option><option>Submitted</option><option>Evaluation</option><option>In Pricing</option><option>Quoted</option><option>Won</option><option>Value Engineering</option><option>Lost</option><option>Canceled</option></select></div>
       </div>
       <div class="field" style="margin:0"><label>Quoted By</label><select id="wiz-by" style="font-size:13px"><option value="">— Select —</option></select></div>
     </div>
@@ -11002,7 +10597,7 @@ if (_portalBridgePending) {
                     <div class="field">
                       <label>Status</label>
                       <select id="q-status" onchange="saveQ();applyVETabs(getQ())">
-                        <option>Lead</option><option>Draft</option><option>Submitted</option><option>Evaluation</option><option>In Pricing</option><option>Won</option><option>Value Engineering</option><option>Lost</option><option>Canceled</option>
+                        <option>Lead</option><option>Draft</option><option>Submitted</option><option>Evaluation</option><option>In Pricing</option><option>Quoted</option><option>Won</option><option>Value Engineering</option><option>Lost</option><option>Canceled</option>
                       </select>
                     </div>
                     <div class="field"><label>Quoted By</label><select id="q-by" onchange="saveQ()"></select></div>
@@ -11126,8 +10721,8 @@ if (_portalBridgePending) {
                   </div>
                   <div style="margin-left:auto;display:flex;gap:8px">
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingExcel()">📊 Excel</button>
-                    <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF()">⬇ PDF</button>
-                    <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF(true)">⬇ عربي</button>
+                    <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF(false,true)">⬇ PDF</button>
+                    <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF(true,true)">⬇ عربي</button>
                     <button class="btn btn-ghost btn-sm" onclick="exportPricingPDF()">🖨 Print</button>
                   </div>
                 </div>
@@ -11191,7 +10786,7 @@ if (_portalBridgePending) {
                     </div>
                   </div>
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 320px;gap:18px">
+                <div style="display:grid;grid-template-columns:1fr;gap:18px">
                   <div>
                     <div class="card">
                       <div class="card-header"><div class="card-title">Cost vs Sell Summary</div></div>
@@ -11286,7 +10881,7 @@ if (_portalBridgePending) {
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
         <div class="field" style="margin:0"><label>Submission Date</label><input type="date" id="wiz-date" style="font-size:13px"></div>
-        <div class="field" style="margin:0"><label>Status</label><select id="wiz-status" style="font-size:13px"><option>Lead</option><option>Draft</option><option>Submitted</option><option>Evaluation</option><option>In Pricing</option><option>Won</option><option>Value Engineering</option><option>Lost</option><option>Canceled</option></select></div>
+        <div class="field" style="margin:0"><label>Status</label><select id="wiz-status" style="font-size:13px"><option>Lead</option><option>Draft</option><option>Submitted</option><option>Evaluation</option><option>In Pricing</option><option>Quoted</option><option>Won</option><option>Value Engineering</option><option>Lost</option><option>Canceled</option></select></div>
       </div>
       <div class="field" style="margin:0"><label>Quoted By</label><select id="wiz-by" style="font-size:13px"><option value="">— Select —</option></select></div>
     </div>
@@ -11452,30 +11047,6 @@ if (_portalBridgePending) {
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-design-calc-settings')">Cancel</button>
       <button class="btn btn-primary" onclick="saveDesignCalcSettings()">Save</button>
-    </div>
-  </div>
-</div>
-
-<!-- BUSINESS LINE MODAL -->
-<div class="modal-overlay" id="modal-bizline" style="z-index:800" onclick="if(event.target===this)closeModal('modal-bizline')">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-header">
-      <div class="modal-title" id="modal-bizline-title">Add Business Line</div>
-      <button class="modal-close" onclick="closeModal('modal-bizline')">✕</button>
-    </div>
-    <div class="modal-body">
-      <input type="hidden" id="bl-id">
-      <div class="field" style="margin-bottom:12px"><label>Business Line Name</label><input id="bl-name" placeholder="e.g. CCTV & Security"></div>
-      <div class="field" style="margin-bottom:12px"><label>Notes (optional)</label><textarea id="bl-notes" rows="2" style="resize:none"></textarea></div>
-      <div class="field" style="margin:0">
-        <label>Color</label>
-        <div id="bl-color-swatches" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div>
-        <input type="hidden" id="bl-color">
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-bizline')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveBizLine()">Save</button>
     </div>
   </div>
 </div>
